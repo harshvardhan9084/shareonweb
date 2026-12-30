@@ -236,7 +236,7 @@ export function UnderlineStyleGenTool() {
       {previewUrl && (
         <div className="space-y-3 rounded-lg border bg-background p-4">
           <p className="text-sm font-medium text-muted-foreground">Live preview</p>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          { }
           <img src={previewUrl} alt="Underline style preview" className="w-full rounded-md border" />
           <div className="flex flex-wrap gap-2">
             <Button

@@ -79,10 +79,12 @@ export function ColorfastnessTestTimerTool() {
   useEffect(() => {
     if (!running) return
     if (remaining <= 0) {
-      setRunning(false)
-      setFinished(true)
-      toast.success('Test complete — check for dye transfer.')
-      return
+      const t = window.setTimeout(() => {
+        setRunning(false)
+        setFinished(true)
+        toast.success('Test complete — check for dye transfer.')
+      }, 0)
+      return () => window.clearTimeout(t)
     }
     const id = window.setTimeout(() => setRemaining((r) => r - 1), 1000)
     return () => window.clearTimeout(id)

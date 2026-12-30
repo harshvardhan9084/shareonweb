@@ -98,7 +98,7 @@ export function MetronomeSubdivisionLoopTool() {
         nextTimeRef.current += interval / 1000
       }
     }, 25)
-  }, [settings.bpm, settings.beatsPerBar, settings.loopBars, settings.subdivision, totalSteps, playClick])
+  }, [settings.bpm, settings.beatsPerBar, settings.loopBars, subdivisionValue, totalSteps, playClick])
 
   const handleTap = useCallback(() => {
     const now = performance.now()
@@ -159,7 +159,7 @@ export function MetronomeSubdivisionLoopTool() {
     }
     const blob = new Blob([buffer], { type: 'audio/wav' })
     downloadBlob(blob, 'subdivision-metronome.wav')
-  }, [settings.bpm, settings.beatsPerBar, settings.loopBars, settings.subdivision, totalSteps, subdivisionValue])
+  }, [settings.bpm, settings.beatsPerBar, totalSteps, subdivisionValue])
 
   const gridCells = Array.from({ length: totalSteps }, (_, i) => i)
 

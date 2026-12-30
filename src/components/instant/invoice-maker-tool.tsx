@@ -116,7 +116,7 @@ export function InvoiceMakerTool() {
       `Total: $${total.toFixed(2)}`,
     ]
     await copyWithFeedback(lines.join('\n'))
-  }, [settings.businessName, settings.clientName, gst, items, subtotal, tax, validate])
+  }, [settings.businessName, settings.clientName, gst, items, subtotal, tax, total, validate])
 
   return (
     <div className="space-y-4">

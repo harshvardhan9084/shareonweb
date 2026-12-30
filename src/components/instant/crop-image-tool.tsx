@@ -30,6 +30,22 @@ export function CropImageTool() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [settings, set] = useToolSettings('crop-image', DEFAULTS)
 
+  // Keep crop within bounds for the selected aspect ratio
+  const fitCrop = useCallback((c: CropRect, img: HTMLImageElement, ratioKey: string): CropRect => {
+    if (ratioKey === 'free') return c
+    const [rw, rh] = ratioKey.split(':').map(Number)
+    const ratio = rw / rh
+    const maxW = img.naturalWidth
+    const maxH = img.naturalHeight
+    let w = c.w
+    let h = c.h
+    if (w / h > ratio) h = w / ratio
+    else w = h * ratio
+    if (w > maxW) { w = maxW; h = w / ratio }
+    if (h > maxH) { h = maxH; w = h * ratio }
+    return { x: Math.min(c.x, maxW - w), y: Math.min(c.y, maxH - h), w, h }
+  }, [])
+
   const handleFiles = useCallback((files: File[]) => {
     const file = files[0]
     if (!file) return
@@ -39,29 +55,12 @@ export function CropImageTool() {
       setFileName(file.name.replace(/\.[^.]+$/, '') || 'image')
       const w = Math.min(img.naturalWidth, 600)
       const h = Math.min(img.naturalHeight, 450)
-      setCrop({ x: 0, y: 0, w, h })
+      setCrop(fitCrop({ x: 0, y: 0, w, h }, img, settings.ratio))
       setPreview(null)
     }
     img.onerror = () => toast.error('Could not read that image.')
     img.src = URL.createObjectURL(file)
-  }, [])
-
-  // Keep crop within bounds when ratio changes
-  useEffect(() => {
-    if (!source || !crop) return
-    if (settings.ratio === 'free') return
-    const [rw, rh] = settings.ratio.split(':').map(Number)
-    const ratio = rw / rh
-    const maxW = source.naturalWidth
-    const maxH = source.naturalHeight
-    let w = crop.w
-    let h = crop.h
-    if (w / h > ratio) h = w / ratio
-    else w = h * ratio
-    if (w > maxW) { w = maxW; h = w / ratio }
-    if (h > maxH) { h = maxH; w = h * ratio }
-    setCrop({ x: Math.min(crop.x, maxW - w), y: Math.min(crop.y, maxH - h), w, h })
-  }, [settings.ratio, source, crop])
+  }, [fitCrop, settings.ratio])
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     if (!crop) return
@@ -143,7 +142,13 @@ export function CropImageTool() {
           <div className="flex flex-wrap items-end gap-4">
             <div className="space-y-2">
               <Label htmlFor="ratio-select">Aspect ratio</Label>
-              <Select value={settings.ratio} onValueChange={(v) => set({ ratio: v })}>
+              <Select
+                value={settings.ratio}
+                onValueChange={(v) => {
+                  set({ ratio: v })
+                  if (source && crop) setCrop(fitCrop(crop, source, v))
+                }}
+              >
                 <SelectTrigger id="ratio-select" className="min-h-11 w-40">
                   <span>{settings.ratio === 'free' ? 'Freeform' : settings.ratio}</span>
                 </SelectTrigger>

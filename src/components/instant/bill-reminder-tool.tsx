@@ -85,7 +85,7 @@ export function BillReminderTool() {
   const [dueDay, setDueDay] = useState('1')
   const [frequency, setFrequency] = useState('monthly')
 
-  const bills = settings.bills || []
+  const bills = useMemo(() => settings.bills || [], [settings.bills])
 
   const addBill = useCallback(() => {
     const trimmedName = name.trim()

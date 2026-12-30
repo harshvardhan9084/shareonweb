@@ -25,6 +25,7 @@ export function BoardStateSnapshotViewerTool() {
   const [drawing, setDrawing] = useState(false)
   const [start, setStart] = useState({ x: 0, y: 0 })
   const [snapshots, setSnapshots] = useState<Snapshot[]>([])
+  const [imgDims, setImgDims] = useState<{ w: number; h: number } | null>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const imgRef = useRef<HTMLImageElement | null>(null)
   const nextId = useRef(1)
@@ -37,6 +38,7 @@ export function BoardStateSnapshotViewerTool() {
       const img = new Image()
       img.onload = () => {
         imgRef.current = img
+        setImgDims({ w: img.width, h: img.height })
         setImageSrc(reader.result as string)
         setRegions([])
       }
@@ -169,8 +171,8 @@ export function BoardStateSnapshotViewerTool() {
           <div className="overflow-hidden rounded-lg border border-border">
             <canvas
               ref={canvasRef}
-              width={imgRef.current?.width ?? 800}
-              height={imgRef.current?.height ?? 600}
+              width={imgDims?.w ?? 800}
+              height={imgDims?.h ?? 600}
               className="max-h-[70vh] w-full cursor-crosshair"
               onMouseDown={handleMouseDown}
               onMouseMove={handleMouseMove}

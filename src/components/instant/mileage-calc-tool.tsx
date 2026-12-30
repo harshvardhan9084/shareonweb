@@ -84,7 +84,7 @@ export function MileageCalcTool() {
 
   const formatValue = useCallback((n: number) => {
     return settings.unit === 'mpg' ? convertToMpg(n) : n
-  }, [settings.unit])
+  }, [settings.unit, convertToMpg])
 
   const unitLabel = settings.unit === 'mpg' ? 'MPG' : 'km/L'
 

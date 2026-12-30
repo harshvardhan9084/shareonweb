@@ -4,7 +4,7 @@
 // turn it is, and advance, skip, or reverse with a full history.
 // Runs on-device with the Canvas API; nothing leaves this tab.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -15,6 +15,46 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 const DEFAULTS = { players: [] as { name: string; color: string }[] }
 
 const COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7', '#ec4899', '#f97316', '#14b8a6']
+
+type WheelPlayer = { name: string; color: string }
+
+function renderWheel(players: WheelPlayer[], angle: number): HTMLCanvasElement {
+  const canvas = document.createElement('canvas')
+  canvas.width = 280
+  canvas.height = 280
+  const ctx = canvas.getContext('2d')
+  if (!ctx || !players.length) return canvas
+  const cx = 140, cy = 140, r = 130
+  const slice = (2 * Math.PI) / players.length
+  players.forEach((p, i) => {
+    const start = angle + i * slice
+    ctx.beginPath()
+    ctx.moveTo(cx, cy)
+    ctx.arc(cx, cy, r, start, start + slice)
+    ctx.closePath()
+    ctx.fillStyle = p.color
+    ctx.fill()
+    ctx.strokeStyle = '#fff'
+    ctx.lineWidth = 2
+    ctx.stroke()
+    ctx.save()
+    ctx.translate(cx, cy)
+    ctx.rotate(start + slice / 2)
+    ctx.textAlign = 'right'
+    ctx.fillStyle = '#fff'
+    ctx.font = 'bold 13px sans-serif'
+    ctx.fillText(p.name, r - 12, 5)
+    ctx.restore()
+  })
+  ctx.beginPath()
+  ctx.moveTo(cx, cy - r - 12)
+  ctx.lineTo(cx - 8, cy - r - 26)
+  ctx.lineTo(cx + 8, cy - r - 26)
+  ctx.closePath()
+  ctx.fillStyle = '#111'
+  ctx.fill()
+  return canvas
+}
 
 export function TurnTrackerWheelTool() {
   const [settings, set] = useToolSettings('turn-tracker-wheel', DEFAULTS)
@@ -88,42 +128,10 @@ export function TurnTrackerWheelTool() {
     copyWithFeedback(order.map((p) => p.name).join(' → '))
   }, [players, reversed])
 
-  const wheelCanvas = useMemo(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = 280
-    canvas.height = 280
-    const ctx = canvas.getContext('2d')
-    if (!ctx || !players.length) return canvas
-    const cx = 140, cy = 140, r = 130
-    const slice = (2 * Math.PI) / players.length
-    players.forEach((p, i) => {
-      const start = angle + i * slice
-      ctx.beginPath()
-      ctx.moveTo(cx, cy)
-      ctx.arc(cx, cy, r, start, start + slice)
-      ctx.closePath()
-      ctx.fillStyle = p.color
-      ctx.fill()
-      ctx.strokeStyle = '#fff'
-      ctx.lineWidth = 2
-      ctx.stroke()
-      ctx.save()
-      ctx.translate(cx, cy)
-      ctx.rotate(start + slice / 2)
-      ctx.textAlign = 'right'
-      ctx.fillStyle = '#fff'
-      ctx.font = 'bold 13px sans-serif'
-      ctx.fillText(p.name, r - 12, 5)
-      ctx.restore()
-    })
-    ctx.beginPath()
-    ctx.moveTo(cx, cy - r - 12)
-    ctx.lineTo(cx - 8, cy - r - 26)
-    ctx.lineTo(cx + 8, cy - r - 26)
-    ctx.closePath()
-    ctx.fillStyle = '#111'
-    ctx.fill()
-    return canvas
+  const [wheelCanvas, setWheelCanvas] = useState<HTMLCanvasElement | null>(null)
+
+  useEffect(() => {
+    setWheelCanvas(renderWheel(players, angle))
   }, [players, angle])
 
   return (
@@ -145,7 +153,9 @@ export function TurnTrackerWheelTool() {
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start sm:justify-center">
           <div className="relative">
             <div className="rounded-full border-4 border-border shadow-lg" style={{ width: 280, height: 280 }}>
-              <img src={wheelCanvas.toDataURL()} alt="Turn wheel" className="h-full w-full rounded-full" width={280} height={280} />
+              {wheelCanvas && (
+                <img src={wheelCanvas.toDataURL()} alt="Turn wheel" className="h-full w-full rounded-full" width={280} height={280} />
+              )}
             </div>
             <div className="absolute -top-1 left-1/2 h-0 w-0 -translate-x-1/2 border-x-8 border-t-[14px] border-x-transparent border-t-foreground" />
           </div>

@@ -135,7 +135,8 @@ export function StreamMultiOutputDashboardTool() {
       chartData.forEach((d, i) => {
         const x = pad.left + i * stepX
         const y = pad.top + plotH - (d[m.value] / maxVal) * plotH
-        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
+        if (i === 0) ctx.moveTo(x, y)
+        else ctx.lineTo(x, y)
       })
       ctx.stroke()
     })

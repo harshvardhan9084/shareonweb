@@ -50,7 +50,7 @@ export function ShadowGeneratorTool() {
       return
     }
     set({ layers: [...settings.layers, { ...LAYER_DEFAULTS }] })
-  }, [settings.layers.length, set])
+  }, [settings.layers, set])
 
   const removeLayer = useCallback(
     (index: number) => {

@@ -63,7 +63,7 @@ export function DryCleanOnlyDecoderTool() {
     }
     toast.info('Photo loaded — select the symbol you see from the chart below.')
     set({ inputMode: 'chart' })
-  }, [])
+  }, [set])
 
   const runDecode = useCallback(() => {
     if (!selectedSymbol) {

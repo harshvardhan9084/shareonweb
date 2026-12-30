@@ -6,6 +6,7 @@
 
 import { useCallback, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { downloadBlob } from '@/lib/download'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Slider } from '@/components/ui/slider'
@@ -87,7 +88,6 @@ export function MemeMakerTool() {
     }
     canvas.toBlob((blob) => {
       if (blob) {
-        const { downloadBlob } = require('@/lib/download') as typeof import('@/lib/download')
         downloadBlob(blob, `${imageName}-meme.png`)
       }
     }, 'image/png')

@@ -211,7 +211,7 @@ export function StitchGaugeRulerTool() {
       {rulerUrl && (
         <div className="space-y-2">
           <p className="text-sm text-muted-foreground">Ruler preview (10 cm shown):</p>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          { }
           <img
             src={rulerUrl}
             alt="Printable stitch gauge ruler preview"

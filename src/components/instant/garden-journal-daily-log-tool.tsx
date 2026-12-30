@@ -232,7 +232,7 @@ export function GardenJournalDailyLogTool() {
             </Button>
             {photoDataUrl && (
               <div className="relative">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                { }
                 <img src={photoDataUrl} alt="Thumbnail preview" className="h-14 w-14 rounded object-cover" />
                 <Button variant="ghost" size="icon" className="absolute -right-2 -top-2 h-6 w-6 rounded-full" onClick={() => setPhotoDataUrl(undefined)} aria-label="Remove photo">
                   <Trash2 className="h-3 w-3" />
@@ -318,7 +318,7 @@ export function GardenJournalDailyLogTool() {
                   </div>
                   <div className="flex items-center gap-2">
                     {entry.photoDataUrl && (
-                      // eslint-disable-next-line @next/next/no-img-element
+                       
                       <img src={entry.photoDataUrl} alt="Entry photo" className="h-12 w-12 rounded object-cover" />
                     )}
                     <Button variant="ghost" size="icon" className="min-h-11 min-w-11" onClick={() => deleteEntry(entry.id)} aria-label="Delete entry">

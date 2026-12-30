@@ -4,7 +4,7 @@
 // editable table with live totals. All image processing happens locally with
 // the Canvas API; nothing is sent to any server.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -29,11 +29,19 @@ export function ScorecardPhotoScorerTool() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
-  useEffect(() => {
-    const r = Math.max(1, Math.min(12, settings.rows))
-    const c = Math.max(1, Math.min(10, settings.cols))
-    setCells(Array.from({ length: r }, () => Array(c).fill(0)))
-  }, [settings.rows, settings.cols])
+  // Rebuild the scoring grid whenever the row/column settings change. The
+  // previous-grid bookkeeping lets this adjust state during render instead of
+  // in an effect, so React discards the first pass without committing it.
+  const [builtDims, setBuiltDims] = useState<{ rows: number; cols: number } | null>(null)
+  if (!builtDims || builtDims.rows !== settings.rows || builtDims.cols !== settings.cols) {
+    setBuiltDims({ rows: settings.rows, cols: settings.cols })
+    setCells(
+      Array.from(
+        { length: Math.max(1, Math.min(12, settings.rows)) },
+        () => Array(Math.max(1, Math.min(10, settings.cols))).fill(0),
+      ),
+    )
+  }
 
   const handleFile = useCallback((file: File) => {
     if (!file.type.startsWith('image/')) {

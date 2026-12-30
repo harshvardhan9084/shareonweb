@@ -144,19 +144,15 @@ export function RiemannSumPlotterTool() {
   const [expr, setExpr] = useState('x^2')
   const [a, setA] = useState('0')
   const [b, setB] = useState('1')
-  const [error, setError] = useState('')
   const [result, setResult] = useState<{ sum: number; exact: number; error: number } | null>(null)
   const [settings, set] = useToolSettings('riemann-sum-plotter', DEFAULTS)
 
-  const fn = useMemo(() => {
-    if (!expr.trim()) return null
+  const { fn, error } = useMemo(() => {
+    if (!expr.trim()) return { fn: null, error: '' }
     try {
-      const f = parseExpression(expr)
-      setError('')
-      return f
+      return { fn: parseExpression(expr), error: '' }
     } catch {
-      setError('Could not parse expression — check for typos.')
-      return null
+      return { fn: null, error: 'Could not parse expression — check for typos.' }
     }
   }, [expr])
 

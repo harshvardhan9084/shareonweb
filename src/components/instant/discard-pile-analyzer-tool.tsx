@@ -19,6 +19,7 @@ export function DiscardPileAnalyzerTool() {
   const [counts, setCounts] = useState<Record<string, number>>({})
   const [regions, setRegions] = useState<{ color: string; x: number; y: number; w: number; h: number }[]>([])
   const [imageSrc, setImageSrc] = useState<string | null>(null)
+  const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 })
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const imgRef = useRef<HTMLImageElement | null>(null)
 
@@ -34,6 +35,7 @@ export function DiscardPileAnalyzerTool() {
         const scale = Math.min(1, maxW / img.width)
         canvas.width = Math.floor(img.width * scale)
         canvas.height = Math.floor(img.height * scale)
+        setCanvasSize({ width: canvas.width, height: canvas.height })
         const ctx = canvas.getContext('2d')
         if (!ctx) return
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
@@ -158,7 +160,7 @@ export function DiscardPileAnalyzerTool() {
                   correctRegion(i, next)
                 }}
                 className="absolute rounded-sm border-2 border-white/70 bg-black/10 min-h-11 min-w-11"
-                style={{ left: `${(r.x / canvasRef.current!.width) * 100}%`, top: `${(r.y / canvasRef.current!.height) * 100}%`, width: `${(r.w / canvasRef.current!.width) * 100}%`, height: `${(r.h / canvasRef.current!.height) * 100}%` }}
+                style={{ left: `${(r.x / canvasSize.width) * 100}%`, top: `${(r.y / canvasSize.height) * 100}%`, width: `${(r.w / canvasSize.width) * 100}%`, height: `${(r.h / canvasSize.height) * 100}%` }}
                 aria-label={`Region ${i + 1} — ${r.color}. Tap to change.`}
               />
             ))}

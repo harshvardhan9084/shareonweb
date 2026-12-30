@@ -44,14 +44,15 @@ export function NarrationPacingScriptTool() {
 
   const timings = useMemo<LineTiming[]>(() => {
     const wpm = Math.min(250, Math.max(80, settings.wpm))
+    const out: LineTiming[] = []
     let cursor = 0
-    return lines.map((line, i) => {
-      const text = line.trim()
+    for (let i = 0; i < lines.length; i++) {
+      const text = lines[i].trim()
       const seconds = estimateSeconds(text, wpm)
-      const timing = { lineIndex: i, text, words: text.split(/\s+/).filter(Boolean).length, seconds, start: cursor, end: cursor + seconds }
+      out.push({ lineIndex: i, text, words: text.split(/\s+/).filter(Boolean).length, seconds, start: cursor, end: cursor + seconds })
       cursor += seconds
-      return timing
-    })
+    }
+    return out
   }, [lines, settings.wpm])
 
   const totalSeconds = useMemo(() => timings.reduce((sum, t) => sum + t.seconds, 0), [timings])

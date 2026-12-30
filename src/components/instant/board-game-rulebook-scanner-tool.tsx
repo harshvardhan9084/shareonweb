@@ -119,7 +119,7 @@ export function BoardGameRulebookScannerTool() {
         </Button>
         {image && (
           <div className="relative mt-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            { }
             <img src={image} alt="Rulebook page" className="max-h-80 w-full rounded-md border object-contain" />
             <div className="absolute inset-0 pointer-events-none">
               <div className="absolute border-2 border-primary" style={{ left: `${crop.x}%`, top: `${crop.y}%`, width: `${crop.w}%`, height: `${crop.h}%` }} />

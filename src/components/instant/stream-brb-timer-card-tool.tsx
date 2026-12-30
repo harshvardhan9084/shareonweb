@@ -200,7 +200,7 @@ export function StreamBrbTimerCardTool() {
           <div className="overflow-hidden rounded-lg border border-border">
             <canvas ref={canvasRef} className="hidden" />
             {previewUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
+               
               <img src={previewUrl} alt="BRB timer card preview" className="w-full" />
             ) : (
               <div className="flex h-64 items-center justify-center text-muted-foreground">

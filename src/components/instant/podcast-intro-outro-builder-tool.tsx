@@ -3,7 +3,7 @@
 // Intro Outro Builder — record or upload intro/outro clips, set volume and
 // crossfade, then download a combined WAV preview. All audio stays on device.
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -15,10 +15,11 @@ const DEFAULTS = { introVolume: 0.8, middleVolume: 0.5, outroVolume: 0.8, crossf
 
 type Clip = { buffer: AudioBuffer; name: string }
 
-function useAudioContext() {
-  const ctxRef = useRef<AudioContext | null>(null)
-  if (!ctxRef.current) ctxRef.current = new AudioContext()
-  return ctxRef.current
+let sharedAudioCtx: AudioContext | null = null
+
+function getAudioContext(): AudioContext {
+  if (!sharedAudioCtx) sharedAudioCtx = new AudioContext()
+  return sharedAudioCtx
 }
 
 async function fileToBuffer(file: File, ctx: AudioContext): Promise<AudioBuffer> {
@@ -91,18 +92,18 @@ function renderWaveform(canvas: HTMLCanvasElement, buffer: AudioBuffer) {
 
 function ClipSection({ label, clip, onClip, onVolume, volume }: { label: string; clip: Clip | null; onClip: (c: Clip) => void; onVolume: (v: number) => void; volume: number }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const ctx = useAudioContext()
 
   const handleFiles = useCallback(async (files: File[]) => {
     const file = files[0]
     if (!file) return
     try {
+      const ctx = getAudioContext()
       const buffer = await fileToBuffer(file, ctx)
       onClip({ buffer, name: file.name })
     } catch {
       toast.error('Could not read that file. Please use a WAV file.')
     }
-  }, [ctx, onClip])
+  }, [onClip])
 
   const record = useCallback(async () => {
     try {
@@ -114,7 +115,7 @@ function ClipSection({ label, clip, onClip, onVolume, volume }: { label: string;
         const blob = new Blob(chunks, { type: 'audio/webm' })
         const file = new File([blob], `${label}.webm`, { type: 'audio/webm' })
         try {
-          const buffer = await fileToBuffer(file, ctx)
+          const buffer = await fileToBuffer(file, getAudioContext())
           onClip({ buffer, name: file.name })
           stream.getTracks().forEach((t) => t.stop())
           toast.success(`${label} recorded.`)
@@ -128,11 +129,13 @@ function ClipSection({ label, clip, onClip, onVolume, volume }: { label: string;
     } catch {
       toast.error('Microphone access denied.')
     }
-  }, [ctx, label, onClip])
+  }, [label, onClip])
 
-  if (clip && canvasRef.current) {
-    renderWaveform(canvasRef.current, clip.buffer)
-  }
+  useEffect(() => {
+    if (clip && canvasRef.current) {
+      renderWaveform(canvasRef.current, clip.buffer)
+    }
+  }, [clip])
 
   return (
     <div className="space-y-2 rounded-lg border border-border p-3">
@@ -161,7 +164,6 @@ export function PodcastIntroOutroBuilderTool() {
   const [intro, setIntro] = useState<Clip | null>(null)
   const [middle, setMiddle] = useState<Clip | null>(null)
   const [outro, setOutro] = useState<Clip | null>(null)
-  const ctx = useAudioContext()
 
   const generate = useCallback(() => {
     if (!intro || !outro) {
@@ -172,6 +174,7 @@ export function PodcastIntroOutroBuilderTool() {
     const mid = middle?.buffer
     const midDur = mid ? mid.duration : 5
     const totalDur = intro.buffer.duration + midDur + outro.buffer.duration - settings.crossfade
+    const ctx = getAudioContext()
     const sr = ctx.sampleRate
     const length = Math.ceil(totalDur * sr)
     const output = ctx.createBuffer(2, length, sr)
@@ -197,7 +200,7 @@ export function PodcastIntroOutroBuilderTool() {
     const blob = bufferToWavBlob(output)
     downloadBlob(blob, 'podcast-intro-outro.wav')
     toast.success('WAV preview downloaded.')
-  }, [ctx, intro, middle, outro, settings])
+  }, [intro, middle, outro, settings])
 
   return (
     <div className="space-y-4">

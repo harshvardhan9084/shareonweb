@@ -3,7 +3,7 @@
 // Token Colorizer — recolor plain game tokens or meeples by hue similarity.
 // Everything runs on-device with the Canvas API; no uploads.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -28,7 +28,6 @@ export function BoardGameTokenColoredTool() {
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   const [original, setOriginal] = useState<ImageData | null>(null)
   const [mask, setMask] = useState<ImageData | null>(null)
-  const [result, setResult] = useState<ImageData | null>(null)
   const [isDrawing, setIsDrawing] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const resultCanvasRef = useRef<HTMLCanvasElement>(null)
@@ -86,17 +85,16 @@ export function BoardGameTokenColoredTool() {
     return out
   }, [settings.targetColor, settings.newColor, settings.tolerance])
 
+  const result = useMemo(() => (original ? applyColor(original, mask) : null), [original, mask, applyColor])
+
   useEffect(() => {
-    if (!original) return
-    const out = applyColor(original, mask)
-    setResult(out)
     const canvas = resultCanvasRef.current
-    if (canvas && out) {
-      canvas.width = out.width
-      canvas.height = out.height
-      canvas.getContext('2d')?.putImageData(out, 0, 0)
+    if (canvas && result) {
+      canvas.width = result.width
+      canvas.height = result.height
+      canvas.getContext('2d')?.putImageData(result, 0, 0)
     }
-  }, [original, mask, applyColor])
+  }, [result])
 
   const handleCanvasMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!mask || !canvasRef.current) return

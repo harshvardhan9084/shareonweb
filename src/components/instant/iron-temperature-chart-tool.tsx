@@ -35,7 +35,7 @@ export function IronTemperatureChartTool() {
     const fahrenheit = toFahrenheit(celsius)
     const modeNote = settings.mode === 'steam' ? 'Steam recommended for this fiber.' : 'Dry iron with a light touch.'
     return { celsius, fahrenheit, modeNote, warning: fiber.warning }
-  }, [settings.fiber, settings.mode, fiber])
+  }, [settings.mode, fiber])
 
   const printCheatSheet = useCallback(() => {
     const sheet = [

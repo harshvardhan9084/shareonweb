@@ -153,7 +153,7 @@ export function MosaicPhotoGridTool() {
       {result && (
         <div className="space-y-3">
           <div className="max-h-96 overflow-auto rounded-lg border">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            { }
             <img src={result} alt="Mosaic grid preview" className="h-auto w-full" />
           </div>
           <Button onClick={download} className="min-h-11 w-full sm:w-auto">

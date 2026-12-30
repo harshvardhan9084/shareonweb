@@ -103,70 +103,6 @@ export function HarmonicaTunerTool() {
     setTooQuiet(false)
   }, [])
 
-  const detectPitch = useCallback(() => {
-    const analyser = analyserRef.current
-    if (!analyser) return
-    const bufferLength = analyser.fftSize
-    const timeData = new Float32Array(bufferLength)
-    analyser.getFloatTimeDomainData(timeData)
-    let rms = 0
-    for (let i = 0; i < bufferLength; i++) rms += timeData[i] * timeData[i]
-    rms = Math.sqrt(rms / bufferLength)
-    if (rms < 0.01) {
-      setTooQuiet(true)
-      setResult(null)
-      rafRef.current = requestAnimationFrame(detectPitch)
-      return
-    }
-    setTooQuiet(false)
-    let maxCorr = 0
-    let bestLag = -1
-    for (let lag = 10; lag < bufferLength / 2; lag++) {
-      let corr = 0
-      for (let i = 0; i < bufferLength - lag; i += 4) {
-        corr += timeData[i] * timeData[i + lag]
-      }
-      if (corr > maxCorr) {
-        maxCorr = corr
-        bestLag = lag
-      }
-    }
-    if (bestLag <= 0) {
-      rafRef.current = requestAnimationFrame(detectPitch)
-      return
-    }
-    const sampleRate = audioCtxRef.current?.sampleRate ?? 48000
-    const freq = sampleRate / bestLag
-    if (freq < 60 || freq > 2000) {
-      rafRef.current = requestAnimationFrame(detectPitch)
-      return
-    }
-    const { note, cents } = freqToNote(freq)
-    const semitones = keyToSemitones(settings.key)
-    const transposed = transposeNote(note, -semitones)
-    const layout = RICHTER_LAYOUT.C
-    let found = false
-    for (let h = 0; h < layout.length; h++) {
-      const blowFreq = noteToFreq(transposeNote(layout[h].blow, semitones))
-      const drawFreq = noteToFreq(transposeNote(layout[h].draw, semitones))
-      const blowDiff = Math.abs(freq - blowFreq)
-      const drawDiff = Math.abs(freq - drawFreq)
-      const closest = Math.min(blowDiff, drawDiff)
-      if (closest < 15) {
-        const isBlow = blowDiff < drawDiff
-        const targetFreq = isBlow ? blowFreq : drawFreq
-        const targetCents = Math.round(1200 * Math.log2(freq / targetFreq))
-        setResult({ hole: h + 1, blowDraw: isBlow ? 'Blow' : 'Draw', note: transposed, cents: targetCents })
-        found = true
-        break
-      }
-    }
-    if (!found) {
-      setResult(null)
-    }
-    rafRef.current = requestAnimationFrame(detectPitch)
-  }, [settings.key])
-
   const start = useCallback(async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
@@ -180,12 +116,75 @@ export function HarmonicaTunerTool() {
       analyserRef.current = analyser
       setMicError('')
       setRunning(true)
+      function detectPitch() {
+        const analyser = analyserRef.current
+        if (!analyser) return
+        const bufferLength = analyser.fftSize
+        const timeData = new Float32Array(bufferLength)
+        analyser.getFloatTimeDomainData(timeData)
+        let rms = 0
+        for (let i = 0; i < bufferLength; i++) rms += timeData[i] * timeData[i]
+        rms = Math.sqrt(rms / bufferLength)
+        if (rms < 0.01) {
+          setTooQuiet(true)
+          setResult(null)
+          rafRef.current = requestAnimationFrame(detectPitch)
+          return
+        }
+        setTooQuiet(false)
+        let maxCorr = 0
+        let bestLag = -1
+        for (let lag = 10; lag < bufferLength / 2; lag++) {
+          let corr = 0
+          for (let i = 0; i < bufferLength - lag; i += 4) {
+            corr += timeData[i] * timeData[i + lag]
+          }
+          if (corr > maxCorr) {
+            maxCorr = corr
+            bestLag = lag
+          }
+        }
+        if (bestLag <= 0) {
+          rafRef.current = requestAnimationFrame(detectPitch)
+          return
+        }
+        const sampleRate = audioCtxRef.current?.sampleRate ?? 48000
+        const freq = sampleRate / bestLag
+        if (freq < 60 || freq > 2000) {
+          rafRef.current = requestAnimationFrame(detectPitch)
+          return
+        }
+        const { note, cents } = freqToNote(freq)
+        const semitones = keyToSemitones(settings.key)
+        const transposed = transposeNote(note, -semitones)
+        const layout = RICHTER_LAYOUT.C
+        let found = false
+        for (let h = 0; h < layout.length; h++) {
+          const blowFreq = noteToFreq(transposeNote(layout[h].blow, semitones))
+          const drawFreq = noteToFreq(transposeNote(layout[h].draw, semitones))
+          const blowDiff = Math.abs(freq - blowFreq)
+          const drawDiff = Math.abs(freq - drawFreq)
+          const closest = Math.min(blowDiff, drawDiff)
+          if (closest < 15) {
+            const isBlow = blowDiff < drawDiff
+            const targetFreq = isBlow ? blowFreq : drawFreq
+            const targetCents = Math.round(1200 * Math.log2(freq / targetFreq))
+            setResult({ hole: h + 1, blowDraw: isBlow ? 'Blow' : 'Draw', note: transposed, cents: targetCents })
+            found = true
+            break
+          }
+        }
+        if (!found) {
+          setResult(null)
+        }
+        rafRef.current = requestAnimationFrame(detectPitch)
+      }
       rafRef.current = requestAnimationFrame(detectPitch)
     } catch {
       setMicError('Microphone access was denied or unavailable.')
       toast.error('Microphone access is required for tuning.')
     }
-  }, [detectPitch])
+  }, [settings.key])
 
   useEffect(() => {
     return () => stop()

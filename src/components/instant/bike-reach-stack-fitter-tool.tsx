@@ -25,13 +25,12 @@ const DEFAULTS = {
 export function BikeReachStackFitterTool() {
   const [settings, set] = useToolSettings('bike-reach-stack-fitter', DEFAULTS)
 
-  const toMM = (v: string) => {
-    const n = parseFloat(v)
-    if (Number.isNaN(n) || n < 0) return null
-    return settings.unit === 'in' ? n * 25.4 : n
-  }
-
   const compute = useCallback(() => {
+    const toMM = (v: string) => {
+      const n = parseFloat(v)
+      if (Number.isNaN(n) || n < 0) return null
+      return settings.unit === 'in' ? n * 25.4 : n
+    }
     const frameStack = toMM(settings.frameStack)
     const frameReach = toMM(settings.frameReach)
     const stemLength = toMM(settings.stemLength)
@@ -48,7 +47,7 @@ export function BikeReachStackFitterTool() {
     const stackDelta = stemLength * Math.sin(angleRad) + spacers
 
     return { reach: frameReach + reachDelta, stack: frameStack + stackDelta, reachDelta, stackDelta }
-  }, [settings, toMM])
+  }, [settings])
 
   const result = compute()
 
@@ -56,7 +55,7 @@ export function BikeReachStackFitterTool() {
     ? `${result.reachDelta > 0.5 ? 'longer' : result.reachDelta < -0.5 ? 'shorter' : 'same reach'}, ${result.stackDelta > 0.5 ? 'higher' : result.stackDelta < -0.5 ? 'lower' : 'same stack'} cockpit`
     : ''
 
-  const fmt = (n: number) => `${n.toFixed(1)} ${settings.unit}`
+  const fmt = useCallback((n: number) => `${n.toFixed(1)} ${settings.unit}`, [settings.unit])
 
   const copyResult = useCallback(() => {
     if (!result) return

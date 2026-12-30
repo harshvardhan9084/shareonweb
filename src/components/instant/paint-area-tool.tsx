@@ -50,9 +50,8 @@ export function PaintAreaTool() {
   const windows = parseNum(settings.windows)
   const coats = Math.min(4, Math.max(1, Math.round(Number(settings.coats) || 2)))
 
-  const toM2 = (v: number) => (settings.unit === 'imperial' ? v / SQFT_PER_M2 : v)
-
   const result = useMemo(() => {
+    const toM2 = (v: number) => (settings.unit === 'imperial' ? v / SQFT_PER_M2 : v)
     if (length === null || width === null || height === null) return null
     const doorsM2 = doors === null ? 0 : toM2(doors * DOOR_M2)
     const windowsM2 = windows === null ? 0 : toM2(windows * WINDOW_M2)

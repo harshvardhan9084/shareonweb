@@ -149,7 +149,7 @@ export function FlipImageTool() {
             <div className="space-y-2">
               <Label>Before</Label>
               <div className="overflow-hidden rounded-md border border-border bg-background">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                { }
                 <img src={originalUrl} alt="Original image" className="h-auto w-full object-contain" />
               </div>
             </div>
@@ -157,7 +157,7 @@ export function FlipImageTool() {
               <Label>After</Label>
               <div className="overflow-hidden rounded-md border border-border bg-background">
                 {previewUrl ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
+                   
                   <img src={previewUrl} alt="Flipped image preview" className="h-auto w-full object-contain" />
                 ) : (
                   <div className="flex h-40 items-center justify-center text-sm text-muted-foreground">

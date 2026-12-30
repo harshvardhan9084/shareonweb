@@ -5,7 +5,7 @@
 // boards are saved in localStorage and each can be exported as a printable PNG.
 // All logic runs on-device with Canvas and localStorage — no network calls.
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -37,10 +37,6 @@ export function ToddlerMilestoneBingoTool() {
   const [newName, setNewName] = useState('')
 
   const active = settings.children.find((c) => c.id === activeId) || settings.children[0]
-
-  useEffect(() => {
-    if (!activeId && settings.children.length > 0) setActiveId(settings.children[0].id)
-  }, [activeId, settings.children])
 
   const addChild = useCallback(() => {
     const name = newName.trim()

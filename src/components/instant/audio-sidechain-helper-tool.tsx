@@ -23,6 +23,26 @@ const DEFAULTS = {
 
 const DEFAULTS_SAMPLE_RATES = [22050, 32000, 44100, 48000]
 
+function Waveform({ peaks, label, color, sizeBytes }: { peaks: number[]; label: string; color: string; sizeBytes: number }) {
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center justify-between">
+        <Label>{label}</Label>
+        <span className="text-xs text-muted-foreground">{formatBytes(sizeBytes)}</span>
+      </div>
+      <div className="flex h-16 items-end gap-px overflow-hidden rounded-md border border-border bg-background p-1">
+        {peaks.map((peak, i) => (
+          <div
+            key={i}
+            className="w-full rounded-sm"
+            style={{ height: `${Math.max(4, peak * 100)}%`, backgroundColor: color }}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function AudioSidechainHelperTool() {
   const [settings, set] = useToolSettings('audio-sidechain-helper', DEFAULTS)
   const [musicFile, setMusicFile] = useState<File | null>(null)
@@ -167,24 +187,6 @@ export function AudioSidechainHelperTool() {
     }
   }, [processedBlob])
 
-  const Waveform = ({ peaks, label, color }: { peaks: number[]; label: string; color: string }) => (
-    <div className="space-y-1">
-      <div className="flex items-center justify-between">
-        <Label>{label}</Label>
-        <span className="text-xs text-muted-foreground">{formatBytes(musicFile?.size ?? 0)}</span>
-      </div>
-      <div className="flex h-16 items-end gap-px overflow-hidden rounded-md border border-border bg-background p-1">
-        {peaks.map((peak, i) => (
-          <div
-            key={i}
-            className="w-full rounded-sm"
-            style={{ height: `${Math.max(4, peak * 100)}%`, backgroundColor: color }}
-          />
-        ))}
-      </div>
-    </div>
-  )
-
   return (
     <div className="space-y-4">
       <PrivacyStrip detail="All audio processing happens right here in this tab. Nothing is uploaded." />
@@ -223,8 +225,8 @@ export function AudioSidechainHelperTool() {
         </div>
       </div>
 
-      {musicPeaks.length > 0 && <Waveform peaks={musicPeaks} label="Music waveform" color="#3b82f6" />}
-      {voicePeaks.length > 0 && <Waveform peaks={voicePeaks} label="Voice waveform" color="#10b981" />}
+      {musicPeaks.length > 0 && <Waveform peaks={musicPeaks} label="Music waveform" color="#3b82f6" sizeBytes={musicFile?.size ?? 0} />}
+      {voicePeaks.length > 0 && <Waveform peaks={voicePeaks} label="Voice waveform" color="#10b981" sizeBytes={musicFile?.size ?? 0} />}
 
       <div className="space-y-3 rounded-lg border border-border p-4">
         <div className="space-y-2">

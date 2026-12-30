@@ -95,8 +95,11 @@ export function VideoColorGradingLiftGammaGainTool() {
   }, [applyGrade])
 
   const loop = useCallback(() => {
-    renderPreview()
-    rafRef.current = requestAnimationFrame(loop)
+    const frame = () => {
+      renderPreview()
+      rafRef.current = requestAnimationFrame(frame)
+    }
+    frame()
   }, [renderPreview])
 
   useEffect(() => {

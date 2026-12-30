@@ -43,10 +43,6 @@ export function PdfPageSizeUniformerTool() {
   const [resultBlob, setResultBlob] = useState<Blob | null>(null)
   const [previewUrl, setPreviewUrl] = useState('')
 
-  const targetSize = settings.size === 'custom'
-    ? { width: Number(settings.customWidth), height: Number(settings.customHeight) }
-    : PAGE_SIZES[settings.size]
-
   const handleFiles = useCallback(async (files: File[]) => {
     const file = files[0]
     if (!file) return
@@ -72,6 +68,9 @@ export function PdfPageSizeUniformerTool() {
       toast.error('Upload a PDF first.')
       return
     }
+    const targetSize = settings.size === 'custom'
+      ? { width: Number(settings.customWidth), height: Number(settings.customHeight) }
+      : PAGE_SIZES[settings.size]
     const width = targetSize.width
     const height = targetSize.height
     if (!width || !height || width <= 0 || height <= 0) {
@@ -109,7 +108,7 @@ export function PdfPageSizeUniformerTool() {
     } catch {
       toast.error('Failed to process PDF.')
     }
-  }, [pdfBytes, targetSize, settings.fit])
+  }, [pdfBytes, settings.size, settings.customWidth, settings.customHeight, settings.fit])
 
   const downloadName = fileName.replace(/\.pdf$/i, '') + '-uniform.pdf'
 

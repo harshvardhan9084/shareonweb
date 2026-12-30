@@ -186,7 +186,7 @@ export function PdfPageBindingMarginCheckTool() {
             {pages.map((p) => (
               <Card key={p.number} className="p-2 space-y-2">
                 <div className="relative aspect-[3/4] overflow-hidden rounded-md border bg-muted">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  { }
                   <img src={URL.createObjectURL(p.blob)} alt={`Page ${p.number}`} className="h-full w-full object-contain" />
                   {p.risky && (
                     <Badge className="absolute top-1 right-1" variant="destructive">Risky</Badge>

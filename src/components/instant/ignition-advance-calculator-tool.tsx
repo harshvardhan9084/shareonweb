@@ -3,7 +3,7 @@
 // Ignition Advance Calculator — sums base, mechanical, and vacuum advance for
 // classic engines. Runs fully client-side with plain math and canvas drawing.
 
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Slider } from '@/components/ui/slider'
@@ -18,6 +18,39 @@ const DEFAULTS = {
 }
 
 const MAX_SAFE_TOTAL = 45
+
+function renderAdvanceChart(curve: Array<{ rpm: number; advance: number }>): HTMLCanvasElement {
+  const width = 300
+  const height = 120
+  const maxAdvance = Math.max(50, ...curve.map(p => p.advance))
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return canvas
+  ctx.fillStyle = '#09090b'
+  ctx.fillRect(0, 0, width, height)
+  ctx.strokeStyle = '#52525b'
+  ctx.lineWidth = 1
+  for (let i = 0; i <= 4; i++) {
+    const y = height - (i / 4) * (height - 20) - 10
+    ctx.beginPath()
+    ctx.moveTo(0, y)
+    ctx.lineTo(width, y)
+    ctx.stroke()
+  }
+  ctx.strokeStyle = '#f59e0b'
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  curve.forEach((p, i) => {
+    const x = (p.rpm / 8000) * width
+    const y = height - (p.advance / maxAdvance) * (height - 20) - 10
+    if (i === 0) ctx.moveTo(x, y)
+    else ctx.lineTo(x, y)
+  })
+  ctx.stroke()
+  return canvas
+}
 
 export function IgnitionAdvanceCalculatorTool() {
   const [settings, set] = useToolSettings('ignition-advance-calculator', DEFAULTS)
@@ -39,37 +72,10 @@ export function IgnitionAdvanceCalculatorTool() {
     return pts
   }, [settings])
 
-  const chart = useMemo(() => {
-    const width = 300
-    const height = 120
-    const maxAdvance = Math.max(50, ...curve.map(p => p.advance))
-    const canvas = document.createElement('canvas')
-    canvas.width = width
-    canvas.height = height
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return canvas
-    ctx.fillStyle = '#09090b'
-    ctx.fillRect(0, 0, width, height)
-    ctx.strokeStyle = '#52525b'
-    ctx.lineWidth = 1
-    for (let i = 0; i <= 4; i++) {
-      const y = height - (i / 4) * (height - 20) - 10
-      ctx.beginPath()
-      ctx.moveTo(0, y)
-      ctx.lineTo(width, y)
-      ctx.stroke()
-    }
-    ctx.strokeStyle = '#f59e0b'
-    ctx.lineWidth = 2
-    ctx.beginPath()
-    curve.forEach((p, i) => {
-      const x = (p.rpm / 8000) * width
-      const y = height - (p.advance / maxAdvance) * (height - 20) - 10
-      if (i === 0) ctx.moveTo(x, y)
-      else ctx.lineTo(x, y)
-    })
-    ctx.stroke()
-    return canvas
+  const [chart, setChart] = useState<HTMLCanvasElement | null>(null)
+
+  useEffect(() => {
+    setChart(renderAdvanceChart(curve))
   }, [curve])
 
   const copySheet = () => {
@@ -108,7 +114,9 @@ export function IgnitionAdvanceCalculatorTool() {
           <p className="text-sm text-red-500 font-medium">⚠ Over-advance danger — keep total under 45°.</p>
         )}
         <div className="flex justify-center">
-          <img src={chart.toDataURL()} alt="Advance curve chart" className="max-w-full h-auto rounded-md" />
+          {chart && (
+            <img src={chart.toDataURL()} alt="Advance curve chart" className="max-w-full h-auto rounded-md" />
+          )}
         </div>
         <p className="text-xs text-muted-foreground">Curve: base + mechanical ramping in by 7000 RPM + vacuum (if above 0 inHg).</p>
       </div>

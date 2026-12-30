@@ -35,24 +35,6 @@ export function StitchDensityInspectorTool() {
   const [warning, setWarning] = useState('')
   const [settings, set] = useToolSettings('stitch-density-inspector', DEFAULTS)
 
-  const { pick, input } = useFilePick('image/*', false, false, (files) => {
-    const file = files[0]
-    if (!file) return
-    const url = URL.createObjectURL(file)
-    const img = new Image()
-    img.onload = () => {
-      setImage(img)
-      setFileName(file.name)
-      setFileSize(file.size)
-      setResult(null)
-      setWarning('')
-      analyze(img)
-      URL.revokeObjectURL(url)
-    }
-    img.onerror = () => toast.error('Could not read that image — try a different file.')
-    img.src = url
-  })
-
   const analyze = useCallback((img: HTMLImageElement) => {
     if (!canvasRef.current) return
     const canvas = canvasRef.current
@@ -168,6 +150,24 @@ export function StitchDensityInspectorTool() {
     ctx2.fillStyle = '#000'
     ctx2.fillText('inches (approx)', 4, h - 18)
   }, [settings.standard])
+
+  const { pick, input } = useFilePick('image/*', false, false, (files) => {
+    const file = files[0]
+    if (!file) return
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      setImage(img)
+      setFileName(file.name)
+      setFileSize(file.size)
+      setResult(null)
+      setWarning('')
+      analyze(img)
+      URL.revokeObjectURL(url)
+    }
+    img.onerror = () => toast.error('Could not read that image — try a different file.')
+    img.src = url
+  })
 
   const handleDrop = useCallback((files: File[]) => {
     const file = files[0]

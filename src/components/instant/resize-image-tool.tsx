@@ -4,7 +4,7 @@
 // with a lockable aspect ratio and quality control. All pixel work happens
 // via the Canvas API in this tab; nothing is uploaded.
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -35,7 +35,7 @@ export function ResizeImageTool() {
   const [resultUrl, setResultUrl] = useState('')
   const [resultBlob, setResultBlob] = useState<Blob | null>(null)
   const [resultName, setResultName] = useState('')
-  const aspectRef = useRef(1)
+  const [aspect, setAspect] = useState(1)
 
   const handleFiles = useCallback((files: File[]) => {
     const file = files[0]
@@ -43,7 +43,7 @@ export function ResizeImageTool() {
     const url = URL.createObjectURL(file)
     const img = new Image()
     img.onload = () => {
-      aspectRef.current = img.naturalWidth / img.naturalHeight
+      setAspect(img.naturalWidth / img.naturalHeight)
       setOriginal(img)
       setOriginalName(file.name)
       setOriginalSize(file.size)
@@ -66,7 +66,7 @@ export function ResizeImageTool() {
     }
     let { width, height } = settings
     if (settings.lockAspect && width > 0 && height > 0) {
-      const ratio = aspectRef.current
+      const ratio = aspect
       const userRatio = width / height
       if (Math.abs(userRatio - ratio) > 0.001) {
         if (width / ratio > height) {
@@ -77,7 +77,7 @@ export function ResizeImageTool() {
       }
     }
     return { width: Math.max(1, width), height: Math.max(1, height) }
-  }, [original, settings])
+  }, [original, settings, aspect])
 
   const run = useCallback(() => {
     if (!original) {
@@ -120,17 +120,17 @@ export function ResizeImageTool() {
     const v = Math.max(1, Number(e.target.value) || 1)
     set({ width: v })
     if (settings.lockAspect) {
-      set({ height: Math.max(1, Math.round(v / aspectRef.current)) })
+      set({ height: Math.max(1, Math.round(v / aspect)) })
     }
-  }, [settings.lockAspect, set])
+  }, [settings.lockAspect, set, aspect])
 
   const onHeight = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const v = Math.max(1, Number(e.target.value) || 1)
     set({ height: v })
     if (settings.lockAspect) {
-      set({ width: Math.max(1, Math.round(v * aspectRef.current)) })
+      set({ width: Math.max(1, Math.round(v * aspect)) })
     }
-  }, [settings.lockAspect, set])
+  }, [settings.lockAspect, set, aspect])
 
   const download = useCallback(() => {
     if (!resultBlob) return

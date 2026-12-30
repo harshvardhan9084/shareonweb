@@ -3,7 +3,7 @@
 // Decision Log — a client-side tool for recording decisions with context,
 // options, and outcomes. Everything stays in the browser's local storage.
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -30,26 +30,32 @@ interface Decision {
   date: string
 }
 
+function initialDecisions(): Decision[] {
+  const sample: Decision = {
+    id: 'sample-1',
+    title: 'Launch marketing campaign',
+    context: 'We needed to decide when to start promoting the new product.',
+    options: 'Q1, Q2, Q3',
+    outcome: 'Chose Q1 to align with the trade show.',
+    date: new Date().toISOString(),
+  }
+  return [sample]
+}
+
 export function DecisionLogTool() {
-  const [decisions, setDecisions] = useState<Decision[]>(() => {
-    const raw = localStorage.getItem('decision-log-entries')
-    if (!raw) {
-      const sample: Decision = {
-        id: 'sample-1',
-        title: 'Launch marketing campaign',
-        context: 'We needed to decide when to start promoting the new product.',
-        options: 'Q1, Q2, Q3',
-        outcome: 'Chose Q1 to align with the trade show.',
-        date: new Date().toISOString(),
+  const [decisions, setDecisions] = useState<Decision[]>(initialDecisions)
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try {
+        const raw = localStorage.getItem('decision-log-entries')
+        if (raw) setDecisions(JSON.parse(raw) as Decision[])
+      } catch {
+        /* a blocked store keeps the sample entry, never an error */
       }
-      return [sample]
-    }
-    try {
-      return JSON.parse(raw) as Decision[]
-    } catch {
-      return []
-    }
-  })
+    }, 0)
+    return () => clearTimeout(t)
+  }, [])
 
   const [settings, set] = useToolSettings('decision-log', DEFAULTS)
 

@@ -34,22 +34,6 @@ export function PdfPageBleedGuideTool() {
   const [scale, setScale] = useState(1)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
-  const loadPdf = useCallback(async (files: File[]) => {
-    const file = files[0]
-    if (!file) return
-    try {
-      const buf = new Uint8Array(await file.arrayBuffer())
-      const pdfjsLib = await import('pdfjs-dist')
-      const doc = await pdfjsLib.getDocument({ data: buf }).promise
-      setPdfDoc(doc)
-      setPageCount(doc.numPages)
-      setPageNum(1)
-      await renderPage(doc, 1)
-    } catch {
-      toast.error('Could not read this PDF file.')
-    }
-  }, [])
-
   const renderPage = useCallback(async (doc: any, num: number) => {
     if (!doc) return
     const page = await doc.getPage(num)
@@ -64,6 +48,22 @@ export function PdfPageBleedGuideTool() {
     setPageImage(canvas.toDataURL('image/png'))
     setPageSize({ w: viewport.width, h: viewport.height })
   }, [])
+
+  const loadPdf = useCallback(async (files: File[]) => {
+    const file = files[0]
+    if (!file) return
+    try {
+      const buf = new Uint8Array(await file.arrayBuffer())
+      const pdfjsLib = await import('pdfjs-dist')
+      const doc = await pdfjsLib.getDocument({ data: buf }).promise
+      setPdfDoc(doc)
+      setPageCount(doc.numPages)
+      setPageNum(1)
+      await renderPage(doc, 1)
+    } catch {
+      toast.error('Could not read this PDF file.')
+    }
+  }, [renderPage])
 
   const handlePageChange = useCallback((v: string) => {
     const n = parseInt(v, 10)

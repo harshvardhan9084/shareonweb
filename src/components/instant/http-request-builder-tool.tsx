@@ -72,7 +72,7 @@ export function HttpRequestBuilderTool() {
     const hasBody = ['POST', 'PUT', 'PATCH'].includes(method) && settings.body.trim()
     const bodyLine = hasBody ? `    body: JSON.stringify(${settings.body.trim()}),\n` : ''
 
-    return `async function makeRequest() {\n  try {\n    const res = await fetch('${url}', {\n      method: '${method}',\n${headerLines ? `    headers: {\n${headerLines}\n    },\n` : ''}${bodyLine}    });\n\n    if (!res.ok) {\n      throw new Error('HTTP error ${status}!');\n    }\n\n    const data = await res.json();\n    console.log(data);\n    return data;\n  } catch (error) {\n    console.error('Request failed:', error);\n    throw error;\n  }\n}`
+    return `async function makeRequest() {\n  try {\n    const res = await fetch('${url}', {\n      method: '${method}',\n${headerLines ? `    headers: {\n${headerLines}\n    },\n` : ''}${bodyLine}    });\n\n    if (!res.ok) {\n      throw new Error('HTTP error ' + res.status + '!');\n    }\n\n    const data = await res.json();\n    console.log(data);\n    return data;\n  } catch (error) {\n    console.error('Request failed:', error);\n    throw error;\n  }\n}`
   }, [settings.method, settings.url, settings.body, headers])
 
   const snippet = useMemo(() => generateSnippet(), [generateSnippet])

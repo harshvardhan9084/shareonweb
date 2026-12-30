@@ -9,7 +9,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Select, SelectTrigger, SelectItem } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
 import { DownloadAllButton, copyWithFeedback, PrivacyStrip } from '@/components/instant/instant-kit'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 import { TwoStepClear } from '@/components/instant/two-step-clear'
@@ -124,11 +124,13 @@ export function SchoolLunchCostTrackerTool() {
             <SelectTrigger id="days-per-week" className="min-h-11">
               <span>{settings.daysPerWeek} days</span>
             </SelectTrigger>
+            <SelectContent className="max-h-64">
             {[1, 2, 3, 4, 5].map((d) => (
               <SelectItem key={d} value={String(d)}>
                 {d} {d === 1 ? 'day' : 'days'}
               </SelectItem>
             ))}
+            </SelectContent>
           </Select>
         </div>
         <div className="space-y-2">

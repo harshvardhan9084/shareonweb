@@ -194,13 +194,13 @@ export function PatternGrainMatchTool() {
     const next = !settings.showGrid
     set({ showGrid: next })
     if (img) render(img, settings.angle, settings.guide, next, settings.showHeatmap)
-  }, [img, render, set, settings.angle, settings.guide, settings.showHeatmap])
+  }, [img, render, set, settings.angle, settings.guide, settings.showGrid, settings.showHeatmap])
 
   const handleHeatmapToggle = useCallback(() => {
     const next = !settings.showHeatmap
     set({ showHeatmap: next })
     if (img) render(img, settings.angle, settings.guide, settings.showGrid, next)
-  }, [img, render, set, settings.angle, settings.guide, settings.showGrid])
+  }, [img, render, set, settings.angle, settings.guide, settings.showGrid, settings.showHeatmap])
 
   const handleDownloadTexture = useCallback(() => {
     if (!img || !canvasRef.current) return

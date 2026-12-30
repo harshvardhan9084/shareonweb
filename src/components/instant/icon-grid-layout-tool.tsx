@@ -139,7 +139,7 @@ box-sizing: border-box;`
   <rect width="800" height="800" fill="#ffffff" />
   ${rects}
 </svg>`
-  }, [icons.length, settings.gutter, settings.margin])
+  }, [icons, settings.gutter, settings.margin])
 
   const downloadSvg = useCallback(() => {
     if (icons.length === 0) {

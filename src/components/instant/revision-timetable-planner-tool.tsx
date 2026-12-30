@@ -36,22 +36,22 @@ export function RevisionTimetablePlannerTool() {
   const [locked, setLocked] = useState<Set<string>>(new Set())
   const [dragFrom, setDragFrom] = useState<string | null>(null)
 
-  const parseDate = (d: string) => {
-    const m = d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
-    if (!m) return null
-    const date = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]))
-    return isNaN(date.getTime()) ? null : date
-  }
-
-  const daysUntil = (d: string) => {
-    const date = parseDate(d)
-    if (!date) return null
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-    return Math.max(1, Math.ceil((date.getTime() - today.getTime()) / 86400000))
-  }
-
   const generate = useCallback(() => {
+    const parseDate = (d: string) => {
+      const m = d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
+      if (!m) return null
+      const date = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]))
+      return isNaN(date.getTime()) ? null : date
+    }
+
+    const daysUntil = (d: string) => {
+      const date = parseDate(d)
+      if (!date) return null
+      const today = new Date()
+      today.setHours(0, 0, 0, 0)
+      return Math.max(1, Math.ceil((date.getTime() - today.getTime()) / 86400000))
+    }
+
     const valid = subjects.filter(s => s.name.trim())
     if (valid.length === 0) {
       toast.error('Add at least one subject name.')

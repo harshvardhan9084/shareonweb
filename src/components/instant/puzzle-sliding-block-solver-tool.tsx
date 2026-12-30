@@ -164,16 +164,15 @@ export function PuzzleSlidingBlockSolverTool() {
 
   useEffect(() => {
     if (!playing || !moves) return
-    if (step >= moves.length) {
-      setPlaying(false)
-      return
-    }
+    if (step >= moves.length) return
+    const isLast = step + 1 >= moves.length
     const timer = window.setTimeout(() => {
       setBlocks((prev) => {
         const move = moves[step]
         return prev.map((b) => b.id === move.id ? { ...b, r: b.r + move.dr, c: b.c + move.dc } : b)
       })
       setStep((s) => s + 1)
+      if (isLast) setPlaying(false)
     }, 400)
     playRef.current = timer
     return () => window.clearTimeout(timer)

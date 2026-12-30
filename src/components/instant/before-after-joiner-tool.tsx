@@ -120,7 +120,8 @@ export function BeforeAfterJoinerTool() {
 
   useEffect(() => {
     if (beforeFile && afterFile) {
-      renderResult()
+      const t = window.setTimeout(() => renderResult(), 0)
+      return () => window.clearTimeout(t)
     }
   }, [beforeFile, afterFile, renderResult])
 
@@ -232,7 +233,7 @@ export function BeforeAfterJoinerTool() {
       {resultUrl && (
         <div className="space-y-4">
           <div className="rounded-md border bg-background p-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            { }
             <img
               src={resultUrl}
               alt="Joined before and after preview"

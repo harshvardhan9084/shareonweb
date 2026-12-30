@@ -114,14 +114,14 @@ export function GrayscaleConvertTool() {
         <div className="grid gap-4 sm:grid-cols-2">
           <Card className="p-4">
             <p className="mb-2 text-sm font-medium">Original</p>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            { }
             <img src={originalUrl} alt="Original upload" className="h-auto w-full rounded-md border" />
             <p className="mt-2 text-xs text-muted-foreground">{formatBytes(originalSize)}</p>
           </Card>
           <Card className="p-4">
             <p className="mb-2 text-sm font-medium">Grayscale</p>
             {resultUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
+               
               <img src={resultUrl} alt="Grayscale result" className="h-auto w-full rounded-md border" />
             ) : (
               <div className="flex h-full min-h-32 items-center justify-center rounded-md border border-dashed">

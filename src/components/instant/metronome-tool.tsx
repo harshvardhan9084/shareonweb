@@ -24,6 +24,7 @@ function beatsPerMeasure(sig: string) {
 export function MetronomeTool() {
   const [settings, set] = useToolSettings('metronome', DEFAULTS)
   const [isRunning, setIsRunning] = useState(false)
+  const [currentBeat, setCurrentBeat] = useState(0)
   const audioCtxRef = useRef<AudioContext | null>(null)
   const timerRef = useRef<number | null>(null)
   const beatCountRef = useRef(0)
@@ -52,6 +53,7 @@ export function MetronomeTool() {
     }
     setIsRunning(false)
     beatCountRef.current = 0
+    setCurrentBeat(0)
   }, [])
 
   const start = useCallback(() => {
@@ -62,10 +64,12 @@ export function MetronomeTool() {
     const bpm = beatsPerMeasure(settings.timeSig)
     playClick(true)
     beatCountRef.current = 1
+    setCurrentBeat(1)
     timerRef.current = window.setInterval(() => {
       const accent = beatCountRef.current % bpm === 0
       playClick(accent)
       beatCountRef.current += 1
+      setCurrentBeat(beatCountRef.current)
     }, intervalMs)
     setIsRunning(true)
   }, [settings.bpm, settings.timeSig, playClick])
@@ -156,7 +160,7 @@ export function MetronomeTool() {
           <div
             key={i}
             className={`h-3 w-3 rounded-full transition-colors ${
-              isRunning && i === (beatCountRef.current % beatsPerMeasure(settings.timeSig))
+              isRunning && i === (currentBeat % beatsPerMeasure(settings.timeSig))
                 ? 'bg-primary'
                 : 'bg-muted'
             }`}

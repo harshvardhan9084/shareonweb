@@ -35,31 +35,6 @@ export function StreamNoiseGateTool() {
     return audioContextRef.current
   }, [])
 
-  const handleFiles = useCallback(async (files: File[]) => {
-    const file = files[0]
-    if (!file) return
-
-    const arrayBuffer = await file.arrayBuffer()
-    try {
-      const ctx = getAudioContext()
-      const buffer = await ctx.decodeAudioData(arrayBuffer)
-      if (buffer.duration < 0.1) {
-        toast.error('Recording is too short — use at least 0.1 seconds.')
-        setAudioBuffer(null)
-        setProcessedBuffer(null)
-        return
-      }
-      setAudioBuffer(buffer)
-      setFileName(file.name.replace(/\.\w+$/, '') + '-gated.wav')
-      analyzeWaveform(buffer)
-      processAudio(buffer)
-    } catch {
-      toast.error('Could not read that audio file.')
-    }
-  }, [getAudioContext])
-
-  const { pick, input } = useFilePick('audio/*', false, false, handleFiles)
-
   const analyzeWaveform = useCallback((buffer: AudioBuffer) => {
     const data = buffer.getChannelData(0)
     const samplesPerPixel = Math.floor(data.length / 200)
@@ -162,6 +137,31 @@ export function StreamNoiseGateTool() {
     setProcessedBuffer(newBuffer)
     setProcessing(false)
   }, [settings, getAudioContext])
+
+  const handleFiles = useCallback(async (files: File[]) => {
+    const file = files[0]
+    if (!file) return
+
+    const arrayBuffer = await file.arrayBuffer()
+    try {
+      const ctx = getAudioContext()
+      const buffer = await ctx.decodeAudioData(arrayBuffer)
+      if (buffer.duration < 0.1) {
+        toast.error('Recording is too short — use at least 0.1 seconds.')
+        setAudioBuffer(null)
+        setProcessedBuffer(null)
+        return
+      }
+      setAudioBuffer(buffer)
+      setFileName(file.name.replace(/\.\w+$/, '') + '-gated.wav')
+      analyzeWaveform(buffer)
+      processAudio(buffer)
+    } catch {
+      toast.error('Could not read that audio file.')
+    }
+  }, [getAudioContext, analyzeWaveform, processAudio])
+
+  const { pick, input } = useFilePick('audio/*', false, false, handleFiles)
 
   const exportWav = useCallback(() => {
     if (!processedBuffer) return

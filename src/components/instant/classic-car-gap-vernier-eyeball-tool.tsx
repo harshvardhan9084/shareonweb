@@ -60,7 +60,7 @@ export function ClassicCarGapVernierEyeballTool() {
     const deviation = inches < minIn ? minIn - inches : inches > maxIn ? inches - maxIn : 0
     const deviationPct = Math.min(100, Math.round((deviation / maxIn) * 100))
     return { inches, minIn, maxIn, minMm, maxMm, minThou, maxThou, status, deviation, deviationPct }
-  }, [value, unit, settings.ignition, parseGap])
+  }, [parseGap, settings.ignition])
 
   const note = useCallback(() => {
     if (!result) return

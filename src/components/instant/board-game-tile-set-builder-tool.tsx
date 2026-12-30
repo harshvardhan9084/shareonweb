@@ -150,7 +150,7 @@ export function BoardGameTileSetBuilderTool() {
         toast.success(`Generated ${combos.length} unique tiles.`)
       }
     }, 'image/png')
-  }, [settings, customColors, tileImage, renderBaseTile, drawEdge, isValidColor])
+  }, [settings, customColors, renderBaseTile, drawEdge, isValidColor])
 
   const setEdgeStyle = useCallback((edge: string, value: string) => {
     set({ [edge]: value })

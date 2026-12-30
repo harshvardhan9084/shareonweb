@@ -9,7 +9,7 @@ import { Calculator, Copy } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Select, SelectItem, SelectTrigger } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
 import { copyWithFeedback, PrivacyStrip } from '@/components/instant/instant-kit'
 import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
@@ -82,9 +82,11 @@ export function OhmsLawTool() {
             <SelectTrigger id="field-a" className="min-h-11">
               <span>{FIELDS.find((f) => f.key === settings.fieldA)?.label}</span>
             </SelectTrigger>
+            <SelectContent className="max-h-64">
             {FIELDS.map((f) => (
               <SelectItem key={f.key} value={f.key}>{f.label}</SelectItem>
             ))}
+            </SelectContent>
           </Select>
           <Input
             type="number"
@@ -103,9 +105,11 @@ export function OhmsLawTool() {
             <SelectTrigger id="field-b" className="min-h-11">
               <span>{FIELDS.find((f) => f.key === settings.fieldB)?.label}</span>
             </SelectTrigger>
+            <SelectContent className="max-h-64">
             {FIELDS.map((f) => (
               <SelectItem key={f.key} value={f.key}>{f.label}</SelectItem>
             ))}
+            </SelectContent>
           </Select>
           <Input
             type="number"

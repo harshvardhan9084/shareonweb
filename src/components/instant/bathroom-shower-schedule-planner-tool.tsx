@@ -95,7 +95,10 @@ export function BathroomShowerSchedulePlannerTool() {
   const [dragging, setDragging] = useState<{ day: string; time: string } | null>(null)
 
   useEffect(() => {
-    setSchedule(buildSchedule(settings.roommates, settings.duration))
+    const t = window.setTimeout(() => {
+      setSchedule(buildSchedule(settings.roommates, settings.duration))
+    }, 0)
+    return () => window.clearTimeout(t)
   }, [settings.roommates, settings.duration])
 
   const conflicts = useMemo(() => findConflicts(schedule), [schedule])

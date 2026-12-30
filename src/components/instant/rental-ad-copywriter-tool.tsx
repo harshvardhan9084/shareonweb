@@ -80,7 +80,7 @@ export function RentalAdCopywriterTool() {
     ]
 
     setResults(variations)
-  }, [highlights, amenities, rent, location, formatRent, splitLines])
+  }, [highlights, amenities, location, formatRent, splitLines])
 
   const exportAll = useCallback(() => {
     if (results.length === 0) return

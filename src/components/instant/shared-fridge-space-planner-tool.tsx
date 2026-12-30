@@ -25,6 +25,17 @@ const DEFAULTS = {
   ],
 }
 
+interface FridgeZone {
+  id: string
+  person: string
+  shelfId: string
+  x: number
+  y: number
+  w: number
+  h: number
+  color: string
+}
+
 export function SharedFridgeSpacePlannerTool() {
   const [settings, set] = useToolSettings('shared-fridge-space-planner', DEFAULTS)
   const [selectedShelf, setSelectedShelf] = useState(settings.shelves[0]?.id ?? '')
@@ -47,7 +58,7 @@ export function SharedFridgeSpacePlannerTool() {
 
   const overlaps = useMemo(() => {
     const list: Array<[string, string]> = []
-    const byShelf = new Map<string, typeof settings.zones>()
+    const byShelf = new Map<string, FridgeZone[]>()
     settings.zones.forEach(z => {
       if (!byShelf.has(z.shelfId)) byShelf.set(z.shelfId, [])
       byShelf.get(z.shelfId)!.push(z)
@@ -95,7 +106,7 @@ export function SharedFridgeSpacePlannerTool() {
     set({ shelves: [...settings.shelves, shelf] })
     setSelectedShelf(id)
     toast.success('Shelf added.')
-  }, [settings.shelves.length, set])
+  }, [settings.shelves, set])
 
   const exportPng = useCallback(() => {
     const svg = document.getElementById('fridge-plan-svg')

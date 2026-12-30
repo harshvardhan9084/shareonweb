@@ -4,7 +4,7 @@
 // bit depth, channels, duration, and a waveform preview. All reading happens
 // in this tab with the FileReader API — the file never leaves this device.
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -249,14 +249,18 @@ export function WavInfoTool() {
     ctx.stroke()
   }, [waveform])
 
-  // Draw after render
+  // Draw after render. The drawn-flag flip and the canvas draw run inside a
+  // task callback (not synchronously in the effect body); the flag keeps the
+  // once-per-load draw semantics.
   const [drawn, setDrawn] = useState(false)
-  if (waveform && !drawn) {
-    setDrawn(true)
-    requestAnimationFrame(() => {
+  useEffect(() => {
+    if (!waveform || drawn) return
+    const t = setTimeout(() => {
+      setDrawn(true)
       drawWaveform()
-    })
-  }
+    }, 0)
+    return () => clearTimeout(t)
+  }, [waveform, drawn, drawWaveform])
 
   const reset = useCallback(() => {
     setInfo(null)

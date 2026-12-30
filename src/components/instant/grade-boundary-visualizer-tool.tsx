@@ -4,7 +4,7 @@
 // gauge plus a stacked zone bar. Everything stays on this device via plain
 // Canvas and browser APIs.
 
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -156,7 +156,7 @@ export function GradeBoundaryVisualizerTool() {
     }
   }, [numericScore, settings])
 
-  useMemo(() => {
+  useEffect(() => {
     drawGauge()
     drawBar()
   }, [drawGauge, drawBar])

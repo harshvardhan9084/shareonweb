@@ -70,18 +70,6 @@ export function PixelateImageTool() {
     setRegion({ x, y, w, h })
   }, [dragging, start, getBoxPos])
 
-  const onMouseUp = useCallback(() => {
-    setDragging(false)
-    setStart(null)
-    setCurrent(null)
-    if (region && region.w > 4 && region.h > 4) {
-      renderPixelated()
-    } else if (region) {
-      toast.error('Drag a bigger area to pixelate.')
-      setRegion(null)
-    }
-  }, [dragging, region])
-
   const renderPixelated = useCallback(() => {
     if (!image || !region || !canvasRef.current) {
       toast.error('Select a region first.')
@@ -105,6 +93,18 @@ export function PixelateImageTool() {
     ctx.drawImage(canvas, sx, sy, Math.max(1, sw / bs), Math.max(1, sh / bs), sx, sy, sw, sh)
     setPreview(canvas.toDataURL('image/png'))
   }, [image, region, settings.blockSize])
+
+  const onMouseUp = useCallback(() => {
+    setDragging(false)
+    setStart(null)
+    setCurrent(null)
+    if (region && region.w > 4 && region.h > 4) {
+      renderPixelated()
+    } else if (region) {
+      toast.error('Drag a bigger area to pixelate.')
+      setRegion(null)
+    }
+  }, [region, renderPixelated])
 
   const download = useCallback(() => {
     if (!preview) return
@@ -146,7 +146,7 @@ export function PixelateImageTool() {
             onMouseUp={onMouseUp}
             onMouseLeave={onMouseUp}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            { }
             <img src={image.src} alt="Source image" className="pointer-events-none h-full w-full object-contain" />
             {region && (
               <div
@@ -179,7 +179,7 @@ export function PixelateImageTool() {
           {preview && (
             <div className="space-y-2">
               <Label>Preview</Label>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              { }
               <img src={preview} alt="Pixelated result" className="max-h-96 rounded-lg border border-border" />
             </div>
           )}

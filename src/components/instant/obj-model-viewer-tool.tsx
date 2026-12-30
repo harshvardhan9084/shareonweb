@@ -83,35 +83,6 @@ export function ObjModelViewerTool() {
     return materials
   }, [])
 
-  const loadObj = useCallback((text: string, mtl: string) => {
-    const parsed = parseObj(text)
-    const mtlMats = mtl ? parseMtl(mtl) : []
-    const allMats = Array.from(new Set([...parsed.materials, ...mtlMats]))
-    if (parsed.positions.length === 0 || parsed.indices.length === 0) {
-      toast.error('No valid mesh data found in this OBJ file.')
-      return
-    }
-    const edgeSet = new Set<string>()
-    for (let i = 0; i < parsed.indices.length; i += 3) {
-      for (let j = 0; j < 3; j++) {
-        const a = parsed.indices[i + j]
-        const b = parsed.indices[i + ((j + 1) % 3)]
-        const key = a < b ? `${a}-${b}` : `${b}-${a}`
-        edgeSet.add(key)
-      }
-    }
-    setStats({
-      vertices: parsed.positions.length / 3,
-      edges: edgeSet.size,
-      faces: parsed.indices.length / 3,
-      materials: allMats,
-      groups: parsed.groups.length > 0 ? parsed.groups : ['default'],
-    })
-    setObjText(text)
-    setMtlText(mtl)
-    setupGL(parsed.positions, parsed.indices)
-  }, [parseObj, parseMtl])
-
   const setupGL = useCallback((positions: number[], indices: number[]) => {
     const canvas = canvasRef.current
     if (!canvas) return
@@ -282,6 +253,35 @@ export function ObjModelViewerTool() {
       toast.error('Failed to initialize WebGL rendering.')
     }
   }, [settings.renderMode])
+
+  const loadObj = useCallback((text: string, mtl: string) => {
+    const parsed = parseObj(text)
+    const mtlMats = mtl ? parseMtl(mtl) : []
+    const allMats = Array.from(new Set([...parsed.materials, ...mtlMats]))
+    if (parsed.positions.length === 0 || parsed.indices.length === 0) {
+      toast.error('No valid mesh data found in this OBJ file.')
+      return
+    }
+    const edgeSet = new Set<string>()
+    for (let i = 0; i < parsed.indices.length; i += 3) {
+      for (let j = 0; j < 3; j++) {
+        const a = parsed.indices[i + j]
+        const b = parsed.indices[i + ((j + 1) % 3)]
+        const key = a < b ? `${a}-${b}` : `${b}-${a}`
+        edgeSet.add(key)
+      }
+    }
+    setStats({
+      vertices: parsed.positions.length / 3,
+      edges: edgeSet.size,
+      faces: parsed.indices.length / 3,
+      materials: allMats,
+      groups: parsed.groups.length > 0 ? parsed.groups : ['default'],
+    })
+    setObjText(text)
+    setMtlText(mtl)
+    setupGL(parsed.positions, parsed.indices)
+  }, [parseObj, parseMtl, setupGL])
 
   const handleFiles = useCallback((files: File[]) => {
     if (files.length === 0) return

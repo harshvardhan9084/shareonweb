@@ -8,7 +8,7 @@ import { useCallback, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { Select, SelectItem, SelectTrigger } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
@@ -164,9 +164,11 @@ export function StreamAlertSoundBuilderTool() {
             <SelectTrigger id="shape" className="min-h-11">
               {SHAPES.find(s => s.value === settings.shape)?.label}
             </SelectTrigger>
+            <SelectContent className="max-h-64">
             {SHAPES.map(s => (
               <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
             ))}
+            </SelectContent>
           </Select>
         </div>
         <div className="space-y-2">

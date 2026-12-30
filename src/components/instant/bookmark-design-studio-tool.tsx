@@ -30,6 +30,23 @@ const DEFAULTS = {
 const FONTS = ['Georgia', 'Arial', 'Courier New', 'Times New Roman', 'Verdana']
 const PATTERNS = ['none', 'dots', 'stripes']
 
+const wrapText = (ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] => {
+  const words = text.split(' ')
+  const lines: string[] = []
+  let line = ''
+  for (const word of words) {
+    const testLine = line ? line + ' ' + word : word
+    if (ctx.measureText(testLine).width > maxWidth && line) {
+      lines.push(line)
+      line = word
+    } else {
+      line = testLine
+    }
+  }
+  if (line) lines.push(line)
+  return lines
+}
+
 export function BookmarkDesignStudioTool() {
   const [settings, set] = useToolSettings('bookmark-design-studio', DEFAULTS)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
@@ -103,23 +120,6 @@ export function BookmarkDesignStudioTool() {
       setFileName(safeFilename(`bookmark-${settings.width}x${settings.height}.png`, 'bookmark.png'))
     }, 'image/png')
   }, [settings])
-
-  const wrapText = (ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] => {
-    const words = text.split(' ')
-    const lines: string[] = []
-    let line = ''
-    for (const word of words) {
-      const testLine = line ? line + ' ' + word : word
-      if (ctx.measureText(testLine).width > maxWidth && line) {
-        lines.push(line)
-        line = word
-      } else {
-        line = testLine
-      }
-    }
-    if (line) lines.push(line)
-    return lines
-  }
 
   return (
     <div className="space-y-6">
@@ -203,7 +203,7 @@ export function BookmarkDesignStudioTool() {
           {previewUrl && (
             <div className="space-y-4">
               <div className="flex justify-center rounded-lg border bg-muted p-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                { }
                 <img src={previewUrl} alt="Bookmark preview" className="max-h-96 rounded shadow-lg" />
               </div>
               <div className="flex gap-2">

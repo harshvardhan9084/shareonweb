@@ -37,6 +37,15 @@ const toNum = (s: string) => {
 const formatMoney = (n: number) =>
   n.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 
+function SortButton({ label, k, sortKey, sortDir, onToggle }: { label: string; k: string; sortKey: string; sortDir: 'asc' | 'desc'; onToggle: (key: string) => void }) {
+  return (
+    <Button variant="ghost" size="sm" className="min-h-11 px-2 text-xs" onClick={() => onToggle(k)}>
+      {label}
+      {sortKey === k ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
+    </Button>
+  )
+}
+
 export function HarvestCrewPayrollTool() {
   const [workers, setWorkers] = useState<Worker[]>([emptyWorker()])
   const [sortKey, setSortKey] = useState('name')
@@ -135,13 +144,6 @@ export function HarvestCrewPayrollTool() {
     toast.success('Payroll CSV downloaded.')
   }
 
-  const SortButton = ({ label, k }: { label: string; k: string }) => (
-    <Button variant="ghost" size="sm" className="min-h-11 px-2 text-xs" onClick={() => toggleSort(k)}>
-      {label}
-      {sortKey === k ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
-    </Button>
-  )
-
   return (
     <div className="space-y-4">
       <PrivacyStrip detail="All payroll math happens in this tab. No data leaves your device." />
@@ -205,11 +207,11 @@ export function HarvestCrewPayrollTool() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead><SortButton label="Name" k="name" /></TableHead>
-                <TableHead><SortButton label="Hours" k="hours" /></TableHead>
-                <TableHead><SortButton label="Gross" k="gross" /></TableHead>
-                <TableHead><SortButton label="Withheld" k="withheld" /></TableHead>
-                <TableHead><SortButton label="Net" k="net" /></TableHead>
+                <TableHead><SortButton label="Name" k="name" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} /></TableHead>
+                <TableHead><SortButton label="Hours" k="hours" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} /></TableHead>
+                <TableHead><SortButton label="Gross" k="gross" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} /></TableHead>
+                <TableHead><SortButton label="Withheld" k="withheld" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} /></TableHead>
+                <TableHead><SortButton label="Net" k="net" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} /></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

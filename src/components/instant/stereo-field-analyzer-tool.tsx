@@ -121,82 +121,85 @@ export function StereoFieldAnalyzerTool() {
   }, [])
 
   const draw = useCallback(() => {
-    const canvas = canvasRef.current
-    const analyser = analyserRef.current
-    if (!canvas || !analyser) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    const w = canvas.width
-    const h = canvas.height
-    ctx.clearRect(0, 0, w, h)
-    const timeData = timeDataRef.current!
-    analyser.getFloatTimeDomainData(timeData)
-    const mid = new Float32Array(timeData.length)
-    const side = new Float32Array(timeData.length)
-    let corr = 0
-    let sumL = 0
-    let sumR = 0
-    let sumLR = 0
-    const zoom = settings.zoom
-    const slice = Math.floor(timeData.length / zoom)
-    const offset = Math.floor((timeData.length - slice) / 2)
-    for (let i = 0; i < slice; i++) {
-      const idx = offset + i
-      const l = timeData[idx]
-      const r = timeData[idx + 1] ?? 0
-      mid[i] = (l + r) / 2
-      side[i] = (l - r) / 2
-      sumL += l * l
-      sumR += r * r
-      sumLR += l * r
+    const frame = () => {
+      const canvas = canvasRef.current
+      const analyser = analyserRef.current
+      if (!canvas || !analyser) return
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      const w = canvas.width
+      const h = canvas.height
+      ctx.clearRect(0, 0, w, h)
+      const timeData = timeDataRef.current!
+      analyser.getFloatTimeDomainData(timeData)
+      const mid = new Float32Array(timeData.length)
+      const side = new Float32Array(timeData.length)
+      let corr = 0
+      let sumL = 0
+      let sumR = 0
+      let sumLR = 0
+      const zoom = settings.zoom
+      const slice = Math.floor(timeData.length / zoom)
+      const offset = Math.floor((timeData.length - slice) / 2)
+      for (let i = 0; i < slice; i++) {
+        const idx = offset + i
+        const l = timeData[idx]
+        const r = timeData[idx + 1] ?? 0
+        mid[i] = (l + r) / 2
+        side[i] = (l - r) / 2
+        sumL += l * l
+        sumR += r * r
+        sumLR += l * r
+      }
+      const denom = Math.sqrt(sumL * sumR)
+      corr = denom > 0 ? Math.max(-1, Math.min(1, sumLR / denom)) : 1
+      if (isMono) corr = 1
+      ctx.fillStyle = '#1a1a1a'
+      ctx.fillRect(0, 0, w, h)
+      ctx.strokeStyle = '#3f3f46'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.moveTo(0, h / 2)
+      ctx.lineTo(w, h / 2)
+      ctx.moveTo(0, h / 4)
+      ctx.lineTo(w, h / 4)
+      ctx.moveTo(0, (3 * h) / 4)
+      ctx.lineTo(w, (3 * h) / 4)
+      ctx.stroke()
+      ctx.strokeStyle = '#4ade80'
+      ctx.lineWidth = 1.5
+      ctx.beginPath()
+      for (let i = 0; i < slice; i++) {
+        const x = (i / slice) * w
+        const y = h / 2 - mid[i] * (h / 2) * 0.8
+        if (i === 0) ctx.moveTo(x, y)
+        else ctx.lineTo(x, y)
+      }
+      ctx.stroke()
+      ctx.strokeStyle = '#f472b6'
+      ctx.beginPath()
+      for (let i = 0; i < slice; i++) {
+        const x = (i / slice) * w
+        const y = h / 2 - side[i] * (h / 2) * 0.8
+        if (i === 0) ctx.moveTo(x, y)
+        else ctx.lineTo(x, y)
+      }
+      ctx.stroke()
+      ctx.fillStyle = '#fff'
+      ctx.font = '12px monospace'
+      const corrText = `Correlation: ${corr.toFixed(3)}`
+      ctx.fillText(corrText, 8, 16)
+      const barW = 8
+      const barH = (h - 24) * Math.min(Math.abs(corr), 1)
+      const barX = w - barW - 8
+      const barY = h - 12 - barH
+      ctx.fillStyle = corr >= 0 ? '#4ade80' : '#f87171'
+      ctx.fillRect(barX, barY, barW, barH)
+      ctx.strokeStyle = '#71717a'
+      ctx.strokeRect(barX, h - 12 - (h - 24), barW, h - 24)
+      rafRef.current = requestAnimationFrame(frame)
     }
-    const denom = Math.sqrt(sumL * sumR)
-    corr = denom > 0 ? Math.max(-1, Math.min(1, sumLR / denom)) : 1
-    if (isMono) corr = 1
-    ctx.fillStyle = '#1a1a1a'
-    ctx.fillRect(0, 0, w, h)
-    ctx.strokeStyle = '#3f3f46'
-    ctx.lineWidth = 1
-    ctx.beginPath()
-    ctx.moveTo(0, h / 2)
-    ctx.lineTo(w, h / 2)
-    ctx.moveTo(0, h / 4)
-    ctx.lineTo(w, h / 4)
-    ctx.moveTo(0, (3 * h) / 4)
-    ctx.lineTo(w, (3 * h) / 4)
-    ctx.stroke()
-    ctx.strokeStyle = '#4ade80'
-    ctx.lineWidth = 1.5
-    ctx.beginPath()
-    for (let i = 0; i < slice; i++) {
-      const x = (i / slice) * w
-      const y = h / 2 - mid[i] * (h / 2) * 0.8
-      if (i === 0) ctx.moveTo(x, y)
-      else ctx.lineTo(x, y)
-    }
-    ctx.stroke()
-    ctx.strokeStyle = '#f472b6'
-    ctx.beginPath()
-    for (let i = 0; i < slice; i++) {
-      const x = (i / slice) * w
-      const y = h / 2 - side[i] * (h / 2) * 0.8
-      if (i === 0) ctx.moveTo(x, y)
-      else ctx.lineTo(x, y)
-    }
-    ctx.stroke()
-    ctx.fillStyle = '#fff'
-    ctx.font = '12px monospace'
-    const corrText = `Correlation: ${corr.toFixed(3)}`
-    ctx.fillText(corrText, 8, 16)
-    const barW = 8
-    const barH = (h - 24) * Math.min(Math.abs(corr), 1)
-    const barX = w - barW - 8
-    const barY = h - 12 - barH
-    ctx.fillStyle = corr >= 0 ? '#4ade80' : '#f87171'
-    ctx.fillRect(barX, barY, barW, barH)
-    ctx.strokeStyle = '#71717a'
-    ctx.strokeRect(barX, h - 12 - (h - 24), barW, h - 24)
-    rafRef.current = requestAnimationFrame(draw)
+    frame()
   }, [settings.zoom, isMono])
 
   useEffect(() => {

@@ -97,7 +97,7 @@ export function ImageSoftenBlurTool() {
         <div className="space-y-4">
           <div className="rounded-xl border border-border bg-background p-3">
             {previewUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
+               
               <img src={previewUrl} alt="Softened preview" className="max-h-96 w-full rounded-lg object-contain" />
             )}
           </div>

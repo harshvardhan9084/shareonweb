@@ -106,7 +106,7 @@ export function FreelanceTaxSetAsideCalculatorTool() {
       return
     }
     toast.success(`Set aside ${formatMoney(monthly)} per month.`)
-  }, [settings.income, settings.deductions, monthly, income, deductions])
+  }, [settings.income, monthly, income, deductions])
 
   const copySummary = useCallback(() => {
     const lines = [

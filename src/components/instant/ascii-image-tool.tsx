@@ -57,6 +57,7 @@ export function AsciiImageTool() {
   const [settings, set] = useToolSettings('ascii-image', DEFAULTS)
   const [result, setResult] = useState('')
   const [imageName, setImageName] = useState('')
+  const [hasImage, setHasImage] = useState(false)
   const imgRef = useRef<HTMLImageElement | null>(null)
 
   const { pick, input } = useFilePick('image/*', false, false, (files) => {
@@ -66,6 +67,7 @@ export function AsciiImageTool() {
     const img = new Image()
     img.onload = () => {
       imgRef.current = img
+      setHasImage(true)
       setImageName(file.name)
       setResult(imageToAscii(img, settings.width, settings.invert, CHARSETS[settings.charset]))
       URL.revokeObjectURL(url)
@@ -99,7 +101,7 @@ export function AsciiImageTool() {
     <div className="space-y-4">
       <PrivacyStrip detail="The image is processed in this tab with the Canvas API and never leaves your device." />
       {input}
-      {!imgRef.current && (
+      {!hasImage && (
         <DropZone
           onFiles={(files) => {
             const file = files[0]
@@ -108,6 +110,7 @@ export function AsciiImageTool() {
             const img = new Image()
             img.onload = () => {
               imgRef.current = img
+              setHasImage(true)
               setImageName(file.name)
               setResult(imageToAscii(img, settings.width, settings.invert, CHARSETS[settings.charset]))
               URL.revokeObjectURL(url)
@@ -124,7 +127,7 @@ export function AsciiImageTool() {
           multiple={false}
         />
       )}
-      {imgRef.current && (
+      {hasImage && (
         <>
           <div className="flex flex-wrap items-center gap-2">
             <Button onClick={pick} variant="outline" className="min-h-11">Change image</Button>

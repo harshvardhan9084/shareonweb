@@ -58,42 +58,45 @@ export function VideoSubtitleWordPulseTool() {
   const chunksRef = useRef<Blob[]>([])
 
   const drawFrame = useCallback(() => {
-    const video = videoRef.current
-    const canvas = canvasRef.current
-    if (!video || !canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    canvas.width = video.videoWidth
-    canvas.height = video.videoHeight
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
-    const t = video.currentTime
-    const active = cues.find((c) => t >= c.start && t < c.end)
-    if (active) {
-      const words = active.text.split(/\s+/)
-      const wordDur = (active.end - active.start) / words.length
-      const idx = Math.min(Math.floor((t - active.start) / wordDur), words.length - 1)
-      const word = words[idx]
-      ctx.font = `bold ${settings.fontSize}px sans-serif`
-      const metrics = ctx.measureText(word)
-      const w = metrics.width + 20
-      const h = settings.fontSize + 16
-      const x = (canvas.width - w) / 2
-      const y = canvas.height - h - 40
-      const pulse = 1 + (settings.strength - 1) * Math.abs(Math.sin((t - active.start) * Math.PI / wordDur))
-      ctx.save()
-      ctx.globalAlpha = 0.85
-      ctx.fillStyle = settings.color
-      ctx.beginPath()
-      ctx.roundRect(x - (w * (pulse - 1)) / 2, y - (h * (pulse - 1)) / 2, w * pulse, h * pulse, 12)
-      ctx.fill()
-      ctx.restore()
-      ctx.fillStyle = '#ffffff'
-      ctx.font = `bold ${settings.fontSize * pulse}px sans-serif`
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-      ctx.fillText(word, canvas.width / 2, y + h / 2)
+    const frame = () => {
+      const video = videoRef.current
+      const canvas = canvasRef.current
+      if (!video || !canvas) return
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      canvas.width = video.videoWidth
+      canvas.height = video.videoHeight
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
+      const t = video.currentTime
+      const active = cues.find((c) => t >= c.start && t < c.end)
+      if (active) {
+        const words = active.text.split(/\s+/)
+        const wordDur = (active.end - active.start) / words.length
+        const idx = Math.min(Math.floor((t - active.start) / wordDur), words.length - 1)
+        const word = words[idx]
+        ctx.font = `bold ${settings.fontSize}px sans-serif`
+        const metrics = ctx.measureText(word)
+        const w = metrics.width + 20
+        const h = settings.fontSize + 16
+        const x = (canvas.width - w) / 2
+        const y = canvas.height - h - 40
+        const pulse = 1 + (settings.strength - 1) * Math.abs(Math.sin((t - active.start) * Math.PI / wordDur))
+        ctx.save()
+        ctx.globalAlpha = 0.85
+        ctx.fillStyle = settings.color
+        ctx.beginPath()
+        ctx.roundRect(x - (w * (pulse - 1)) / 2, y - (h * (pulse - 1)) / 2, w * pulse, h * pulse, 12)
+        ctx.fill()
+        ctx.restore()
+        ctx.fillStyle = '#ffffff'
+        ctx.font = `bold ${settings.fontSize * pulse}px sans-serif`
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(word, canvas.width / 2, y + h / 2)
+      }
+      rafRef.current = requestAnimationFrame(frame)
     }
-    rafRef.current = requestAnimationFrame(drawFrame)
+    frame()
   }, [cues, settings])
 
   const startPreview = useCallback(() => {

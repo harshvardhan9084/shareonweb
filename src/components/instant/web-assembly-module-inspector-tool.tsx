@@ -168,8 +168,8 @@ function parseImportSection(bytes: Uint8Array, start: number, end: number): Impo
   const count = readVarUint(bytes, pos).value
   pos = readVarUint(bytes, pos).next
   for (let i = 0; i < count && pos < end; i++) {
-    const module = readName(bytes, pos)
-    pos = module.next
+    const moduleName = readName(bytes, pos)
+    pos = moduleName.next
     const field = readName(bytes, pos)
     pos = field.next
     const kind = bytes[pos]
@@ -195,7 +195,7 @@ function parseImportSection(bytes: Uint8Array, start: number, end: number): Impo
       pos++
       detail = valType
     }
-    out.push({ module: module.value, field: field.value, kind: ['function', 'table', 'memory', 'global'][kind] ?? `kind ${kind}`, detail })
+    out.push({ module: moduleName.value, field: field.value, kind: ['function', 'table', 'memory', 'global'][kind] ?? `kind ${kind}`, detail })
   }
   return out
 }

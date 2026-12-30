@@ -297,7 +297,7 @@ export function ScaleFingeringGeneratorTool() {
       {imageUrl && (
         <div className="space-y-2">
           <p className="text-sm text-muted-foreground">Preview:</p>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          { }
           <img src={imageUrl} alt="Scale fingering chart preview" className="w-full rounded-md border" />
         </div>
       )}

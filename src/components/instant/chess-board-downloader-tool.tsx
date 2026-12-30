@@ -168,7 +168,8 @@ export function ChessBoardDownloaderTool() {
   }, [input])
 
   useEffect(() => {
-    updateBoard()
+    const t = window.setTimeout(updateBoard, 0)
+    return () => window.clearTimeout(t)
   }, [updateBoard])
 
   useEffect(() => {

@@ -29,6 +29,7 @@ export function AspectRatioCropGuideTool() {
   const [settings, set] = useToolSettings('aspect-ratio-crop-guide', DEFAULTS)
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   const [fileName, setFileName] = useState('')
+  const [dims, setDims] = useState<{ w: number; h: number } | null>(null)
   const [crop, setCrop] = useState({ x: 0, y: 0, w: 0, h: 0 })
   const [drag, setDrag] = useState<null | 'move' | 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw'>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -120,6 +121,7 @@ export function AspectRatioCropGuideTool() {
       img.onload = () => {
         imgRef.current = img
         setImage(img)
+        setDims({ w: img.naturalWidth, h: img.naturalHeight })
         setFileName(file.name)
         const canvas = canvasRef.current
         if (canvas) {
@@ -327,7 +329,7 @@ export function AspectRatioCropGuideTool() {
             </div>
             <div className="rounded-md border p-3">
               <p className="text-xs text-muted-foreground">Original</p>
-              <p className="mt-1 font-medium">{imgRef.current ? `${imgRef.current.naturalWidth} × ${imgRef.current.naturalHeight}` : '—'}</p>
+              <p className="mt-1 font-medium">{dims ? `${dims.w} × ${dims.h}` : '—'}</p>
             </div>
             <div className="rounded-md border p-3">
               <p className="text-xs text-muted-foreground">File size</p>

@@ -122,7 +122,7 @@ export function ImageRoundedCornersTool() {
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="sm:col-span-2 rounded-md border border-border overflow-hidden" style={{ background: 'repeating-conic-gradient(#e5e7eb 0% 25%, #fff 0% 50%) 50% / 16px 16px' }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              { }
               <img src={previewUrl} alt="Rounded corners preview" className="block w-full h-auto" />
             </div>
             <div className="flex flex-col gap-3">

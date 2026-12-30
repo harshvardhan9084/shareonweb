@@ -75,7 +75,7 @@ export function PodcastChapterMarkerTool() {
   const [labelInput, setLabelInput] = useState('')
   const [pasteText, setPasteText] = useState('')
 
-  const chapters: Chapter[] = settings.chapters || []
+  const chapters: Chapter[] = useMemo(() => settings.chapters || [], [settings.chapters])
 
   const validation = useMemo(() => {
     const errors: number[] = []

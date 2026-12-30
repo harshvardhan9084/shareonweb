@@ -92,7 +92,7 @@ export function RentPaymentSplittingTool() {
     const totalAmount = rows.reduce((acc, r) => acc + r.amount, 0)
 
     return { rows, totalShare, totalAmount }
-  }, [settings.rent, settings.utilities, splits, baseTotal, totalRent])
+  }, [settings.rent, splits, baseTotal, totalRent])
 
   const summaryLine = useMemo(() => {
     if (!result) return ''

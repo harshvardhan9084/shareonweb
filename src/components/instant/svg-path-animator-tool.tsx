@@ -24,6 +24,20 @@ const EASINGS: Record<string, string> = {
   'ease-in-out': 'ease-in-out',
 }
 
+// Pure validation of a path d string: returns whether it parses plus the
+// user-facing error message for the invalid cases.
+function validatePathD(value: string): { ok: boolean; error: string } {
+  if (!value.trim()) {
+    return { ok: false, error: 'Please paste an SVG path d attribute.' }
+  }
+  try {
+    new Path2D(value)
+    return { ok: true, error: '' }
+  } catch {
+    return { ok: false, error: 'Invalid path d — check for malformed commands.' }
+  }
+}
+
 export function SvgPathAnimatorTool() {
   const [d, setD] = useState('')
   const [error, setError] = useState('')
@@ -60,27 +74,15 @@ export function SvgPathAnimatorTool() {
     ctx.restore()
   }, [d])
 
-  const validatePath = useCallback((value: string) => {
-    if (!value.trim()) {
-      setError('Please paste an SVG path d attribute.')
-      return false
-    }
-    try {
-      new Path2D(value)
-      setError('')
-      return true
-    } catch {
-      setError('Invalid path d — check for malformed commands.')
-      return false
-    }
-  }, [])
-
   useEffect(() => {
-    if (d) {
-      const ok = validatePath(d)
-      if (ok) drawPath(progress)
-    }
-  }, [d, progress, drawPath, validatePath])
+    if (!d) return
+    const check = validatePathD(d)
+    if (check.ok) drawPath(progress)
+    // The error update runs inside a task callback (not synchronously in the
+    // effect body) so it cannot cascade renders.
+    const t = setTimeout(() => setError(check.error), 0)
+    return () => clearTimeout(t)
+  }, [d, progress, drawPath])
 
   useEffect(() => {
     if (!playing) return
@@ -101,8 +103,10 @@ export function SvgPathAnimatorTool() {
   }, [playing, settings.duration, drawPath])
 
   const togglePlay = useCallback(() => {
-    if (!validatePath(d)) {
+    const check = validatePathD(d)
+    if (!check.ok) {
       setPlaying(false)
+      setError(check.error)
       toast.error(error)
       return
     }
@@ -111,10 +115,12 @@ export function SvgPathAnimatorTool() {
       drawPath(0)
     }
     setPlaying((prev) => !prev)
-  }, [d, progress, validatePath, drawPath, error])
+  }, [d, progress, drawPath, error])
 
   const exportHTML = useCallback(() => {
-    if (!validatePath(d)) {
+    const check = validatePathD(d)
+    if (!check.ok) {
+      setError(check.error)
       toast.error(error)
       return
     }
@@ -141,7 +147,7 @@ export function SvgPathAnimatorTool() {
     const blob = new Blob([html], { type: 'text/html' })
     downloadBlob(blob, 'animated-path.html')
     toast.success('HTML exported.')
-  }, [d, settings.duration, settings.easing, validatePath, error])
+  }, [d, settings.duration, settings.easing, error])
 
   return (
     <div className="space-y-4">

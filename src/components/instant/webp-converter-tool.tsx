@@ -131,7 +131,7 @@ export function WebpConverterTool() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>Original</Label>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              { }
               <img
                 src={sourceUrl}
                 alt="Original image"
@@ -141,7 +141,7 @@ export function WebpConverterTool() {
             <div className="space-y-2">
               <Label>Converted</Label>
               {previewUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
+                 
                 <img
                   src={previewUrl}
                   alt="Converted image"

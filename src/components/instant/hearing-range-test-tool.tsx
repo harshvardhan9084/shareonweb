@@ -38,18 +38,21 @@ export function HearingRangeTestTool() {
   }, [])
 
   const updateElapsed = useCallback(() => {
-    const now = (audioCtxRef.current?.currentTime ?? 0) - startTimeRef.current
-    const t = Math.min(now, SWEEP_DURATION)
-    setElapsed(t)
-    if (t >= SWEEP_DURATION && !finishedRef.current) {
-      finishedRef.current = true
-      setRunning(false)
-      setResult(END_FREQ)
-      toast.info('Sweep complete — you heard the full range!')
+    function tick() {
+      const now = (audioCtxRef.current?.currentTime ?? 0) - startTimeRef.current
+      const t = Math.min(now, SWEEP_DURATION)
+      setElapsed(t)
+      if (t >= SWEEP_DURATION && !finishedRef.current) {
+        finishedRef.current = true
+        setRunning(false)
+        setResult(END_FREQ)
+        toast.info('Sweep complete — you heard the full range!')
+      }
+      if (running) {
+        rafRef.current = requestAnimationFrame(tick)
+      }
     }
-    if (running) {
-      rafRef.current = requestAnimationFrame(updateElapsed)
-    }
+    tick()
   }, [running])
 
   const stop = useCallback(() => {

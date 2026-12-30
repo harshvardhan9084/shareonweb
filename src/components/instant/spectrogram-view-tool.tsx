@@ -29,32 +29,35 @@ export function SpectrogramViewTool() {
   const colRef = useRef(0)
 
   const draw = useCallback(() => {
-    const canvas = canvasRef.current
-    const analyser = analyserRef.current
-    if (!canvas || !analyser) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    const w = canvas.width
-    const h = canvas.height
-    const binCount = analyser.frequencyBinCount
-    const data = dataRef.current
-    if (data.length !== binCount) {
-      dataRef.current = new Uint8Array(binCount)
+    const frame = () => {
+      const canvas = canvasRef.current
+      const analyser = analyserRef.current
+      if (!canvas || !analyser) return
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      const w = canvas.width
+      const h = canvas.height
+      const binCount = analyser.frequencyBinCount
+      const data = dataRef.current
+      if (data.length !== binCount) {
+        dataRef.current = new Uint8Array(binCount)
+      }
+      analyser.getByteFrequencyData(dataRef.current)
+      const barW = 2
+      const step = Math.max(1, Math.floor(binCount / (w / barW)))
+      colRef.current = (colRef.current + barW) % w
+      const x = colRef.current
+      for (let i = 0; i < binCount; i += step) {
+        const v = dataRef.current[i] / 255
+        const y = h - Math.round(v * h)
+        const hue = settings.color === 'viridis' ? (1 - v) * 120 : settings.color === 'inferno' ? (1 - v) * 40 : v * 240
+        const sat = settings.color === 'grayscale' ? 0 : 100
+        ctx.fillStyle = `hsl(${hue}, ${sat}%, ${Math.round(v * 60 + 10)}%)`
+        ctx.fillRect(x, y, barW, h - y)
+      }
+      rafRef.current = requestAnimationFrame(frame)
     }
-    analyser.getByteFrequencyData(dataRef.current)
-    const barW = 2
-    const step = Math.max(1, Math.floor(binCount / (w / barW)))
-    colRef.current = (colRef.current + barW) % w
-    const x = colRef.current
-    for (let i = 0; i < binCount; i += step) {
-      const v = dataRef.current[i] / 255
-      const y = h - Math.round(v * h)
-      const hue = settings.color === 'viridis' ? (1 - v) * 120 : settings.color === 'inferno' ? (1 - v) * 40 : v * 240
-      const sat = settings.color === 'grayscale' ? 0 : 100
-      ctx.fillStyle = `hsl(${hue}, ${sat}%, ${Math.round(v * 60 + 10)}%)`
-      ctx.fillRect(x, y, barW, h - y)
-    }
-    rafRef.current = requestAnimationFrame(draw)
+    frame()
   }, [settings.color])
 
   const stop = useCallback(() => {

@@ -4,7 +4,7 @@
 // braking torque change from caliper position and wheel size, and tells you
 // if a mounting adapter is needed. All math runs in this tab.
 
-import { useCallback, useMemo } from 'react'
+import { useMemo } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -45,7 +45,7 @@ export function BikeRotorSizeMatchTool() {
     return { torqueChange, adapter }
   }, [currentNum, nextNum, wheelNum, settings.mount])
 
-  const run = useCallback(() => {
+  const run = () => {
     if (!currentNum || !nextNum || !wheelNum) {
       toast.error('Enter valid current, new, and wheel sizes.')
       return
@@ -60,7 +60,7 @@ export function BikeRotorSizeMatchTool() {
         : 'No adapter needed — same mount position.'
     const summary = `Rotor change: ${settings.current}mm → ${settings.next}mm on a ${settings.wheel}in wheel. Braking torque changes by ${abs}% (${dir}). ${adapterText}`
     copyWithFeedback(summary)
-  }, [currentNum, nextNum, wheelNum, result, settings])
+  }
 
   return (
     <div className="space-y-4">

@@ -28,7 +28,7 @@ export function AttendanceTrackerTool() {
 
   const students = settings.students
   const records = settings.records
-  const dayRecord = records[date] ?? {}
+  const dayRecord = useMemo(() => records[date] ?? {}, [records, date])
 
   const presentCount = useMemo(() => Object.values(dayRecord).filter(Boolean).length, [dayRecord])
   const absentCount = students.length - presentCount

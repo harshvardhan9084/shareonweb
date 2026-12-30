@@ -88,8 +88,8 @@ function scheduleToText(sched: ReturnType<typeof buildSchedule>, ageMonths: numb
 export function SleepTrainScheduleBuilderTool() {
   const [settings, set] = useToolSettings('sleep-train-schedule-builder', DEFAULTS)
 
-  const napDurs = [settings.nap1Duration, settings.nap2Duration, settings.nap3Duration]
-  const sched = useMemo(() => buildSchedule(settings.ageMonths, settings.bedtime, settings.wakeTime, napDurs), [settings.ageMonths, settings.bedtime, settings.wakeTime, settings.nap1Duration, settings.nap2Duration, settings.nap3Duration])
+  const napDurs = useMemo(() => [settings.nap1Duration, settings.nap2Duration, settings.nap3Duration], [settings])
+  const sched = useMemo(() => buildSchedule(settings.ageMonths, settings.bedtime, settings.wakeTime, napDurs), [settings, napDurs])
 
   const handleCopy = useCallback(async () => {
     const ok = await copyWithFeedback(scheduleToText(sched, settings.ageMonths, settings.bedtime, settings.wakeTime, napDurs))

@@ -90,7 +90,7 @@ export function VideoColorSpaceHistogramTool() {
       }
     })
     ctx.globalAlpha = 1
-  }, [settings.space, settings.mode, settings.channels])
+  }, [settings])
 
   const analyzeFrame = useCallback((video: HTMLVideoElement): number[][] => {
     const w = video.videoWidth

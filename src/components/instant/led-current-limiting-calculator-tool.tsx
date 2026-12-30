@@ -5,7 +5,7 @@
 // power dissipation, and multi-LED series/parallel configurations.
 // All math happens locally in this tab; nothing is transmitted.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -74,7 +74,7 @@ export function LedCurrentLimitingCalculatorTool() {
     return LED_COLORS[settings.color] ?? 2.0
   }, [settings.color, customVf])
 
-  const calculate = useCallback(() => {
+  const calculate = () => {
     const supply = parseFloat(settings.supply)
     const currentMa = parseFloat(settings.current)
     const series = Math.max(1, Math.floor(Number(settings.series) || 1))
@@ -105,13 +105,13 @@ export function LedCurrentLimitingCalculatorTool() {
     const warn = powerE12 > 0.25 || powerE24 > 0.25
 
     setResult({ ideal, e12, e24, currentE12, currentE24, powerE12, powerE24, warn })
-  }, [settings, forwardVoltage])
+  }
 
-  const copyResult = useCallback(() => {
+  const copyResult = () => {
     if (!result) return
     const text = `LED Resistor Mate\nSupply: ${settings.supply} V\nForward voltage: ${forwardVoltage.toFixed(2)} V (x${settings.series} series, ${settings.parallel} parallel)\nDesired current: ${settings.current} mA\nIdeal resistor: ${result.ideal.toFixed(1)} Ω\nE12: ${result.e12} Ω → ${result.currentE12.toFixed(1)} mA, ${result.powerE12.toFixed(3)} W\nE24: ${result.e24} Ω → ${result.currentE24.toFixed(1)} mA, ${result.powerE24.toFixed(3)} W${result.warn ? '\nWarning: power > 0.25 W — use a higher wattage resistor.' : ''}`
     copyWithFeedback(text)
-  }, [result, settings, forwardVoltage])
+  }
 
   return (
     <div className="space-y-4">

@@ -3,7 +3,7 @@
 // Text Filler Adder — fills placeholder tokens in a template with user-provided
 // text. All processing happens in the browser via plain string operations.
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -55,11 +55,15 @@ export function TextFillerAdderTool() {
     })
   }, [template, placeholderRegex, values])
 
-  useEffect(() => {
-    // keep stale values from lingering
+  // Prune values for placeholders that no longer exist in the template. The
+  // previous-placeholders bookkeeping lets this adjust state during render
+  // instead of in an effect.
+  const [prunedFor, setPrunedFor] = useState<string[] | null>(null)
+  if (prunedFor !== placeholders) {
+    setPrunedFor(placeholders)
     const valid = Object.fromEntries(Object.entries(values).filter(([k]) => placeholders.includes(k)))
     if (JSON.stringify(valid) !== JSON.stringify(values)) setValues(valid)
-  }, [placeholders])
+  }
 
   const setValue = useCallback((name: string, v: string) => {
     setValues((prev) => ({ ...prev, [name]: v }))

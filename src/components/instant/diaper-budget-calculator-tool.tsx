@@ -4,7 +4,7 @@
 // needs from birth to potty training, with a two-brand cost-per-diaper compare.
 // All math happens in this tab with plain browser APIs; nothing leaves the device.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -45,23 +45,19 @@ export function DiaperBudgetCalculatorTool() {
     return u !== null && y !== null ? Math.round(u * 365.25 * y) : null
   })()
 
-  const a = useMemo(() => {
-    const cpd = costPerDiaper(priceA, perPackA)
-    const mc = monthlyCost(cpd)
-    return { cpd, monthly: mc, yearly: mc !== null ? mc * 12 : null }
-  }, [priceA, perPackA, usage])
+  const aCpd = costPerDiaper(priceA, perPackA)
+  const aMonthly = monthlyCost(aCpd)
+  const a = { cpd: aCpd, monthly: aMonthly, yearly: aMonthly !== null ? aMonthly * 12 : null }
 
-  const b = useMemo(() => {
-    const cpd = costPerDiaper(priceB, perPackB)
-    const mc = monthlyCost(cpd)
-    return { cpd, monthly: mc, yearly: mc !== null ? mc * 12 : null }
-  }, [priceB, perPackB, usage])
+  const bCpd = costPerDiaper(priceB, perPackB)
+  const bMonthly = monthlyCost(bCpd)
+  const b = { cpd: bCpd, monthly: bMonthly, yearly: bMonthly !== null ? bMonthly * 12 : null }
 
   const winner = a.cpd !== null && b.cpd !== null
     ? (a.cpd < b.cpd ? 'A' : a.cpd > b.cpd ? 'B' : 'tie')
     : null
 
-  const copyConclusion = useCallback(() => {
+  const copyConclusion = () => {
     if (winner === null || winner === 'tie') {
       toast.error('Enter both brands to compare.')
       return
@@ -69,7 +65,7 @@ export function DiaperBudgetCalculatorTool() {
     const chosen = winner === 'A' ? { name: 'Brand A', cpd: a.cpd, monthly: a.monthly } : { name: 'Brand B', cpd: b.cpd, monthly: b.monthly }
     const text = `Diaper budget: ${chosen.name} costs $${chosen.cpd!.toFixed(2)} per diaper, about $${chosen.monthly!.toFixed(2)} per month. That's the cheaper option.`
     copyWithFeedback(text)
-  }, [winner, a, b])
+  }
 
   const clearAll = useCallback(() => {
     setPriceA('')

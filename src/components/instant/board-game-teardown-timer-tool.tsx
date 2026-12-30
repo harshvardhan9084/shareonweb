@@ -177,7 +177,7 @@ export function BoardGameTeardownTimerTool() {
       return
     }
     downloadBlob(new Blob([text], { type: 'text/plain' }), `teardown-${safeFilename(lastSession!.game)}.txt`)
-  }, [summaryText])
+  }, [summaryText, lastSession])
 
   const clearHistory = useCallback(() => {
     setSessions([])

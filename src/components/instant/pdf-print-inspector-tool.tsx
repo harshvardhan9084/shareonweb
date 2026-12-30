@@ -84,7 +84,7 @@ export function PdfPrintInspectorTool() {
     if (!maj) return false
     const key = `${p.width.toFixed(2)}x${p.height.toFixed(2)}`
     return key !== maj.key
-  }, [majoritySize, pages])
+  }, [majoritySize])
 
   const copyReport = useCallback(() => {
     if (pages.length === 0) {

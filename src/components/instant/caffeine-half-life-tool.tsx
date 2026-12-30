@@ -4,7 +4,7 @@
 // drinks you log, using the standard 5-hour half-life. Everything runs in
 // this tab; drinks are saved to local storage only.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -45,14 +45,16 @@ function caffeineAt(drinks: Drink[], at: number): number {
 }
 
 export function CaffeineHalfLifeTool() {
-  const [drinks, setDrinks] = useState<Drink[]>(() => {
+  const [drinks, setDrinks] = useState<Drink[]>([])
+
+  useEffect(() => {
     try {
       const raw = localStorage.getItem('caffeine-half-life-drinks')
-      return raw ? (JSON.parse(raw) as Drink[]) : []
+      if (raw) setDrinks(JSON.parse(raw) as Drink[])
     } catch {
-      return []
+      /* a blocked store means an empty list, never an error */
     }
-  })
+  }, [])
   const [mg, setMg] = useState('95')
   const [time, setTime] = useState(() => {
     const d = new Date()

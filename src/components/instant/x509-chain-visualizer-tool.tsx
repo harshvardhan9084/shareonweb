@@ -143,39 +143,44 @@ export function X509ChainVisualizerTool() {
   }, [])
 
   const renderCert = useCallback((cert: CertInfo, depth: number) => {
-    const expired = isExpired(cert)
-    if (settings.showExpiredOnly && !expired) return null
-    const isCollapsed = collapsed.has(cert.pem)
-    const children = certs.filter((c) => cert.children.includes(c.pem))
+    // The tree walk recurses through this inner declaration so the callback
+    // body never references renderCert before it is declared.
+    const render = (c: CertInfo, d: number) => {
+      const expired = isExpired(c)
+      if (settings.showExpiredOnly && !expired) return null
+      const isCollapsed = collapsed.has(c.pem)
+      const children = certs.filter((x) => c.children.includes(x.pem))
 
-    return (
-      <div key={cert.pem} className="ml-4 border-l pl-3" style={{ marginLeft: depth * 12 }}>
-        <div className={`rounded-lg border p-3 ${expired ? 'border-red-500 ring-1 ring-red-500' : 'border-border'}`}>
-          <div className="flex items-center gap-2">
-            {children.length > 0 && (
-              <button
-                type="button"
-                onClick={() => toggleCollapse(cert.pem)}
-                className="flex h-9 w-9 items-center justify-center rounded-md hover:bg-muted"
-                aria-label={isCollapsed ? 'Expand sub-chain' : 'Collapse sub-chain'}
-              >
-                {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-              </button>
-            )}
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{cert.subject}</p>
-              <p className="truncate text-xs text-muted-foreground">Issuer: {cert.issuer}</p>
+      return (
+        <div key={c.pem} className="ml-4 border-l pl-3" style={{ marginLeft: d * 12 }}>
+          <div className={`rounded-lg border p-3 ${expired ? 'border-red-500 ring-1 ring-red-500' : 'border-border'}`}>
+            <div className="flex items-center gap-2">
+              {children.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => toggleCollapse(c.pem)}
+                  className="flex h-9 w-9 items-center justify-center rounded-md hover:bg-muted"
+                  aria-label={isCollapsed ? 'Expand sub-chain' : 'Collapse sub-chain'}
+                >
+                  {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                </button>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{c.subject}</p>
+                <p className="truncate text-xs text-muted-foreground">Issuer: {c.issuer}</p>
+              </div>
+              {expired && <Badge variant="destructive">Expired</Badge>}
             </div>
-            {expired && <Badge variant="destructive">Expired</Badge>}
+            <div className="mt-2 grid grid-cols-1 gap-1 text-xs text-muted-foreground sm:grid-cols-2">
+              <p>Serial: <span className="font-mono">{c.serial}</span></p>
+              <p>Valid: <span className="font-mono">{c.notBefore.toLocaleDateString()} → {c.notAfter.toLocaleDateString()}</span></p>
+            </div>
           </div>
-          <div className="mt-2 grid grid-cols-1 gap-1 text-xs text-muted-foreground sm:grid-cols-2">
-            <p>Serial: <span className="font-mono">{cert.serial}</span></p>
-            <p>Valid: <span className="font-mono">{cert.notBefore.toLocaleDateString()} → {cert.notAfter.toLocaleDateString()}</span></p>
-          </div>
+          {!isCollapsed && children.map((child) => render(child, d + 1))}
         </div>
-        {!isCollapsed && children.map((c) => renderCert(c, depth + 1))}
-      </div>
-    )
+      )
+    }
+    return render(cert, depth)
   }, [certs, collapsed, settings.showExpiredOnly, toggleCollapse])
 
   const downloadChain = useCallback(() => {

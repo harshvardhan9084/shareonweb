@@ -35,17 +35,6 @@ export function ExamAnswerSheetScorerTool() {
   const [rows, setRows] = useState<ScoreRow[]>([])
   const [summary, setSummary] = useState({ total: 0, avg: 0, high: 0, low: 0 })
   const [settings, set] = useToolSettings('exam-answer-sheet-scorer', DEFAULTS)
-  const { pick, input } = useFilePick('.csv', false, false, (files) => {
-    const file = files[0]
-    if (!file) return
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      const text = String(e.target?.result || '')
-      setCsvText(text)
-      parseCsv(text)
-    }
-    reader.readAsText(file)
-  })
 
   const validate = useCallback((s: string): string | null => {
     if (!s.trim()) return 'Input cannot be empty.'
@@ -142,6 +131,18 @@ export function ExamAnswerSheetScorerTool() {
     })
     toast.success(`Scored ${newRows.length} student(s).`)
   }, [key, scoreOne])
+
+  const { pick, input } = useFilePick('.csv', false, false, (files) => {
+    const file = files[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      const text = String(e.target?.result || '')
+      setCsvText(text)
+      parseCsv(text)
+    }
+    reader.readAsText(file)
+  })
 
   const downloadResults = useCallback(() => {
     if (rows.length === 0) {

@@ -35,27 +35,6 @@ export function DecibelMeterTool() {
   const sumRef = useRef(0)
   const countRef = useRef(0)
 
-  const updateMeter = useCallback(() => {
-    const analyser = analyserRef.current
-    if (!analyser) return
-    const data = new Uint8Array(analyser.fftSize)
-    analyser.getByteTimeDomainData(data)
-    let sum = 0
-    for (let i = 0; i < data.length; i++) {
-      const v = (data[i] - 128) / 128
-      sum += v * v
-    }
-    const rms = Math.sqrt(sum / data.length)
-    const db = rms > 0 ? 20 * Math.log10(rms) : -60
-    setLevel(db)
-    if (db > peakRef.current) peakRef.current = db
-    setPeak(peakRef.current)
-    sumRef.current += db
-    countRef.current++
-    setAverage(sumRef.current / countRef.current)
-    rafRef.current = requestAnimationFrame(updateMeter)
-  }, [])
-
   const start = useCallback(async () => {
     if (!navigator.mediaDevices?.getUserMedia) {
       toast.error('Microphone not supported in this browser.')
@@ -78,11 +57,31 @@ export function DecibelMeterTool() {
       countRef.current = 0
       setPeak(-60)
       setAverage(-60)
+      function updateMeter() {
+        const analyser = analyserRef.current
+        if (!analyser) return
+        const data = new Uint8Array(analyser.fftSize)
+        analyser.getByteTimeDomainData(data)
+        let sum = 0
+        for (let i = 0; i < data.length; i++) {
+          const v = (data[i] - 128) / 128
+          sum += v * v
+        }
+        const rms = Math.sqrt(sum / data.length)
+        const db = rms > 0 ? 20 * Math.log10(rms) : -60
+        setLevel(db)
+        if (db > peakRef.current) peakRef.current = db
+        setPeak(peakRef.current)
+        sumRef.current += db
+        countRef.current++
+        setAverage(sumRef.current / countRef.current)
+        rafRef.current = requestAnimationFrame(updateMeter)
+      }
       rafRef.current = requestAnimationFrame(updateMeter)
     } catch {
       toast.error('Could not access microphone. Check permissions.')
     }
-  }, [settings.smoothing, updateMeter])
+  }, [settings.smoothing])
 
   const stop = useCallback(() => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current)

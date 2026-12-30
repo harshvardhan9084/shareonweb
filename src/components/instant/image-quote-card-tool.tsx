@@ -3,7 +3,7 @@
 // Quote Card Maker — renders a quote over a gradient card for social sharing.
 // All rendering happens on a canvas in this tab; nothing is uploaded.
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -32,6 +32,7 @@ export function ImageQuoteCardTool() {
   const [quote, setQuote] = useState('')
   const [author, setAuthor] = useState('')
   const [settings, set] = useToolSettings('image-quote-card', DEFAULTS)
+  const [previewUrl, setPreviewUrl] = useState('')
 
   const renderCard = useCallback((): HTMLCanvasElement | null => {
     const canvas = document.createElement('canvas')
@@ -83,6 +84,14 @@ export function ImageQuoteCardTool() {
 
     return canvas
   }, [quote, author, settings.gradient, settings.fontSize, settings.align])
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const canvas = quote.trim() ? renderCard() : null
+      setPreviewUrl(canvas ? canvas.toDataURL() : '')
+    }, 0)
+    return () => clearTimeout(t)
+  }, [quote, renderCard])
 
   const download = useCallback(() => {
     const canvas = renderCard()
@@ -190,7 +199,7 @@ export function ImageQuoteCardTool() {
           <p className="mb-2 text-sm text-muted-foreground">Preview</p>
           <div className="flex justify-center">
             <img
-              src={renderCard()?.toDataURL()}
+              src={previewUrl || undefined}
               alt="Quote card preview"
               className="max-h-72 rounded-md shadow"
             />

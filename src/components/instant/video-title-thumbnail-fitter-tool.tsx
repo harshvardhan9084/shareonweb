@@ -137,7 +137,10 @@ export function VideoTitleThumbnailFitterTool() {
   }, [title, settings, activeSize])
 
   useEffect(() => {
-    renderCanvas()
+    // renderCanvas updates the score/tooManyLines state, so it runs inside an
+    // animation-frame callback instead of synchronously in the effect body.
+    const raf = requestAnimationFrame(renderCanvas)
+    return () => cancelAnimationFrame(raf)
   }, [renderCanvas])
 
   const download = useCallback(() => {

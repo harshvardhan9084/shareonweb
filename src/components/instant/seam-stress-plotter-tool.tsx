@@ -37,14 +37,6 @@ export function SeamStressPlotterTool() {
   const [imageUrl, setImageUrl] = useState<string | null>(null)
   const [segments, setSegments] = useState<{ id: number; length: number; stress: number; stitch: string }[]>([])
   const [settings, set] = useToolSettings('seam-stress-plotter', DEFAULTS)
-  const { pick, input } = useFilePick('image/*', false, false, (files) => {
-    const file = files[0]
-    if (file) {
-      const url = URL.createObjectURL(file)
-      setImageUrl(url)
-      drawImageToCanvas(url)
-    }
-  })
 
   const drawImageToCanvas = (url: string) => {
     const canvas = canvasRef.current
@@ -60,6 +52,15 @@ export function SeamStressPlotterTool() {
     }
     img.src = url
   }
+
+  const { pick, input } = useFilePick('image/*', false, false, (files) => {
+    const file = files[0]
+    if (file) {
+      const url = URL.createObjectURL(file)
+      setImageUrl(url)
+      drawImageToCanvas(url)
+    }
+  })
 
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current

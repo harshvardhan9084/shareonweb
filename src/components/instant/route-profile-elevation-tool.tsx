@@ -176,7 +176,7 @@ export function RouteProfileElevationTool() {
       URL.revokeObjectURL(url)
     }
     img.src = url
-  }, [pts, stats])
+  }, [pts, stats, settings.unit])
 
   return (
     <div className="space-y-4">

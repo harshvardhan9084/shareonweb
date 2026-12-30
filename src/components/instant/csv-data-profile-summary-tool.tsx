@@ -107,19 +107,6 @@ export function CsvDataProfileSummaryTool() {
   const [fileName, setFileName] = useState('')
   const [settings, set] = useToolSettings('csv-data-profile-summary', DEFAULTS)
 
-  const { pick, input } = useFilePick('.csv,text/csv,text/plain', false, false, (files) => {
-    const f = files[0]
-    if (!f) return
-    setFileName(f.name)
-    const reader = new FileReader()
-    reader.onload = () => {
-      const content = String(reader.result || '')
-      setText(content)
-      analyze(content)
-    }
-    reader.readAsText(f)
-  })
-
   const analyze = useCallback((t: string) => {
     const trimmed = t.trim()
     if (!trimmed) {
@@ -159,6 +146,19 @@ export function CsvDataProfileSummaryTool() {
     if (!warn.length) toast.success(`Profiled ${stats.length} columns.`)
     else toast.warning(`${warn.length} row(s) had issues — see warnings.`)
   }, [settings.delimiter])
+
+  const { pick, input } = useFilePick('.csv,text/csv,text/plain', false, false, (files) => {
+    const f = files[0]
+    if (!f) return
+    setFileName(f.name)
+    const reader = new FileReader()
+    reader.onload = () => {
+      const content = String(reader.result || '')
+      setText(content)
+      analyze(content)
+    }
+    reader.readAsText(f)
+  })
 
   const sortedCols = useMemo(() => {
     if (!sortKey) return cols

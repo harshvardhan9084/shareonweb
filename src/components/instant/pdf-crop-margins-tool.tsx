@@ -69,25 +69,6 @@ export function PdfCropMarginsTool() {
   const docRef = useRef<PdfDoc | null>(null)
   const cropRef = useRef<{ minX: number; minY: number; maxX: number; maxY: number } | null>(null)
 
-  const { pick, input } = useFilePick('application/pdf', false, false, (files) => {
-    const f = files[0]
-    if (!f) return
-    fileRef.current = f
-    setFile(f)
-    const reader = new FileReader()
-    reader.onload = async () => {
-      try {
-        const doc = await loadPdf(reader.result as ArrayBuffer)
-        docRef.current = doc
-        await updatePreview()
-      } catch {
-        toast.error('Could not read that PDF. Try another file.')
-        setFile(null)
-      }
-    }
-    reader.readAsArrayBuffer(f)
-  })
-
   const updatePreview = useCallback(async () => {
     const doc = docRef.current
     if (!doc) return
@@ -110,6 +91,25 @@ export function PdfCropMarginsTool() {
     ctx.drawImage(canvas, minX, minY, out.width, out.height, 0, 0, out.width, out.height)
     setPreview(out.toDataURL('image/png'))
   }, [settings.tolerance, settings.inset])
+
+  const { pick, input } = useFilePick('application/pdf', false, false, (files) => {
+    const f = files[0]
+    if (!f) return
+    fileRef.current = f
+    setFile(f)
+    const reader = new FileReader()
+    reader.onload = async () => {
+      try {
+        const doc = await loadPdf(reader.result as ArrayBuffer)
+        docRef.current = doc
+        await updatePreview()
+      } catch {
+        toast.error('Could not read that PDF. Try another file.')
+        setFile(null)
+      }
+    }
+    reader.readAsArrayBuffer(f)
+  })
 
   const handleCrop = useCallback(async () => {
     const doc = docRef.current
@@ -222,7 +222,7 @@ export function PdfCropMarginsTool() {
           {preview && (
             <div className="space-y-2">
               <p className="text-sm text-muted-foreground">Preview (first page)</p>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              { }
               <img src={preview} alt="Cropped preview" className="max-w-full rounded-md border border-border" />
             </div>
           )}

@@ -3,7 +3,7 @@
 // Video Grain Mixer — adds adjustable film grain, noise, and vignette to a
 // video frame image. Runs entirely on this device using the Canvas API.
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -140,15 +140,13 @@ export function VideoNoiseGrainMixerTool() {
     img.src = url
   }, [renderPreview])
 
-  // Re-render on settings change
-  const renderRef = useRef(false)
-  if (source && canvasRef.current && !renderRef.current) {
-    renderRef.current = true
-    requestAnimationFrame(renderPreview)
-  }
-  if (source) {
-    requestAnimationFrame(renderPreview)
-  }
+  // Re-render on settings change. The draw runs inside an animation-frame
+  // callback so the canvas is painted after the DOM has committed.
+  useEffect(() => {
+    if (!source) return
+    const raf = requestAnimationFrame(renderPreview)
+    return () => cancelAnimationFrame(raf)
+  }, [source, renderPreview])
 
   const handleDownload = useCallback(() => {
     if (!canvasRef.current || !previewUrl) {
@@ -286,7 +284,6 @@ export function VideoNoiseGrainMixerTool() {
                 setSource(null)
                 setPreviewUrl('')
                 setOriginalName('')
-                renderRef.current = false
               }}
             >
               Choose another image

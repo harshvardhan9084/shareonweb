@@ -58,14 +58,6 @@ export function PdfWordFrequencyTool() {
   const [fileName, setFileName] = useState('')
   const [settings, set] = useToolSettings('pdf-word-frequency', DEFAULTS)
 
-  const { pick, input } = useFilePick('application/pdf', false, false, (files) => {
-    const f = files[0]
-    if (!f) return
-    setFile(f)
-    setFileName(f.name)
-    void processPdf(f)
-  })
-
   const processPdf = useCallback(async (pdfFile: File) => {
     try {
       const buf = await pdfFile.arrayBuffer()
@@ -90,6 +82,14 @@ export function PdfWordFrequencyTool() {
       toast.error('Could not read this PDF. Try another file.')
     }
   }, [])
+
+  const { pick, input } = useFilePick('application/pdf', false, false, (files) => {
+    const f = files[0]
+    if (!f) return
+    setFile(f)
+    setFileName(f.name)
+    void processPdf(f)
+  })
 
   const visibleEntries = useMemo(() => {
     if (!settings.stopWords) return entries

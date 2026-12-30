@@ -147,7 +147,7 @@ export function SergerThreadTensionViewerTool() {
       {imageUrl && (
         <div className="space-y-4">
           <div className="relative inline-block">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            { }
             <img src={imageUrl} alt="Serger seam" className="max-w-full rounded-md border" />
             {loops.map((loop, i) => (
               <div

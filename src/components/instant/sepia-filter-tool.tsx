@@ -96,7 +96,7 @@ export function SepiaFilterTool() {
         ) : (
           <div className="space-y-4">
             <div className="relative overflow-hidden rounded-lg border">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              { }
               <img src={srcImage} alt="Original" className="w-full" />
               <canvas ref={canvasRef} className="hidden" />
             </div>

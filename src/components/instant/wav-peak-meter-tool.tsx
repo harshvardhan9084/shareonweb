@@ -34,10 +34,6 @@ export function WavPeakMeterTool() {
   const rafRef = useRef<number>(0)
   const [settings] = useToolSettings('wav-peak-meter', DEFAULTS)
 
-  const { pick, input } = useFilePick('audio/wav', false, false, (files) => {
-    if (files[0]) handleFile(files[0])
-  })
-
   const handleFile = useCallback(async (f: File) => {
     if (!f.name.toLowerCase().endsWith('.wav')) {
       toast.error('Please choose a WAV file.')
@@ -83,6 +79,10 @@ export function WavPeakMeterTool() {
       toast.error('Could not decode that WAV file.')
     }
   }, [])
+
+  const { pick, input } = useFilePick('audio/wav', false, false, (files) => {
+    if (files[0]) handleFile(files[0])
+  })
 
   const drawWaveform = useCallback(() => {
     const canvas = canvasRef.current

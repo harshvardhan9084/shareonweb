@@ -4,7 +4,7 @@
 // predict the next due date, and flag overdue status. All calculations happen
 // locally in this tab; nothing is sent anywhere.
 
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -40,14 +40,21 @@ export function CarTimingBeltScheduleTool() {
   const progressPct = intervalMiles > 0 ? Math.min(100, Math.round((milesUsed / intervalMiles) * 100)) : 0
   const overdue = intervalMiles > 0 && milesUsed > intervalMiles
 
-  const lastChangeDate = settings.lastChangeDate ? new Date(settings.lastChangeDate) : null
+  const lastChangeDate = useMemo(
+    () => (settings.lastChangeDate ? new Date(settings.lastChangeDate) : null),
+    [settings.lastChangeDate]
+  )
   const daysSinceLastChange = lastChangeDate
     ? Math.floor((Date.now() - lastChangeDate.getTime()) / (1000 * 60 * 60 * 24))
     : 0
   const yearsSinceLastChange = daysSinceLastChange / 365
-  const nextDueDate = lastChangeDate && annualMiles > 0
-    ? new Date(lastChangeDate.getTime() + (intervalMiles / annualMiles) * 365 * 24 * 60 * 60 * 1000)
-    : null
+  const nextDueDate = useMemo(
+    () =>
+      lastChangeDate && annualMiles > 0
+        ? new Date(lastChangeDate.getTime() + (intervalMiles / annualMiles) * 365 * 24 * 60 * 60 * 1000)
+        : null,
+    [lastChangeDate, annualMiles, intervalMiles]
+  )
   const overdueByDate = nextDueDate && Date.now() > nextDueDate.getTime()
 
   const handlePrint = useCallback(() => {

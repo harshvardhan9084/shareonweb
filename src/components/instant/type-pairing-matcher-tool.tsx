@@ -5,7 +5,7 @@
 // and spacing. All font analysis happens in this tab via the browser's own
 // rendering engine.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -112,7 +112,14 @@ export function TypePairingMatcherTool() {
 
   const validFonts = useMemo(() => fonts.filter(f => f.name.trim().length > 0), [fonts])
 
-  const score = useMemo(() => computeContrastScore(validFonts), [validFonts])
+  const [score, setScore] = useState(50)
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setScore(computeContrastScore(validFonts))
+    }, 0)
+    return () => clearTimeout(t)
+  }, [validFonts])
 
   const cssImport = useMemo(() => buildCssImport(validFonts), [validFonts])
 

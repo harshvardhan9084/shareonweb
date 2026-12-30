@@ -28,7 +28,7 @@ export function GiftTrackerTool() {
   const [budget, setBudget] = useState('')
   const [ideaText, setIdeaText] = useState<Record<string, string>>({})
 
-  const people = settings.people || []
+  const people = useMemo(() => settings.people || [], [settings.people])
 
   const addPerson = useCallback(() => {
     const trimmed = name.trim()

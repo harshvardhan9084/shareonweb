@@ -41,16 +41,16 @@ export function CapacitorChargeDischargePlotTool() {
   const [capacitance, setCapacitance] = useState(100)
   const [initialVoltage, setInitialVoltage] = useState(0)
   const [targetVoltage, setTargetVoltage] = useState(5)
-  const [error, setError] = useState<string | null>(null)
+
+  const invalid = resistance <= 0 || capacitance <= 0
+  const error = invalid ? 'Resistance and capacitance must be positive numbers.' : null
 
   const { tau, points, totalTime } = useMemo(() => {
-    if (resistance <= 0 || capacitance <= 0) {
-      setError('Resistance and capacitance must be positive numbers.')
-      return { tau: 0, points: [], totalTime: 0 }
+    if (invalid) {
+      return { tau: 0, points: [] as { t: number; v: number }[], totalTime: 0 }
     }
-    setError(null)
     return computeSeries(settings.mode, resistance, capacitance, initialVoltage, targetVoltage)
-  }, [settings.mode, resistance, capacitance, initialVoltage, targetVoltage])
+  }, [invalid, settings.mode, resistance, capacitance, initialVoltage, targetVoltage])
 
   const timeTo63 = tau
   const timeTo90 = tau * Math.log(10)

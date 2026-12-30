@@ -191,10 +191,14 @@ export function SewingVideoTutorialCaptionsTool() {
     return () => video.removeEventListener('timeupdate', onTime)
   }, [videoUrl])
 
-  useEffect(() => {
-    const idx = steps.findIndex((s) => currentTime >= s.start && currentTime < s.end)
-    if (idx >= 0) setCurrentStep(idx)
-  }, [currentTime, steps])
+  // Keep the highlighted step in sync with the playhead. The previous-sync
+  // bookkeeping lets this adjust state during render instead of in an effect.
+  const [stepSync, setStepSync] = useState<{ t: number; steps: Step[] } | null>(null)
+  const matchedStep = steps.findIndex((s) => currentTime >= s.start && currentTime < s.end)
+  if (!stepSync || stepSync.t !== currentTime || stepSync.steps !== steps) {
+    setStepSync({ t: currentTime, steps })
+    if (matchedStep >= 0) setCurrentStep(matchedStep)
+  }
 
   const activeStep = steps[currentStep] || null
 

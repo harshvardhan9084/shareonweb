@@ -9,7 +9,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Select, SelectTrigger, SelectItem } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
 import { downloadBlob, copyWithFeedback, PrivacyStrip } from '@/components/instant/instant-kit'
 import { useToolSettings } from '@/hooks/use-tool-settings'
@@ -101,7 +101,10 @@ export function BarcodeTextMixerTool() {
   }, [text, settings, canvasEl, validate])
 
   useEffect(() => {
-    if (canvasEl && text.trim()) render()
+    if (canvasEl && text.trim()) {
+      const t = window.setTimeout(render, 0)
+      return () => window.clearTimeout(t)
+    }
   }, [canvasEl, text, settings, render])
 
   const downloadPng = useCallback(() => {
@@ -136,9 +139,11 @@ export function BarcodeTextMixerTool() {
           <SelectTrigger id="barcode-symbology" className="min-h-11 w-full">
             <span>{meta.label}</span>
           </SelectTrigger>
+          <SelectContent className="max-h-64">
           {Object.entries(SYMBOLOGIES).map(([key, val]) => (
             <SelectItem key={key} value={key}>{val.label}</SelectItem>
           ))}
+          </SelectContent>
         </Select>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">

@@ -43,7 +43,8 @@ export function CleaningSuppliesInventoryTool() {
   const [settings, set] = useToolSettings('cleaning-supplies-inventory', DEFAULTS)
 
   useEffect(() => {
-    setItems(loadItems())
+    const t = window.setTimeout(() => setItems(loadItems()), 0)
+    return () => window.clearTimeout(t)
   }, [])
 
   useEffect(() => {

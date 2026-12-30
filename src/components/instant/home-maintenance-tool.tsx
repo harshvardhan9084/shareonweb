@@ -3,7 +3,7 @@
 // Home Maintenance Schedule — track seasonal home tasks with last-done dates.
 // Everything stays in this browser via localStorage; no data is sent anywhere.
 
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -36,8 +36,11 @@ export function HomeMaintenanceTool() {
   const [newName, setNewName] = useState('')
   const [newInterval, setNewInterval] = useState('180')
 
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
+  const today = useMemo(() => {
+    const d = new Date()
+    d.setHours(0, 0, 0, 0)
+    return d
+  }, [])
 
   const doneToday = useCallback((task: Task) => {
     const last = new Date(task.lastDone)

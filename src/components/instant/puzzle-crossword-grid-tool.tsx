@@ -3,7 +3,7 @@
 // Crossword Grid Maker — build a crossword grid by toggling cells, auto-number
 // white cells, write clues, and export as PNG or PDF. All on-device.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -203,15 +203,16 @@ export function PuzzleCrosswordGridTool() {
     })
   }, [renderCanvas])
 
-  const files = useMemo(
-    () => [
+  const [files, setFiles] = useState<Array<{ name: string; blob: Blob }>>([])
+
+  useEffect(() => {
+    setFiles([
       {
         name: 'crossword-grid.png',
         blob: new Blob([renderCanvas(40, true).toDataURL('image/png')], { type: 'image/png' }),
       },
-    ],
-    [renderCanvas],
-  )
+    ])
+  }, [renderCanvas])
 
   const selectedEntry = entries.find((e) => e.label === clueKey)
 

@@ -27,26 +27,6 @@ export function BoardGameIconScavengerTool() {
   const [imageName, setImageName] = useState('icons')
   const [imageSize, setImageSize] = useState(0)
 
-  const handleFiles = useCallback((files: File[]) => {
-    const file = files[0]
-    if (!file) return
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please choose an image file.')
-      return
-    }
-    const reader = new FileReader()
-    reader.onload = () => {
-      const result = reader.result as string
-      setImageSrc(result)
-      setImageName(file.name.replace(/\.[^.]+$/, ''))
-      setImageSize(file.size)
-      const img = new Image()
-      img.onload = () => detectClusters(img)
-      img.src = result
-    }
-    reader.readAsDataURL(file)
-  }, [])
-
   const detectClusters = useCallback((img: HTMLImageElement) => {
     const canvas = canvasRef.current
     if (!canvas) return
@@ -112,6 +92,26 @@ export function BoardGameIconScavengerTool() {
       toast.error('No clusters found. Try lowering the edge threshold.')
     }
   }, [settings.edgeThreshold, settings.minClusterSize])
+
+  const handleFiles = useCallback((files: File[]) => {
+    const file = files[0]
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please choose an image file.')
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = () => {
+      const result = reader.result as string
+      setImageSrc(result)
+      setImageName(file.name.replace(/\.[^.]+$/, ''))
+      setImageSize(file.size)
+      const img = new Image()
+      img.onload = () => detectClusters(img)
+      img.src = result
+    }
+    reader.readAsDataURL(file)
+  }, [detectClusters])
 
   const exportCluster = useCallback((cluster: Cluster) => {
     const src = canvasRef.current

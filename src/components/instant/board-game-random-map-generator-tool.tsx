@@ -4,7 +4,7 @@
 // using a simple noise algorithm and post-processing to eliminate isolated
 // water/mountain regions. Everything runs in this tab.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -166,7 +166,6 @@ export function BoardGameRandomMapGeneratorTool() {
   }, [redraw])
 
   // Use effect to draw after render
-  const { useEffect } = require('react') as typeof import('react')
   useEffect(drawEffect, [drawEffect])
 
   const newSeed = useCallback(() => {

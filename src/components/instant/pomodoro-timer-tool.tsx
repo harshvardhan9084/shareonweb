@@ -73,10 +73,6 @@ export function PomodoroTimerTool() {
     }
   }, [isRunning, handleComplete, stopTimer])
 
-  useEffect(() => {
-    resetTimer()
-  }, [settings.focusMin, settings.breakMin, resetTimer])
-
   const toggleRun = useCallback(() => {
     if (secondsLeft <= 0) {
       resetTimer()
@@ -107,6 +103,9 @@ export function PomodoroTimerTool() {
             onChange={(e) => {
               const v = Math.max(1, Math.min(120, Number(e.target.value) || 1))
               set({ focusMin: v })
+              stopTimer()
+              setIsBreak(false)
+              setSecondsLeft(v * 60)
             }}
             className="min-h-11"
           />
@@ -122,6 +121,9 @@ export function PomodoroTimerTool() {
             onChange={(e) => {
               const v = Math.max(1, Math.min(60, Number(e.target.value) || 1))
               set({ breakMin: v })
+              stopTimer()
+              setIsBreak(false)
+              setSecondsLeft(settings.focusMin * 60)
             }}
             className="min-h-11"
           />

@@ -8,7 +8,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Select, SelectItem, SelectTrigger } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
 import { copyWithFeedback, downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
 import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
@@ -70,11 +70,14 @@ export function PoMakerTool() {
   const tax = useMemo(() => (subtotal * settings.taxRate) / 100, [subtotal, settings.taxRate])
   const total = subtotal + tax
 
-  const fmt = (n: number) =>
-    new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: settings.currency,
-    }).format(n)
+  const fmt = useCallback(
+    (n: number) =>
+      new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: settings.currency,
+      }).format(n),
+    [settings.currency]
+  )
 
   const buildText = useCallback(() => {
     const lines = [
@@ -187,9 +190,11 @@ export function PoMakerTool() {
             <SelectTrigger id="currency" className="min-h-11">
               {CURRENCIES.find((c) => c.value === settings.currency)?.label}
             </SelectTrigger>
+            <SelectContent className="max-h-64">
             {CURRENCIES.map((c) => (
               <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
             ))}
+            </SelectContent>
           </Select>
         </div>
       </div>

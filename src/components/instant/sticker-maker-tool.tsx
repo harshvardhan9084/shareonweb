@@ -3,7 +3,7 @@
 // Sticker Maker — cut out an image with a white outline sticker border
 // for chat apps. Fully on-device using Canvas API.
 
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -122,7 +122,7 @@ export function StickerMakerTool() {
     ctx.drawImage(image, pad, pad, w, h)
   }, [image, settings])
 
-  useMemo(() => {
+  useEffect(() => {
     if (image) drawSticker()
   }, [image, drawSticker])
 

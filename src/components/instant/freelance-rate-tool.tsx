@@ -57,10 +57,10 @@ export function FreelanceRateTool() {
     }
   }, [settings])
 
-  const fmt = (n: number) => {
+  const fmt = useCallback((n: number) => {
     const sym = CURRENCIES[settings.currency]?.symbol ?? '$'
     return `${sym}${n.toLocaleString(undefined, { maximumFractionDigits: 0 })}`
-  }
+  }, [settings.currency])
 
   const copyAll = useCallback(async () => {
     if (!results) {
@@ -75,7 +75,7 @@ export function FreelanceRateTool() {
       `Large project (40h): ${fmt(results.large)}`,
     ].join('\n')
     await copyWithFeedback(text)
-  }, [results, settings.currency])
+  }, [results, fmt])
 
   return (
     <div className="space-y-4">

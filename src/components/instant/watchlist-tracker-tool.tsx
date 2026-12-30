@@ -3,7 +3,7 @@
 // Watchlist — track movies and shows to watch across platforms.
 // Everything stays in this tab using local storage; no server involved.
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -27,14 +27,19 @@ interface WatchItem {
 }
 
 export function WatchlistTrackerTool() {
-  const [items, setItems] = useState<WatchItem[]>(() => {
-    try {
-      const raw = localStorage.getItem('watchlist-tracker-items')
-      return raw ? (JSON.parse(raw) as WatchItem[]) : []
-    } catch {
-      return []
-    }
-  })
+  const [items, setItems] = useState<WatchItem[]>([])
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try {
+        const raw = localStorage.getItem('watchlist-tracker-items')
+        if (raw) setItems(JSON.parse(raw) as WatchItem[])
+      } catch {
+        /* a blocked store means an empty list, never an error */
+      }
+    }, 0)
+    return () => clearTimeout(t)
+  }, [])
   const [title, setTitle] = useState('')
   const [platform, setPlatform] = useState('Netflix')
   const [priority, setPriority] = useState('Medium')

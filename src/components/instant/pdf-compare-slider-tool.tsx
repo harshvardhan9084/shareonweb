@@ -52,13 +52,13 @@ export function PdfCompareSliderTool() {
   }, [])
 
   useEffect(() => {
-    if (!leftPdf) { setLeftCanvas(null); return }
+    if (!leftPdf) return
     const clamped = Math.min(page, leftPdf.pageCount)
     renderPdfPage(leftPdf, clamped, settings.zoom / 100).then(setLeftCanvas).catch(() => toast.error('Failed to render left PDF page.'))
   }, [leftPdf, page, settings.zoom, renderPdfPage])
 
   useEffect(() => {
-    if (!rightPdf) { setRightCanvas(null); return }
+    if (!rightPdf) return
     const clamped = Math.min(page, rightPdf.pageCount)
     renderPdfPage(rightPdf, clamped, settings.zoom / 100).then(setRightCanvas).catch(() => toast.error('Failed to render right PDF page.'))
   }, [rightPdf, page, settings.zoom, renderPdfPage])

@@ -177,7 +177,7 @@ export function BoardGameBoxArtRemixTool() {
       {preview && (
         <div className="space-y-3">
           <div className="overflow-hidden rounded-lg border bg-background">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            { }
             <img src={preview} alt="Styled box art preview" className="mx-auto max-h-96 w-auto" />
           </div>
           <Button onClick={handleExport} className="min-h-11 w-full sm:w-auto">Download PNG</Button>

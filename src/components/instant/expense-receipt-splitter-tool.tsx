@@ -126,7 +126,7 @@ export function ExpenseReceiptSplitterTool() {
     return Math.abs(sum - 100) > 0.5
   })
 
-  const buildSettlement = useCallback(() => {
+  const buildSettlement = () => {
     const debts: { from: number; to: number; amount: number }[] = []
     const balances = totals.map((t) => t - average)
     for (let i = 0; i < balances.length; i++) {
@@ -149,7 +149,7 @@ export function ExpenseReceiptSplitterTool() {
       }
     }
     return debts
-  }, [totals, average])
+  }
 
   const settlement = buildSettlement()
 
@@ -167,7 +167,7 @@ export function ExpenseReceiptSplitterTool() {
     return lines.join('\n')
   }, [settlement, settings.people])
 
-  const copySettlement = useCallback(() => {
+  const copySettlement = () => {
     if (activeItems.length === 0) {
       toast.error('Add at least one item with an amount first.')
       return
@@ -177,7 +177,7 @@ export function ExpenseReceiptSplitterTool() {
       return
     }
     copyWithFeedback(settlementText())
-  }, [activeItems.length, flagged.length, settlementText])
+  }
 
   return (
     <div className="space-y-4">

@@ -4,7 +4,7 @@
 // project dimensions, shows it with zoom/pan, and exports a printable PDF.
 // All math and rendering happen in the browser; no data leaves this device.
 
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -115,7 +115,9 @@ export function StitchCounterGridTool() {
     toast.success('PDF downloaded.')
   }, [isValid, stitchesW, stitchesH, count, widthIn, heightIn, settings.unit, settings.showLines])
 
-  useMemo(() => drawGrid(), [drawGrid])
+  useEffect(() => {
+    drawGrid()
+  }, [drawGrid])
 
   return (
     <div className="space-y-4">

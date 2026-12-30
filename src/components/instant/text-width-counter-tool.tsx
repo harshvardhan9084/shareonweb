@@ -4,7 +4,7 @@
 // in a browser, plus its UTF-8 byte size. Uses the Canvas API and TextEncoder,
 // both built into the browser, so everything stays on this device.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -37,7 +37,11 @@ export function TextWidthCounterTool() {
     return { width, bytes, chars: text.length }
   }, [text, settings.font, settings.size])
 
-  const result = useMemo(() => measure(), [measure])
+  const [result, setResult] = useState<{ width: number; bytes: number; chars: number } | null>(null)
+
+  useEffect(() => {
+    setResult(measure())
+  }, [measure])
 
   return (
     <div className="space-y-4">

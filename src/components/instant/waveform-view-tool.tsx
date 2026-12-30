@@ -18,6 +18,7 @@ const DEFAULTS = { zoom: 1 }
 export function WaveformViewTool() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const audioRef = useRef<AudioBuffer | null>(null)
+  const [hasAudio, setHasAudio] = useState(false)
   const [fileName, setFileName] = useState('')
   const [zoom, setZoom] = useState(1)
   const [audioUrl, setAudioUrl] = useState('')
@@ -84,6 +85,7 @@ export function WaveformViewTool() {
       try {
         const buffer = await ctx.decodeAudioData(reader.result as ArrayBuffer)
         audioRef.current = buffer
+        setHasAudio(true)
         setZoom(settings.zoom)
         drawWaveform(buffer, settings.zoom)
         toast.success('Waveform ready.')
@@ -149,7 +151,7 @@ export function WaveformViewTool() {
         accept="audio/*"
         multiple={false}
       />
-      {audioRef.current && (
+      {hasAudio && (
         <div className="space-y-3">
           <canvas
             ref={canvasRef}

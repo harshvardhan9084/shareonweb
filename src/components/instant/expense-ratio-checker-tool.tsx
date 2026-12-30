@@ -30,7 +30,6 @@ function Donut({ data }: { data: { label: string; pct: number; color: string }[]
   const total = data.reduce((s, d) => s + d.pct, 0)
   const r = 40
   const c = 2 * Math.PI * r
-  let offset = 0
   if (total <= 0) {
     return (
       <svg viewBox="0 0 100 100" className="h-48 w-48 mx-auto" role="img" aria-label="Donut chart of expense percentages">
@@ -41,9 +40,10 @@ function Donut({ data }: { data: { label: string; pct: number; color: string }[]
   return (
     <svg viewBox="0 0 100 100" className="h-48 w-48 mx-auto" role="img" aria-label="Donut chart of expense percentages">
       <circle cx="50" cy="50" r={r} fill="none" stroke="currentColor" strokeOpacity="0.1" strokeWidth="12" />
-      {data.map((d) => {
+      {data.map((d, i) => {
         const len = (d.pct / 100) * c
-        const el = (
+        const offset = data.slice(0, i).reduce((s, p) => s + (p.pct / 100) * c, 0)
+        return (
           <circle
             key={d.label}
             cx="50"
@@ -57,8 +57,6 @@ function Donut({ data }: { data: { label: string; pct: number; color: string }[]
             transform="rotate(-90 50 50)"
           />
         )
-        offset += len
-        return el
       })}
     </svg>
   )

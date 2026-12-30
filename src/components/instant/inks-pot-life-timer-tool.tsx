@@ -86,15 +86,15 @@ export function InksPotLifeTimerTool() {
 
   useEffect(() => {
     if (!running || remaining === null) return
-    if (remaining <= 0) {
-      setHardened(true)
-      setRunning(false)
-      chime()
-      return
-    }
     if (remaining <= 30 * 1000) chime()
     const t = setInterval(() => {
-      setRemaining((prev) => (prev === null ? null : Math.max(0, prev - 1000)))
+      const next = Math.max(0, remaining - 1000)
+      setRemaining(next)
+      if (next <= 0) {
+        setHardened(true)
+        setRunning(false)
+        chime()
+      }
     }, 1000)
     return () => clearInterval(t)
   }, [running, remaining, chime])

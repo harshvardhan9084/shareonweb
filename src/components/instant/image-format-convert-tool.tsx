@@ -179,7 +179,7 @@ export function ImageFormatConvertTool() {
             <div className="space-y-3 rounded-lg border p-4">
               <p className="text-sm font-medium">Converted — {result.name}</p>
               <div className="flex items-center justify-center rounded-md bg-muted p-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                { }
                 <img src={result.url} alt="Converted preview" className="max-h-64 max-w-full rounded object-contain" />
               </div>
               <p className="text-xs text-muted-foreground">

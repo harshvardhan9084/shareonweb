@@ -57,24 +57,6 @@ export function GuitarTunerTool() {
     return 0
   }, [])
 
-  const analyze = useCallback(() => {
-    const analyser = analyserRef.current
-    if (!analyser) return
-    const buffer = new Float32Array(analyser.fftSize)
-    analyser.getFloatTimeDomainData(buffer)
-    const freq = detectPitch(buffer, audioCtxRef.current?.sampleRate ?? 44100)
-    if (freq > 60 && freq < 500) {
-      const midi = Math.round(69 + 12 * Math.log2(freq / 440))
-      const note = NOTE_NAMES[midi % 12]
-      const target = 440 * Math.pow(2, (midi - 69) / 12)
-      const cents = Math.round(1200 * Math.log2(freq / target))
-      setCurrent({ note, cents, freq })
-    } else {
-      setCurrent(null)
-    }
-    rafRef.current = requestAnimationFrame(analyze)
-  }, [detectPitch])
-
   const startListening = useCallback(async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
@@ -87,11 +69,28 @@ export function GuitarTunerTool() {
       analyserRef.current = analyser
       streamRef.current = stream
       setListening(true)
+      function analyze() {
+        const analyser = analyserRef.current
+        if (!analyser) return
+        const buffer = new Float32Array(analyser.fftSize)
+        analyser.getFloatTimeDomainData(buffer)
+        const freq = detectPitch(buffer, audioCtxRef.current?.sampleRate ?? 44100)
+        if (freq > 60 && freq < 500) {
+          const midi = Math.round(69 + 12 * Math.log2(freq / 440))
+          const note = NOTE_NAMES[midi % 12]
+          const target = 440 * Math.pow(2, (midi - 69) / 12)
+          const cents = Math.round(1200 * Math.log2(freq / target))
+          setCurrent({ note, cents, freq })
+        } else {
+          setCurrent(null)
+        }
+        rafRef.current = requestAnimationFrame(analyze)
+      }
       rafRef.current = requestAnimationFrame(analyze)
     } catch {
       toast.error('Microphone access was denied. Allow mic access to tune.')
     }
-  }, [analyze])
+  }, [detectPitch])
 
   const stopListening = useCallback(() => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current)

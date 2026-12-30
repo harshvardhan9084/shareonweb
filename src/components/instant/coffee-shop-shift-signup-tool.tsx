@@ -20,14 +20,14 @@ const DEFAULTS = { maxHours: 20, coverage: 2 }
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const HOURS = ['7a', '8a', '9a', '10a', '11a', '12p', '1p', '2p', '3p', '4p']
 
+const key = (day: string, hour: string) => `${day}-${hour}`
+
 export function CoffeeShopShiftSignupTool() {
   const [settings, set] = useToolSettings('coffee-shop-shift-signup', DEFAULTS)
   const [baristas, setBaristas] = useState<string[]>(['Ava', 'Milo'])
   const [newBarista, setNewBarista] = useState('')
   const [assignments, setAssignments] = useState<Record<string, string>>({})
   const [history, setHistory] = useState<Record<string, string>[]>([])
-
-  const key = (day: string, hour: string) => `${day}-${hour}`
 
   const toggle = useCallback((day: string, hour: string, barista: string) => {
     const k = key(day, hour)
@@ -74,7 +74,7 @@ export function CoffeeShopShiftSignupTool() {
 
   const coverageFor = useCallback((day: string, hour: string) => {
     return Object.entries(assignments).filter(([k]) => k === key(day, hour)).length
-  }, [assignments, key])
+  }, [assignments])
 
   const exportCsv = useCallback(() => {
     const rows = [['Day', 'Hour', 'Barista']]

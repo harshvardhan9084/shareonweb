@@ -16,6 +16,7 @@ export function ImageColorPickerTool() {
   const [image, setImage] = useState<string | null>(null)
   const [magnifier, setMagnifier] = useState<{ x: number; y: number; r: number; g: number; b: number } | null>(null)
   const [locked, setLocked] = useState<{ hex: string; rgb: string; hsl: string } | null>(null)
+  const [imgSize, setImgSize] = useState({ w: 0, h: 0 })
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const imgRef = useRef<HTMLImageElement | null>(null)
   const [settings, set] = useToolSettings('image-color-picker', DEFAULTS)
@@ -37,6 +38,7 @@ export function ImageColorPickerTool() {
           if (!ctx) return
           ctx.drawImage(img, 0, 0)
           imgRef.current = img
+          setImgSize({ w: img.naturalWidth, h: img.naturalHeight })
         })
       }
       img.src = reader.result as string
@@ -117,7 +119,7 @@ export function ImageColorPickerTool() {
                   top: magnifier.y,
                   transform: 'translate(-50%, -50%)',
                   backgroundImage: `url(${image})`,
-                  backgroundSize: `${imgRef.current ? imgRef.current.naturalWidth * settings.zoom : 0}px ${imgRef.current ? imgRef.current.naturalHeight * settings.zoom : 0}px`,
+                  backgroundSize: `${imgSize.w * settings.zoom}px ${imgSize.h * settings.zoom}px`,
                   backgroundPosition: `-${magnifier.x * settings.zoom - 48}px -${magnifier.y * settings.zoom - 48}px`,
                 }}
               />

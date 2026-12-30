@@ -139,7 +139,7 @@ export function ImagePadSquareTool() {
           {resultUrl && (
             <div className="space-y-3">
               <canvas ref={canvasRef} className="hidden" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              { }
               <img
                 src={resultUrl}
                 alt="Padded square preview"

@@ -3,7 +3,7 @@
 // CSS Noise Background — generates an SVG noise data URI and builds a CSS rule.
 // Everything is done with plain browser APIs on this device.
 
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -19,28 +19,36 @@ const DEFAULTS = {
   baseColor: '#f5f5f5'
 }
 
+function generateNoiseTile(intensity: number): string {
+  const size = 200
+  const canvas = document.createElement('canvas')
+  canvas.width = size
+  canvas.height = size
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return ''
+  const imageData = ctx.createImageData(size, size)
+  const data = imageData.data
+  for (let i = 0; i < data.length; i += 4) {
+    const v = Math.floor(Math.random() * 255 * intensity)
+    data[i] = v
+    data[i + 1] = v
+    data[i + 2] = v
+    data[i + 3] = 255
+  }
+  ctx.putImageData(imageData, 0, 0)
+  return canvas.toDataURL('image/png')
+}
+
 export function NoiseCssGenTool() {
   const [settings, set] = useToolSettings('noise-css-gen', DEFAULTS)
 
-  const svgDataUri = useMemo(() => {
-    const size = 200
-    const canvas = document.createElement('canvas')
-    canvas.width = size
-    canvas.height = size
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return ''
-    const imageData = ctx.createImageData(size, size)
-    const data = imageData.data
-    for (let i = 0; i < data.length; i += 4) {
-      const v = Math.floor(Math.random() * 255 * settings.intensity)
-      data[i] = v
-      data[i + 1] = v
-      data[i + 2] = v
-      data[i + 3] = 255
-    }
-    ctx.putImageData(imageData, 0, 0)
-    const base64 = canvas.toDataURL('image/png')
-    return base64
+  const [svgDataUri, setSvgDataUri] = useState('')
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setSvgDataUri(generateNoiseTile(settings.intensity))
+    }, 0)
+    return () => clearTimeout(t)
   }, [settings.intensity])
 
   const cssOutput = useMemo(() => {

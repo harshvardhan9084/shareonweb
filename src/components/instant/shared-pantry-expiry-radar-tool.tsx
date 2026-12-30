@@ -4,7 +4,7 @@
 // Everything stays on this device: items are stored in localStorage and
 // exported via CSV or clipboard text. No server, no upload.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -50,14 +50,19 @@ function urgencyColor(days: number): string {
 }
 
 export function SharedPantryExpiryRadarTool() {
-  const [items, setItems] = useState<PantryItem[]>(() => {
-    try {
-      const raw = localStorage.getItem('shared-pantry-expiry-radar-items')
-      return raw ? (JSON.parse(raw) as PantryItem[]) : []
-    } catch {
-      return []
-    }
-  })
+  const [items, setItems] = useState<PantryItem[]>([])
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try {
+        const raw = localStorage.getItem('shared-pantry-expiry-radar-items')
+        if (raw) setItems(JSON.parse(raw) as PantryItem[])
+      } catch {
+        /* a blocked store means an empty list, never an error */
+      }
+    }, 0)
+    return () => clearTimeout(t)
+  }, [])
   const [name, setName] = useState('')
   const [date, setDate] = useState('')
   const [dateType, setDateType] = useState<'expiry' | 'opened'>('expiry')

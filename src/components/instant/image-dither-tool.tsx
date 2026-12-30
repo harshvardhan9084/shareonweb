@@ -174,7 +174,7 @@ export function ImageDitherTool() {
           </div>
           <canvas ref={canvasRef} className="hidden" />
           <div className="rounded-lg border bg-background p-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            { }
             <img src={preview} alt="Dithered preview" className="w-full rounded-md" />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">

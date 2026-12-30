@@ -4,7 +4,7 @@
 // cranking voltage, rated current, and crank duration. All math runs locally
 // in this tab; no data is ever sent anywhere.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -28,14 +28,19 @@ const MAX_HISTORY = 10
 
 export function ClassicCarStarterCurrentDrawTool() {
   const [settings, set] = useToolSettings('classic-car-starter-current-draw', DEFAULTS)
-  const [history, setHistory] = useState<Array<{ voltage: number; current: number; duration: number; watts: number; ampHours: number; healthy: boolean }>>(() => {
-    try {
-      const raw = localStorage.getItem(HISTORY_KEY)
-      return raw ? JSON.parse(raw) : []
-    } catch {
-      return []
-    }
-  })
+  const [history, setHistory] = useState<Array<{ voltage: number; current: number; duration: number; watts: number; ampHours: number; healthy: boolean }>>([])
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY)
+        if (raw) setHistory(JSON.parse(raw))
+      } catch {
+        /* a blocked store means an empty history, never an error */
+      }
+    }, 0)
+    return () => clearTimeout(t)
+  }, [])
 
   const system = settings.systemVoltage === '6' ? 6 : 12
   const healthyMin = system === 6 ? 4.8 : 9.6

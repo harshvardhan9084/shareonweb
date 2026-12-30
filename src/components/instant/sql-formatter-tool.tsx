@@ -7,7 +7,7 @@ import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { Select, SelectItem, SelectTrigger } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { copyWithFeedback, PrivacyStrip } from '@/components/instant/instant-kit'
 import { useToolSettings } from '@/hooks/use-tool-settings'
@@ -127,9 +127,11 @@ export function SqlFormatterTool() {
             <SelectTrigger id="keyword-case" className="min-h-11">
               {settings.keywordCase === 'upper' ? 'UPPERCASE' : settings.keywordCase === 'lower' ? 'lowercase' : 'As typed'}
             </SelectTrigger>
+            <SelectContent className="max-h-64">
             <SelectItem value="upper">UPPERCASE</SelectItem>
             <SelectItem value="lower">lowercase</SelectItem>
             <SelectItem value="none">As typed</SelectItem>
+            </SelectContent>
           </Select>
         </div>
 
@@ -142,8 +144,10 @@ export function SqlFormatterTool() {
             <SelectTrigger id="indent-style" className="min-h-11">
               {settings.indentStyle === 'tabs' ? 'Tabs' : 'Spaces'}
             </SelectTrigger>
+            <SelectContent className="max-h-64">
             <SelectItem value="spaces">Spaces</SelectItem>
             <SelectItem value="tabs">Tabs</SelectItem>
+            </SelectContent>
           </Select>
         </div>
 
@@ -157,9 +161,11 @@ export function SqlFormatterTool() {
               <SelectTrigger id="indent-width" className="min-h-11">
                 {settings.indentWidth} spaces
               </SelectTrigger>
+              <SelectContent className="max-h-64">
               <SelectItem value="2">2 spaces</SelectItem>
               <SelectItem value="4">4 spaces</SelectItem>
               <SelectItem value="8">8 spaces</SelectItem>
+              </SelectContent>
             </Select>
           </div>
         )}

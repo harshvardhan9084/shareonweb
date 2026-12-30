@@ -89,7 +89,7 @@ export function ApartmentNoiseLeaseMatrixTool() {
 
   const sortedPairs = [...pairs].sort((x, y) => y.score - x.score)
 
-  const copyRanking = useCallback(() => {
+  const copyRanking = () => {
     const valid = roommates.filter((r) => r.name.trim())
     if (valid.length < 2) {
       toast.error('Add at least two named roommates first.')
@@ -99,7 +99,7 @@ export function ApartmentNoiseLeaseMatrixTool() {
       .filter((p) => p.a.name.trim() && p.b.name.trim())
       .map((p, i) => `${i + 1}. ${p.a.name} ↔ ${p.b.name}: ${Math.round(p.score)} min overlap`)
     copyWithFeedback(lines.join('\n'))
-  }, [sortedPairs, roommates])
+  }
 
   return (
     <div className="space-y-4">

@@ -187,7 +187,7 @@ export function WifiCardTool() {
       {cardDataUrl && (
         <div className="space-y-3">
           <div className="overflow-hidden rounded-lg border bg-muted">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            { }
             <img src={cardDataUrl} alt="WiFi card preview" className="w-full" />
           </div>
           <div className="rounded-lg border bg-muted p-4">

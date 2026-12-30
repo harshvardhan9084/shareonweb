@@ -17,6 +17,54 @@ import { Play, Square, Upload, Download, Mic, Music } from 'lucide-react'
 
 const DEFAULTS = { fadeTime: 2, trackLevel: 0.8, micLevel: 0.8 }
 
+const webmToWav = async (arrayBuffer: ArrayBuffer): Promise<ArrayBuffer> => {
+  const ctx = new AudioContext({ sampleRate: 44100 })
+  const audioBuffer = await ctx.decodeAudioData(arrayBuffer)
+  const numChannels = 2
+  const sampleRate = 44100
+  const numFrames = audioBuffer.length
+  const bytesPerSample = 2
+  const blockAlign = numChannels * bytesPerSample
+  const dataSize = numFrames * blockAlign
+  const buffer = new ArrayBuffer(44 + dataSize)
+  const view = new DataView(buffer)
+
+  const writeString = (offset: number, str: string) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i))
+  }
+
+  writeString(0, 'RIFF')
+  view.setUint32(4, 36 + dataSize, true)
+  writeString(8, 'WAVE')
+  writeString(12, 'fmt ')
+  view.setUint32(16, 16, true)
+  view.setUint16(20, 1, true)
+  view.setUint16(22, numChannels, true)
+  view.setUint32(24, sampleRate, true)
+  view.setUint32(28, sampleRate * blockAlign, true)
+  view.setUint16(32, blockAlign, true)
+  view.setUint16(34, bytesPerSample * 8, true)
+  writeString(36, 'data')
+  view.setUint32(40, dataSize, true)
+
+  const channelData: Float32Array[] = []
+  for (let ch = 0; ch < numChannels; ch++) {
+    channelData.push(audioBuffer.getChannelData(Math.min(ch, audioBuffer.numberOfChannels - 1)))
+  }
+
+  let offset = 44
+  for (let i = 0; i < numFrames; i++) {
+    for (let ch = 0; ch < numChannels; ch++) {
+      const sample = Math.max(-1, Math.min(1, channelData[ch][i]))
+      view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true)
+      offset += 2
+    }
+  }
+
+  await ctx.close()
+  return buffer
+}
+
 export function StreamCallFaderTool() {
   const [settings, set] = useToolSettings('stream-call-fader', DEFAULTS)
   const [trackFile, setTrackFile] = useState<File | null>(null)
@@ -181,53 +229,6 @@ export function StreamCallFaderTool() {
     }
   }, [])
 
-  const webmToWav = async (arrayBuffer: ArrayBuffer): Promise<ArrayBuffer> => {
-    const ctx = new AudioContext({ sampleRate: 44100 })
-    const audioBuffer = await ctx.decodeAudioData(arrayBuffer)
-    const numChannels = 2
-    const sampleRate = 44100
-    const numFrames = audioBuffer.length
-    const bytesPerSample = 2
-    const blockAlign = numChannels * bytesPerSample
-    const dataSize = numFrames * blockAlign
-    const buffer = new ArrayBuffer(44 + dataSize)
-    const view = new DataView(buffer)
-
-    const writeString = (offset: number, str: string) => {
-      for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i))
-    }
-
-    writeString(0, 'RIFF')
-    view.setUint32(4, 36 + dataSize, true)
-    writeString(8, 'WAVE')
-    writeString(12, 'fmt ')
-    view.setUint32(16, 16, true)
-    view.setUint16(20, 1, true)
-    view.setUint16(22, numChannels, true)
-    view.setUint32(24, sampleRate, true)
-    view.setUint32(28, sampleRate * blockAlign, true)
-    view.setUint16(32, blockAlign, true)
-    view.setUint16(34, bytesPerSample * 8, true)
-    writeString(36, 'data')
-    view.setUint32(40, dataSize, true)
-
-    const channelData: Float32Array[] = []
-    for (let ch = 0; ch < numChannels; ch++) {
-      channelData.push(audioBuffer.getChannelData(Math.min(ch, audioBuffer.numberOfChannels - 1)))
-    }
-
-    let offset = 44
-    for (let i = 0; i < numFrames; i++) {
-      for (let ch = 0; ch < numChannels; ch++) {
-        const sample = Math.max(-1, Math.min(1, channelData[ch][i]))
-        view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true)
-        offset += 2
-      }
-    }
-
-    await ctx.close()
-    return buffer
-  }
 
   return (
     <div className="space-y-5">

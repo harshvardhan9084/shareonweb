@@ -7,7 +7,7 @@ import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { Select, SelectItem, SelectTrigger } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
 import { DownloadAllButton, DropZone, PrivacyStrip } from '@/components/instant/instant-kit'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
@@ -115,9 +115,11 @@ export function ImageSplitGridTool() {
             <SelectTrigger id="rows-select" className="min-h-11">
               <span>{settings.rows}</span>
             </SelectTrigger>
+            <SelectContent className="max-h-64">
             {ROW_OPTIONS.map((o) => (
               <SelectItem key={o} value={o}>{o}</SelectItem>
             ))}
+            </SelectContent>
           </Select>
         </div>
         <div className="space-y-2">
@@ -126,9 +128,11 @@ export function ImageSplitGridTool() {
             <SelectTrigger id="cols-select" className="min-h-11">
               <span>{settings.cols}</span>
             </SelectTrigger>
+            <SelectContent className="max-h-64">
             {COL_OPTIONS.map((o) => (
               <SelectItem key={o} value={o}>{o}</SelectItem>
             ))}
+            </SelectContent>
           </Select>
         </div>
       </div>

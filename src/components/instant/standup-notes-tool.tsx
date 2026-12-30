@@ -21,17 +21,23 @@ export function StandupNotesTool() {
   const [, set] = useToolSettings('standup-notes', DEFAULTS)
 
   useEffect(() => {
-    const saved = localStorage.getItem('standup-notes-draft')
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved)
-        if (parsed.yesterday) setYesterday(parsed.yesterday)
-        if (parsed.today) setToday(parsed.today)
-        if (parsed.blocks) setBlocks(parsed.blocks)
-      } catch {
-        // ignore malformed draft
+    // The restore runs inside a task callback (not synchronously in the effect
+    // body), so the empty draft paints first and the saved draft lands a tick
+    // later — the same pattern useDraft uses.
+    const t = setTimeout(() => {
+      const saved = localStorage.getItem('standup-notes-draft')
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved)
+          if (parsed.yesterday) setYesterday(parsed.yesterday)
+          if (parsed.today) setToday(parsed.today)
+          if (parsed.blocks) setBlocks(parsed.blocks)
+        } catch {
+          // ignore malformed draft
+        }
       }
-    }
+    }, 0)
+    return () => clearTimeout(t)
   }, [])
 
   useEffect(() => {

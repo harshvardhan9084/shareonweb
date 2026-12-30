@@ -130,7 +130,7 @@ export function FormulaUnitConverterTool() {
   const [result, setResult] = useState<{ si: string; display: string; steps: string[] } | null>(null)
 
   const formula = FORMULAS[settings.formula]
-  const vars = formula ? formula.vars : []
+  const vars = useMemo(() => (formula ? formula.vars : []), [formula])
 
   const isCustom = !FORMULAS[settings.formula]
 

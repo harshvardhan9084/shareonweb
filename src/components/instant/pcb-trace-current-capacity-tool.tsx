@@ -37,13 +37,14 @@ export function PcbTraceCurrentCapacityTool() {
   const [settings, set] = useToolSettings('pcb-trace-current-capacity', DEFAULTS)
   const [result, setResult] = useState<Result | null>(null)
 
-  const run = useCallback(() => {
-    const current = parseFloat(settings.current)
-    const copperOz = parseFloat(settings.copperOz)
-    const length = parseFloat(settings.length)
-    const ambient = parseFloat(settings.ambient)
-    const rise = parseFloat(settings.rise)
+  const current = parseFloat(settings.current)
+  const copperOz = parseFloat(settings.copperOz)
+  const length = parseFloat(settings.length)
+  const ambient = parseFloat(settings.ambient)
+  const rise = parseFloat(settings.rise)
+  const layer = settings.layer
 
+  const run = useCallback(() => {
     if (!current || current <= 0) {
       toast.error('Enter a positive current in amps.')
       return
@@ -61,10 +62,10 @@ export function PcbTraceCurrentCapacityTool() {
       return
     }
 
-    const k = settings.layer === 'internal' ? 0.024 : 0.048
-    const b = settings.layer === 'internal' ? 0.44 : 0.44
-    const c = settings.layer === 'internal' ? 0.725 : 0.725
-    const d = settings.layer === 'internal' ? 1.0 : 1.0
+    const k = layer === 'internal' ? 0.024 : 0.048
+    const b = layer === 'internal' ? 0.44 : 0.44
+    const c = layer === 'internal' ? 0.725 : 0.725
+    const d = layer === 'internal' ? 1.0 : 1.0
 
     const area = Math.pow(current / (k * Math.pow(rise, b)), 1 / c) // mil²
     const widthMil = area / (copperOz * 1.378)
@@ -84,7 +85,7 @@ export function PcbTraceCurrentCapacityTool() {
     }))
 
     setResult({ area, widthMil, widthMm, resistance, voltageDrop, standardRows })
-  }, [settings])
+  }, [current, copperOz, length, ambient, rise, layer])
 
   const formatted = useMemo(() => {
     if (!result) return null

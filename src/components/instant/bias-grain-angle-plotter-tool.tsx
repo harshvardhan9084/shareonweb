@@ -3,7 +3,7 @@
 // Bias Grain Angle Plotter — visualizes fabric grain direction and bias (45°) lines
 // on a drawn or uploaded garment panel, computing fit metrics. All canvas work is local.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -25,9 +25,34 @@ export function BiasGrainAnglePlotterTool() {
   const [drawing, setDrawing] = useState(false)
   const [panelPoints, setPanelPoints] = useState<Array<[number, number]>>([])
   const [panelImage, setPanelImage] = useState<HTMLImageElement | null>(null)
-  const [maxFit, setMaxFit] = useState<number | null>(null)
-  const [usablePct, setUsablePct] = useState<number | null>(null)
   const [settings, set] = useToolSettings('bias-grain-angle-plotter', DEFAULTS)
+
+  const { maxFit, usablePct } = useMemo(() => {
+    if (panelPoints.length <= 2) return { maxFit: null as number | null, usablePct: null as number | null }
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity
+    for (const [px, py] of panelPoints) {
+      minX = Math.min(minX, px)
+      maxX = Math.max(maxX, px)
+      minY = Math.min(minY, py)
+      maxY = Math.max(maxY, py)
+    }
+    const panelW = maxX - minX
+    const panelH = maxY - minY
+    const diag = Math.sqrt(panelW * panelW + panelH * panelH)
+    const rad = (settings.biasAngle * Math.PI) / 180
+    const fit = diag * Math.cos(Math.abs((rad % Math.PI) - Math.PI / 4))
+
+    let area = 0
+    for (let i = 0; i < panelPoints.length; i++) {
+      const [x1, y1] = panelPoints[i]
+      const [x2, y2] = panelPoints[(i + 1) % panelPoints.length]
+      area += x1 * y2 - x2 * y1
+    }
+    area = Math.abs(area) / 2
+    const bboxArea = panelW * panelH
+    const usable = bboxArea > 0 ? Math.round((area / bboxArea) * 100) : 0
+    return { maxFit: fit, usablePct: usable }
+  }, [panelPoints, settings.biasAngle])
 
   const drawScene = useCallback(() => {
     const canvas = canvasRef.current
@@ -92,32 +117,6 @@ export function BiasGrainAnglePlotterTool() {
       ctx.lineWidth = 2
       ctx.stroke()
     }
-
-    if (panelPoints.length > 2) {
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity
-      for (const [px, py] of panelPoints) {
-        minX = Math.min(minX, px)
-        maxX = Math.max(maxX, px)
-        minY = Math.min(minY, py)
-        maxY = Math.max(maxY, py)
-      }
-      const panelW = maxX - minX
-      const panelH = maxY - minY
-      const diag = Math.sqrt(panelW * panelW + panelH * panelH)
-      const rad = (settings.biasAngle * Math.PI) / 180
-      const fit = diag * Math.cos(Math.abs((rad % Math.PI) - Math.PI / 4))
-      setMaxFit(fit)
-
-      let area = 0
-      for (let i = 0; i < panelPoints.length; i++) {
-        const [x1, y1] = panelPoints[i]
-        const [x2, y2] = panelPoints[(i + 1) % panelPoints.length]
-        area += x1 * y2 - x2 * y1
-      }
-      area = Math.abs(area) / 2
-      const bboxArea = panelW * panelH
-      setUsablePct(bboxArea > 0 ? Math.round((area / bboxArea) * 100) : 0)
-    }
   }, [panelPoints, panelImage, settings.showGrain, settings.showBias, settings.biasAngle])
 
   useEffect(() => {
@@ -166,8 +165,6 @@ export function BiasGrainAnglePlotterTool() {
   const clearAll = useCallback(() => {
     setPanelPoints([])
     setPanelImage(null)
-    setMaxFit(null)
-    setUsablePct(null)
   }, [])
 
   const exportDiagram = useCallback(() => {

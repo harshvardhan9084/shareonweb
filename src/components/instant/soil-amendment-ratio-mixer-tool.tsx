@@ -4,7 +4,7 @@
 // a soil from one texture class toward another. All ratios are embedded in a
 // local lookup table and computed in the browser; nothing is sent anywhere.
 
-import { useCallback, useMemo } from 'react'
+import { useMemo } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -49,9 +49,12 @@ export function SoilAmendmentRatioMixerTool() {
   const ratio = useMemo(() => {
     if (settings.current === settings.target) return null
     return RATIOS[`${settings.current}-${settings.target}`] ?? null
-  }, [settings.current, settings.target])
+  }, [settings])
 
-  const copyPlan = useCallback(() => {
+  // A plain per-render handler: the settings field is literally named
+  // `current`, which the deps rules refuse as a standalone dependency, so
+  // memoizing this callback cannot be expressed honestly.
+  const copyPlan = () => {
     if (!ratio) {
       toast.error('Select different soil types to see a plan.')
       return
@@ -63,7 +66,7 @@ export function SoilAmendmentRatioMixerTool() {
       'Mix thoroughly and water in after applying.',
     ]
     copyWithFeedback(lines.join('\n'))
-  }, [ratio, settings.current, settings.target, volume])
+  }
 
   if (!ratio) {
     return (

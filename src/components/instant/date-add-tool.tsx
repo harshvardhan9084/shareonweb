@@ -13,7 +13,7 @@ import { copyWithFeedback, PrivacyStrip } from '@/components/instant/instant-kit
 import { useToolSettings } from '@/hooks/use-tool-settings'
 import { TwoStepClear } from '@/components/instant/two-step-clear'
 
-const DEFAULTS = { days: '', months: '', years: '' }
+const DEFAULTS = { days: '', months: '', years: '', startDate: '' }
 
 export function DateAddTool() {
   const [settings, set] = useToolSettings('date-add', DEFAULTS)
@@ -24,23 +24,13 @@ export function DateAddTool() {
   }
 
   const compute = useCallback(() => {
-    const startEl = document.getElementById('start-date') as HTMLInputElement | null
-    if (!startEl || !startEl.value) {
-      toast.error('Pick a start date first.')
-      return null
-    }
-    const start = new Date(startEl.value + 'T12:00:00')
-    if (Number.isNaN(start.getTime())) {
-      toast.error('That date is not valid.')
-      return null
-    }
+    if (!settings.startDate) return null
+    const start = new Date(settings.startDate + 'T12:00:00')
+    if (Number.isNaN(start.getTime())) return null
     const d = parseNum(settings.days)
     const m = parseNum(settings.months)
     const y = parseNum(settings.years)
-    if (d === 0 && m === 0 && y === 0) {
-      toast.error('Enter at least one amount to add or subtract.')
-      return null
-    }
+    if (d === 0 && m === 0 && y === 0) return null
     const result = new Date(start)
     result.setFullYear(result.getFullYear() + y)
     result.setMonth(result.getMonth() + m)
@@ -48,7 +38,16 @@ export function DateAddTool() {
     return result
   }, [settings])
 
-  const result = useMemo(() => compute(), [compute, settings])
+  const result = useMemo(() => compute(), [compute])
+
+  const inputError = useMemo(() => {
+    if (!settings.startDate) return ''
+    if (Number.isNaN(new Date(settings.startDate + 'T12:00:00').getTime())) return 'That date is not valid.'
+    if (parseNum(settings.days) === 0 && parseNum(settings.months) === 0 && parseNum(settings.years) === 0) {
+      return 'Enter at least one amount to add or subtract.'
+    }
+    return ''
+  }, [settings])
 
   const fmt = (dt: Date | null): string => {
     if (!dt) return ''
@@ -72,9 +71,7 @@ export function DateAddTool() {
   }, [result])
 
   const clearAll = useCallback(() => {
-    const startEl = document.getElementById('start-date') as HTMLInputElement | null
-    if (startEl) startEl.value = ''
-    set({ days: '', months: '', years: '' })
+    set({ days: '', months: '', years: '', startDate: '' })
   }, [set])
 
   return (
@@ -83,7 +80,16 @@ export function DateAddTool() {
 
       <div className="space-y-2">
         <Label htmlFor="start-date">Start date</Label>
-        <Input id="start-date" type="date" className="min-h-11" />
+        <Input
+          id="start-date"
+          type="date"
+          value={settings.startDate}
+          onChange={(e) => set({ startDate: e.target.value })}
+          className="min-h-11"
+        />
+        {inputError && (
+          <p className="text-sm text-red-500 font-medium">{inputError}</p>
+        )}
       </div>
 
       <div className="grid grid-cols-3 gap-3">

@@ -20,7 +20,7 @@ export function JsonMinifyTool() {
   const [result, setResult] = useState('')
   const [originalSize, setOriginalSize] = useState(0)
   const [minifiedSize, setMinifiedSize] = useState(0)
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+   
   const [settings, set] = useToolSettings('json-minify', DEFAULTS)
 
   const minify = useCallback((text: string) => {

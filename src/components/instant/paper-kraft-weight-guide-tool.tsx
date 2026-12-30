@@ -32,7 +32,7 @@ function convert(value: number, from: 'lb' | 'gsm' | 'pt', grade: string) {
   }
 }
 
-function useLabel(gsm: number) {
+function weightLabel(gsm: number) {
   if (gsm < 100) return 'Light — flyers, thin wrapping'
   if (gsm < 200) return 'Medium — boxes, envelopes'
   return 'Heavy — shipping, rigid boards'
@@ -70,7 +70,7 @@ export function PaperKraftWeightGuideTool() {
     ctx.fillText(`lb: ${result.lb}`, 24, 110)
     ctx.fillText(`gsm: ${result.gsm}`, 24, 140)
     ctx.fillText(`pt: ${result.pt}`, 24, 170)
-    ctx.fillText(`Use: ${useLabel(result.gsm)}`, 24, 210)
+    ctx.fillText(`Use: ${weightLabel(result.gsm)}`, 24, 210)
     ctx.fillText('Generated on this device.', 24, 380)
     canvas.toBlob((blob) => {
       if (blob) downloadBlob(blob, 'kraft-paper-weight-reference.png')
@@ -79,7 +79,7 @@ export function PaperKraftWeightGuideTool() {
 
   const copyResult = useCallback(() => {
     if (!result) return
-    const text = `Kraft Paper Weight (${GRADES[settings.grade as keyof typeof GRADES].name})\nlb: ${result.lb}\ngsm: ${result.gsm}\npt: ${result.pt}\nUse: ${useLabel(result.gsm)}`
+    const text = `Kraft Paper Weight (${GRADES[settings.grade as keyof typeof GRADES].name})\nlb: ${result.lb}\ngsm: ${result.gsm}\npt: ${result.pt}\nUse: ${weightLabel(result.gsm)}`
     copyWithFeedback(text)
   }, [result, settings.grade])
 
@@ -131,7 +131,7 @@ export function PaperKraftWeightGuideTool() {
             <div><div className="text-sm text-muted-foreground">gsm</div><div className="text-lg font-semibold">{result.gsm}</div></div>
             <div><div className="text-sm text-muted-foreground">pt</div><div className="text-lg font-semibold">{result.pt}</div></div>
           </div>
-          <div className="rounded-md bg-muted p-3 text-sm">{useLabel(result.gsm)}</div>
+          <div className="rounded-md bg-muted p-3 text-sm">{weightLabel(result.gsm)}</div>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" className="min-h-11" onClick={copyResult}>Copy</Button>
             <Button variant="outline" size="sm" className="min-h-11" onClick={downloadPng}>Download PNG</Button>

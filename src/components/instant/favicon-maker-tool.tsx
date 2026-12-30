@@ -13,6 +13,8 @@ import { PrivacyStrip, formatBytes, downloadBlob, DropZone } from '@/components/
 import { useToolSettings } from '@/hooks/use-tool-settings'
 import JSZip from 'jszip'
 
+const SIZES = [16, 32, 48, 64, 128, 180]
+
 export function FaviconMakerTool() {
   const [source, setSource] = useState<'image' | 'emoji'>('image')
   const [emoji, setEmoji] = useState('🚀')
@@ -22,7 +24,6 @@ export function FaviconMakerTool() {
   const [zipSize, setZipSize] = useState(0)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
-  const SIZES = [16, 32, 48, 64, 128, 180]
   const DEFAULTS = { size: 64 as number }
   const [settings, set] = useToolSettings('favicon-maker', DEFAULTS)
 
@@ -148,7 +149,7 @@ export function FaviconMakerTool() {
     setZipBlob(blob)
     setZipSize(blob.size)
     toast.success('Favicon package ready!')
-  }, [SIZES])
+  }, [])
 
   return (
     <div className="space-y-4">

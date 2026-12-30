@@ -111,7 +111,7 @@ export function HeicExifViewerTool() {
         <Card>
           <CardContent className="pt-4">
             <p className="mb-2 text-sm text-muted-foreground">{previewLabel}</p>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            { }
             <img src={previewUrl} alt="HEIC preview" className="max-h-64 w-auto rounded-md border" />
           </CardContent>
         </Card>

@@ -165,7 +165,7 @@ export function VideoWebcamFlipPreviewTool() {
           </div>
           {refImage ? (
             <div className="aspect-video overflow-hidden rounded-lg border border-border">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              { }
               <img src={refImage} alt="Reference" className="h-full w-full object-cover" />
             </div>
           ) : (

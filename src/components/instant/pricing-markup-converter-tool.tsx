@@ -44,8 +44,8 @@ export function PricingMarkupConverterTool() {
   const finalRaw = totalBeforeRound * markupMultiplier
   const finalPrice = settings.roundUp ? Math.ceil(finalRaw / 0.05) * 0.05 : finalRaw
 
-  const nicePrice = (n: number) => settings.roundUp ? Math.ceil(n / 0.05) * 0.05 : n
-  const comparison = useMemo(() => [1.5, 2, 2.5].map(m => ({ multiplier: m, price: nicePrice(totalBeforeRound * m) })), [totalBeforeRound, settings.roundUp])
+  const nicePrice = useCallback((n: number) => settings.roundUp ? Math.ceil(n / 0.05) * 0.05 : n, [settings.roundUp])
+  const comparison = useMemo(() => [1.5, 2, 2.5].map(m => ({ multiplier: m, price: nicePrice(totalBeforeRound * m) })), [totalBeforeRound, nicePrice])
 
   const fmt = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 

@@ -92,7 +92,7 @@ export function RoommateExpenseDividerTool() {
 
   const currencySymbol = settings.currency === 'EUR' ? '€' : settings.currency === 'GBP' ? '£' : '$'
 
-  const formatAmount = (n: number) => `${currencySymbol}${n.toFixed(2)}`
+  const formatAmount = useCallback((n: number) => `${currencySymbol}${n.toFixed(2)}`, [currencySymbol])
 
   const resultText = useMemo(() => {
     const lines = ['Net balances:']
@@ -104,7 +104,7 @@ export function RoommateExpenseDividerTool() {
       lines.push(`${t.from} pays ${t.to} ${formatAmount(t.amount)}`)
     }
     return lines.join('\n')
-  }, [balances, transfers, currencySymbol])
+  }, [balances, transfers, formatAmount])
 
   return (
     <div className="space-y-4">

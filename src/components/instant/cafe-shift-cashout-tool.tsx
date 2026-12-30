@@ -88,7 +88,7 @@ export function CafeShiftCashoutTool() {
     }
     if (note.trim()) lines.push('', `Note: ${note.trim()}`)
     return lines.join('\n')
-  }, [startingBank, cashSales, cardSales, tips, countedCash, variance, totalSales, expectedCash, tipPool, tipPoolType, workerNames, workerTips, workerTotal, note])
+  }, [startingBank, cashSales, cardSales, countedCash, variance, totalSales, expectedCash, totalTips, tipPool, tipPoolType, workerNames, workerTips, workerTotal, note])
 
   const run = useCallback(() => {
     if (!cashSales && !cardSales && !tips && !countedCash) {
@@ -131,7 +131,7 @@ export function CafeShiftCashoutTool() {
     if (note.trim()) rows.push(['Note', note.trim()])
     const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n')
     downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `shift-cashout-${new Date().toISOString().slice(0, 10)}.csv`)
-  }, [startingBank, cashSales, cardSales, totalSales, tips, expectedCash, countedCash, variance, tipPool, tipPoolType, workerNames, workerTips, note])
+  }, [startingBank, cashSales, cardSales, totalSales, expectedCash, countedCash, variance, totalTips, tipPool, tipPoolType, workerNames, workerTips, note])
 
   return (
     <div className="space-y-4">

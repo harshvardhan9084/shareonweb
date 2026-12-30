@@ -3,7 +3,7 @@
 // Safe Area Overlay — draws title-safe and action-safe guides over any frame
 // resolution. Everything renders on a canvas in this tab; nothing leaves the device.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -32,6 +32,75 @@ const PRESETS: { label: string; width: number; height: number }[] = [
   { label: '1080 × 1080', width: 1080, height: 1080 },
   { label: '1080 × 1920', width: 1080, height: 1920 },
 ]
+
+function renderOverlay(width: number, height: number, settings: typeof DEFAULTS): Promise<Blob | null> | null {
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+
+  ctx.fillStyle = '#000000'
+  ctx.fillRect(0, 0, width, height)
+
+  const drawSafe = (percent: number, label: string, dashed: boolean) => {
+    const inset = (1 - percent / 100) / 2
+    const x = width * inset
+    const y = height * inset
+    const w = width * (percent / 100)
+    const h = height * (percent / 100)
+
+    ctx.strokeStyle = settings.color
+    ctx.lineWidth = Math.max(1, 2)
+    ctx.setLineDash(dashed ? [8, 6] : [])
+    ctx.strokeRect(x, y, w, h)
+
+    ctx.setLineDash([])
+    ctx.fillStyle = settings.color
+    ctx.font = '16px system-ui, sans-serif'
+    ctx.textBaseline = 'top'
+    ctx.fillText(label, x + 6, y + 6)
+  }
+
+  ctx.globalAlpha = settings.opacity
+  drawSafe(settings.titleSafe, 'TITLE SAFE', false)
+  drawSafe(settings.actionSafe, 'ACTION SAFE', true)
+
+  if (settings.showGrid) {
+    ctx.strokeStyle = settings.color
+    ctx.lineWidth = 1
+    ctx.globalAlpha = settings.opacity * 0.5
+    for (let i = 1; i < 3; i++) {
+      const x = (width / 3) * i
+      const y = (height / 3) * i
+      ctx.beginPath()
+      ctx.moveTo(x, 0)
+      ctx.lineTo(x, height)
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.moveTo(0, y)
+      ctx.lineTo(width, y)
+      ctx.stroke()
+    }
+  }
+
+  if (settings.showCrosshair) {
+    ctx.strokeStyle = settings.color
+    ctx.lineWidth = 1
+    ctx.globalAlpha = settings.opacity * 0.7
+    ctx.beginPath()
+    ctx.moveTo(width / 2, 0)
+    ctx.lineTo(width / 2, height)
+    ctx.moveTo(0, height / 2)
+    ctx.lineTo(width, height / 2)
+    ctx.stroke()
+  }
+
+  ctx.globalAlpha = 1
+  return new Promise<Blob | null>((resolve) =>
+    canvas.toBlob((b) => resolve(b), 'image/png')
+  )
+}
 
 export function CropSafeZonesTool() {
   const [settings, set] = useToolSettings('crop-safe-zones', DEFAULTS)
@@ -111,76 +180,17 @@ export function CropSafeZonesTool() {
     ctx.globalAlpha = 1
   }, [width, height, settings])
 
-  const overlayBlob = useMemo(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = width
-    canvas.height = height
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return null
+  const [overlayBlob, setOverlayBlob] = useState<Promise<Blob | null> | null>(null)
 
-    ctx.fillStyle = '#000000'
-    ctx.fillRect(0, 0, width, height)
-
-    const drawSafe = (percent: number, label: string, dashed: boolean) => {
-      const inset = (1 - percent / 100) / 2
-      const x = width * inset
-      const y = height * inset
-      const w = width * (percent / 100)
-      const h = height * (percent / 100)
-
-      ctx.strokeStyle = settings.color
-      ctx.lineWidth = Math.max(1, 2)
-      ctx.setLineDash(dashed ? [8, 6] : [])
-      ctx.strokeRect(x, y, w, h)
-
-      ctx.setLineDash([])
-      ctx.fillStyle = settings.color
-      ctx.font = '16px system-ui, sans-serif'
-      ctx.textBaseline = 'top'
-      ctx.fillText(label, x + 6, y + 6)
-    }
-
-    ctx.globalAlpha = settings.opacity
-    drawSafe(settings.titleSafe, 'TITLE SAFE', false)
-    drawSafe(settings.actionSafe, 'ACTION SAFE', true)
-
-    if (settings.showGrid) {
-      ctx.strokeStyle = settings.color
-      ctx.lineWidth = 1
-      ctx.globalAlpha = settings.opacity * 0.5
-      for (let i = 1; i < 3; i++) {
-        const x = (width / 3) * i
-        const y = (height / 3) * i
-        ctx.beginPath()
-        ctx.moveTo(x, 0)
-        ctx.lineTo(x, height)
-        ctx.stroke()
-        ctx.beginPath()
-        ctx.moveTo(0, y)
-        ctx.lineTo(width, y)
-        ctx.stroke()
-      }
-    }
-
-    if (settings.showCrosshair) {
-      ctx.strokeStyle = settings.color
-      ctx.lineWidth = 1
-      ctx.globalAlpha = settings.opacity * 0.7
-      ctx.beginPath()
-      ctx.moveTo(width / 2, 0)
-      ctx.lineTo(width / 2, height)
-      ctx.moveTo(0, height / 2)
-      ctx.lineTo(width, height / 2)
-      ctx.stroke()
-    }
-
-    ctx.globalAlpha = 1
-    return new Promise<Blob | null>((resolve) =>
-      canvas.toBlob((b) => resolve(b), 'image/png')
-    )
+  useEffect(() => {
+    setOverlayBlob(renderOverlay(width, height, settings))
   }, [width, height, settings])
 
   const handleDownload = useCallback(async () => {
+    if (!overlayBlob) {
+      toast.error('Could not render the overlay.')
+      return
+    }
     const blob = await overlayBlob
     if (!blob) {
       toast.error('Could not render the overlay.')

@@ -100,7 +100,7 @@ export function ColumnReordererTool() {
     setOrder(prev => prev.filter((_, i) => i !== index))
     setHeaders(prev => prev.map((h, i) => i === real ? '' : h))
     setData(prev => prev.map(row => row.map((cell, i) => i === real ? '' : cell)))
-  }, [])
+  }, [order])
 
   const resultRows = useMemo(() => {
     const active = order.filter(i => headers[i] !== '')

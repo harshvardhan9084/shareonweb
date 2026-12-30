@@ -170,7 +170,7 @@ export function BarcodeSymbologyScanTool() {
           </div>
           {dataUri && (
             <div className="rounded-md border p-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              { }
               <img src={dataUri} alt="Uploaded barcode" className="max-h-32 w-auto" />
             </div>
           )}

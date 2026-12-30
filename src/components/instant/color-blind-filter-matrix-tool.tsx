@@ -193,7 +193,7 @@ export function ColorBlindFilterMatrixTool() {
                       onClick={() => setActivePreview(type)}
                       aria-label={`Show ${VISION_LABELS[type]} preview in main canvas`}
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      { }
                       <img src={preview.dataUrl} alt={`${VISION_LABELS[type]} simulation preview`} className="h-auto w-full" />
                     </button>
                     <div className="flex items-center justify-between gap-2">

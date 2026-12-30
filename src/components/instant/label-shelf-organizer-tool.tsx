@@ -70,7 +70,7 @@ export function LabelShelfOrganizerTool() {
   const [settings, set] = useToolSettings('label-shelf-organizer', DEFAULTS)
   const labels = useMemo(() => parseLabels(raw), [raw])
 
-  const paper = settings.paper === 'letter' ? { w: 816, h: 1056 } : { w: 595, h: 842 }
+  const paper = useMemo(() => (settings.paper === 'letter' ? { w: 816, h: 1056 } : { w: 595, h: 842 }), [settings.paper])
   const cols = Math.min(6, Math.max(1, settings.columns))
   const margin = 40
   const gap = 12
