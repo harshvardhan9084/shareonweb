@@ -662,4 +662,3 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'word-to-pdf': WordToPdfTool,
   ...M1_TOOL_MAP,
 }
-
