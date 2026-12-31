@@ -26,7 +26,6 @@ import { AsciiImageTool } from '@/components/instant/ascii-image-tool'
 import { AsciiTableTool } from '@/components/instant/ascii-table-tool'
 import { AsmrAudioMixerTool } from '@/components/instant/asmr-audio-mixer-tool'
 import { AspectCropCalcTool } from '@/components/instant/aspect-crop-calc-tool'
-import { AspectRatioCalcTool } from '@/components/instant/aspect-ratio-calc-tool'
 import { AspectRatioCropGuideTool } from '@/components/instant/aspect-ratio-crop-guide-tool'
 import { AttendanceTrackerTool } from '@/components/instant/attendance-tracker-tool'
 import { AudioAcousticEchoTunerTool } from '@/components/instant/audio-acoustic-echo-tuner-tool'
@@ -54,7 +53,6 @@ import { BarStockSheetBuilderTool } from '@/components/instant/bar-stock-sheet-b
 import { BarcodeGeneratorTool } from '@/components/instant/barcode-generator-tool'
 import { BarcodeSymbologyScanTool } from '@/components/instant/barcode-symbology-scan-tool'
 import { BarcodeTextMixerTool } from '@/components/instant/barcode-text-mixer-tool'
-import { BaseConvertTool } from '@/components/instant/base-convert-tool'
 import { Base64ValidatorTool } from '@/components/instant/base64-validator-tool'
 import { BathroomShowerSchedulePlannerTool } from '@/components/instant/bathroom-shower-schedule-planner-tool'
 import { BatteryPack18650CalculatorTool } from '@/components/instant/battery-pack-18650-calculator-tool'
@@ -120,7 +118,6 @@ import { BrakePadWearEstimatorTool } from '@/components/instant/brake-pad-wear-e
 import { BrandAssetLockupTool } from '@/components/instant/brand-asset-lockup-tool'
 import { BrandColorSetTool } from '@/components/instant/brand-color-set-tool'
 import { BreadboardVoltageProbeTool } from '@/components/instant/breadboard-voltage-probe-tool'
-import { BreakEvenCalcTool } from '@/components/instant/break-even-calc-tool'
 import { BrickCalcTool } from '@/components/instant/brick-calc-tool'
 import { BrightnessContrastTool } from '@/components/instant/brightness-contrast-tool'
 import { BudgetLumpSumTool } from '@/components/instant/budget-lump-sum-tool'
@@ -206,7 +203,6 @@ import { Code39GeneratorTool } from '@/components/instant/code39-generator-tool'
 import { CoffeeShopShiftSignupTool } from '@/components/instant/coffee-shop-shift-signup-tool'
 import { CoinCollectionValueListTool } from '@/components/instant/coin-collection-value-list-tool'
 import { ColorBlindFilterMatrixTool } from '@/components/instant/color-blind-filter-matrix-tool'
-import { ColorBlindSimulateTool } from '@/components/instant/color-blind-simulate-tool'
 import { ColorGradingLutPreviewTool } from '@/components/instant/color-grading-lut-preview-tool'
 import { ColorHarmoniesTool } from '@/components/instant/color-harmonies-tool'
 import { ColorMixerTool } from '@/components/instant/color-mixer-tool'
@@ -263,7 +259,6 @@ import { DartTransferPlotterTool } from '@/components/instant/dart-transfer-plot
 import { DataAnonymizerTool } from '@/components/instant/data-anonymizer-tool'
 import { DataCsvHeadTailTool } from '@/components/instant/data-csv-head-tail-tool'
 import { DataLogTailLiveTool } from '@/components/instant/data-log-tail-live-tool'
-import { DataTransferTimeTool } from '@/components/instant/data-transfer-time-tool'
 import { DateAddTool } from '@/components/instant/date-add-tool'
 import { DateToTimestampTool } from '@/components/instant/date-to-timestamp-tool'
 import { DebtAvalanchePlannerTool } from '@/components/instant/debt-avalanche-planner-tool'
@@ -488,7 +483,6 @@ import { HymnTempoMapTool } from '@/components/instant/hymn-tempo-map-tool'
 import { IbanValidatorTool } from '@/components/instant/iban-validator-tool'
 import { IconGridLayoutTool } from '@/components/instant/icon-grid-layout-tool'
 import { IcsEventPropertiesViewerTool } from '@/components/instant/ics-event-properties-viewer-tool'
-import { IcsViewerTool } from '@/components/instant/ics-viewer-tool'
 import { IframeEmbedGeneratorTool } from '@/components/instant/iframe-embed-generator-tool'
 import { IfscValidatorTool } from '@/components/instant/ifsc-validator-tool'
 import { IgnitionAdvanceCalculatorTool } from '@/components/instant/ignition-advance-calculator-tool'
@@ -570,7 +564,6 @@ import { JsonToGoTool } from '@/components/instant/json-to-go-tool'
 import { JsonToPhpArrayTool } from '@/components/instant/json-to-php-array-tool'
 import { JsonToPythonTool } from '@/components/instant/json-to-python-tool'
 import { JsonToSqlTool } from '@/components/instant/json-to-sql-tool'
-import { JsonToTypescriptTool } from '@/components/instant/json-to-typescript-tool'
 import { JsonToYamlTool } from '@/components/instant/json-to-yaml-tool'
 import { JsonlToCsvTool } from '@/components/instant/jsonl-to-csv-tool'
 import { KeybindingsCheatsheetTool } from '@/components/instant/keybindings-cheatsheet-tool'
@@ -608,7 +601,6 @@ import { LivestockFeedBudgetTool } from '@/components/instant/livestock-feed-bud
 import { LivestockFeedMixerTool } from '@/components/instant/livestock-feed-mixer-tool'
 import { LoanCompareTool } from '@/components/instant/loan-compare-tool'
 import { LogToJsonTool } from '@/components/instant/log-to-json-tool'
-import { LogViewerTool } from '@/components/instant/log-viewer-tool'
 import { LoremCodeTool } from '@/components/instant/lorem-code-tool'
 import { LoremGeneratorTool } from '@/components/instant/lorem-generator-tool'
 import { LotteryOddsTool } from '@/components/instant/lottery-odds-tool'
@@ -630,7 +622,6 @@ import { MeeplesCountPhotoTool } from '@/components/instant/meeples-count-photo-
 import { MeetingAgendaTool } from '@/components/instant/meeting-agenda-tool'
 import { MeetingAgendaPricingTool } from '@/components/instant/meeting-agenda-pricing-tool'
 import { MeetingMinutesTool } from '@/components/instant/meeting-minutes-tool'
-import { MemeMakerTool } from '@/components/instant/meme-maker-tool'
 import { MenuRotatorTool } from '@/components/instant/menu-rotator-tool'
 import { MetaTagsGeneratorTool } from '@/components/instant/meta-tags-generator-tool'
 import { MetronomeTool } from '@/components/instant/metronome-tool'
@@ -664,7 +655,6 @@ import { NoiseHoursRuleSignTool } from '@/components/instant/noise-hours-rule-si
 import { NoiseTextureMakerTool } from '@/components/instant/noise-texture-maker-tool'
 import { NoteFrequencyTool } from '@/components/instant/note-frequency-tool'
 import { NumberExtractorTool } from '@/components/instant/number-extractor-tool'
-import { NumberWordsTool } from '@/components/instant/number-words-tool'
 import { NurseHandoffEmailDraftTool } from '@/components/instant/nurse-handoff-email-draft-tool'
 import { NurseHuddleBoardGeneratorTool } from '@/components/instant/nurse-huddle-board-generator-tool'
 import { NurseLabsResultsNormalizerTool } from '@/components/instant/nurse-labs-results-normalizer-tool'
@@ -699,7 +689,6 @@ import { OpAmpGainCalculatorTool } from '@/components/instant/op-amp-gain-calcul
 import { OpacityScaleGenTool } from '@/components/instant/opacity-scale-gen-tool'
 import { OpampBreadboardCheckerTool } from '@/components/instant/opamp-breadboard-checker-tool'
 import { OpampGainBuilderTool } from '@/components/instant/opamp-gain-builder-tool'
-import { OpenGraphGeneratorTool } from '@/components/instant/open-graph-generator-tool'
 import { OpenapiEndpointTesterTool } from '@/components/instant/openapi-endpoint-tester-tool'
 import { OrchardSprayCalculatorTool } from '@/components/instant/orchard-spray-calculator-tool'
 import { OrderTicketJumbleUntanglerTool } from '@/components/instant/order-ticket-jumble-untangler-tool'
@@ -789,7 +778,6 @@ import { PdfTextSearchHighlighterTool } from '@/components/instant/pdf-text-sear
 import { PdfThumbnailGridTool } from '@/components/instant/pdf-thumbnail-grid-tool'
 import { PdfTileBleedCheckerTool } from '@/components/instant/pdf-tile-bleed-checker-tool'
 import { PdfTransparencyFlattenerTool } from '@/components/instant/pdf-transparency-flattener-tool'
-import { PdfWatermarkTextTool } from '@/components/instant/pdf-watermark-text-tool'
 import { PdfWordFrequencyTool } from '@/components/instant/pdf-word-frequency-tool'
 import { PdfWordsProfilerTool } from '@/components/instant/pdf-words-profiler-tool'
 import { PdfZoomPanReaderTool } from '@/components/instant/pdf-zoom-pan-reader-tool'
@@ -965,7 +953,6 @@ import { SharedMailboxLabelMakerTool } from '@/components/instant/shared-mailbox
 import { SharedPantryExpiryRadarTool } from '@/components/instant/shared-pantry-expiry-radar-tool'
 import { SharedWifiQrExportTool } from '@/components/instant/shared-wifi-qr-export-tool'
 import { ShelfSpineColorExtractorTool } from '@/components/instant/shelf-spine-color-extractor-tool'
-import { ShoeSizeConvertTool } from '@/components/instant/shoe-size-convert-tool'
 import { ShotListGeneratorVideoTool } from '@/components/instant/shot-list-generator-video-tool'
 import { ShpGeodataViewerTool } from '@/components/instant/shp-geodata-viewer-tool'
 import { Shutter180Tool } from '@/components/instant/shutter-180-tool'
@@ -976,7 +963,6 @@ import { SipCalcTool } from '@/components/instant/sip-calc-tool'
 import { SkincareDosageSchedulerTool } from '@/components/instant/skincare-dosage-scheduler-tool'
 import { SkincarePatchTestGuideTool } from '@/components/instant/skincare-patch-test-guide-tool'
 import { SkincareRoutineSchedulerTool } from '@/components/instant/skincare-routine-scheduler-tool'
-import { SleepCycleCalcTool } from '@/components/instant/sleep-cycle-calc-tool'
 import { SleepTrainScheduleBuilderTool } from '@/components/instant/sleep-train-schedule-builder-tool'
 import { SlowMotionRetimerTool } from '@/components/instant/slow-motion-retimer-tool'
 import { SlugifyTool } from '@/components/instant/slugify-tool'
@@ -997,10 +983,8 @@ import { SpfUvIndexAdvisorTool } from '@/components/instant/spf-uv-index-advisor
 import { SplitBillTool } from '@/components/instant/split-bill-tool'
 import { SportsCardAutographVerifierTool } from '@/components/instant/sports-card-autograph-verifier-tool'
 import { SqlEscapeTool } from '@/components/instant/sql-escape-tool'
-import { SqlFormatterTool } from '@/components/instant/sql-formatter-tool'
 import { SqlMinifierTool } from '@/components/instant/sql-minifier-tool'
 import { SqlToCsvQueryBuilderTool } from '@/components/instant/sql-to-csv-query-builder-tool'
-import { SrtShiftTool } from '@/components/instant/srt-shift-tool'
 import { SrtToTextTool } from '@/components/instant/srt-to-text-tool'
 import { SrtToVttTool } from '@/components/instant/srt-to-vtt-tool'
 import { SshKeyDiffCheckerTool } from '@/components/instant/ssh-key-diff-checker-tool'
@@ -1047,7 +1031,6 @@ import { StudyNotesCompressorTool } from '@/components/instant/study-notes-compr
 import { StudySessionTimestampLogTool } from '@/components/instant/study-session-timestamp-log-tool'
 import { StudyTimeEquationTool } from '@/components/instant/study-time-equation-tool'
 import { StudyTimerTool } from '@/components/instant/study-timer-tool'
-import { SubnetCalculatorTool } from '@/components/instant/subnet-calculator-tool'
 import { SubsStatsTool } from '@/components/instant/subs-stats-tool'
 import { SubscriptionCostPerUseTool } from '@/components/instant/subscription-cost-per-use-tool'
 import { SubscriptionRenewalCalendarTool } from '@/components/instant/subscription-renewal-calendar-tool'
@@ -1111,7 +1094,6 @@ import { TipCalculatorTool } from '@/components/instant/tip-calculator-tool'
 import { TipPoolCalculatorTool } from '@/components/instant/tip-pool-calculator-tool'
 import { TitleCaseTool } from '@/components/instant/title-case-tool'
 import { ToddlerMilestoneBingoTool } from '@/components/instant/toddler-milestone-bingo-tool'
-import { TomlConverterTool } from '@/components/instant/toml-converter-tool'
 import { ToneGeneratorTool } from '@/components/instant/tone-generator-tool'
 import { TractorWheelSlipCalcTool } from '@/components/instant/tractor-wheel-slip-calc-tool'
 import { TradingCardSleeveFitTool } from '@/components/instant/trading-card-sleeve-fit-tool'
@@ -1156,7 +1138,6 @@ import { UrgentFundGoalTool } from '@/components/instant/urgent-fund-goal-tool'
 import { UrlExtractorTool } from '@/components/instant/url-extractor-tool'
 import { UrlParamsBuilderTool } from '@/components/instant/url-params-builder-tool'
 import { UrlPathTreeBuilderTool } from '@/components/instant/url-path-tree-builder-tool'
-import { UrlQueryParserTool } from '@/components/instant/url-query-parser-tool'
 import { UrlSanitizerTool } from '@/components/instant/url-sanitizer-tool'
 import { UrlScreenshotMockGeneratorTool } from '@/components/instant/url-screenshot-mock-generator-tool'
 import { UserAgentParserTool } from '@/components/instant/user-agent-parser-tool'
@@ -1166,7 +1147,6 @@ import { VacuumGaugeInterpreterTool } from '@/components/instant/vacuum-gauge-in
 import { ValveShimThicknessTool } from '@/components/instant/valve-shim-thickness-tool'
 import { ValveTrainTickTimerTool } from '@/components/instant/valve-train-tick-timer-tool'
 import { VarNameSwitcherTool } from '@/components/instant/var-name-switcher-tool'
-import { VatGstCalcTool } from '@/components/instant/vat-gst-calc-tool'
 import { VcardMakerTool } from '@/components/instant/vcard-maker-tool'
 import { VcardParserTool } from '@/components/instant/vcard-parser-tool'
 import { VcfViewerTool } from '@/components/instant/vcf-viewer-tool'
@@ -1210,7 +1190,6 @@ import { WaterIntakeTool } from '@/components/instant/water-intake-tool'
 import { WavCutterTool } from '@/components/instant/wav-cutter-tool'
 import { WavInfoTool } from '@/components/instant/wav-info-tool'
 import { WavJoinerTool } from '@/components/instant/wav-joiner-tool'
-import { WavNormalizeTool } from '@/components/instant/wav-normalize-tool'
 import { WavPeakMeterTool } from '@/components/instant/wav-peak-meter-tool'
 import { WaveBgGenTool } from '@/components/instant/wave-bg-gen-tool'
 import { WaveformViewTool } from '@/components/instant/waveform-view-tool'
@@ -1236,11 +1215,9 @@ import { WorkoutVolumeTrackingTool } from '@/components/instant/workout-volume-t
 import { WrenchSizeConverterTool } from '@/components/instant/wrench-size-converter-tool'
 import { X509CertificateParserTool } from '@/components/instant/x509-certificate-parser-tool'
 import { X509ChainVisualizerTool } from '@/components/instant/x509-chain-visualizer-tool'
-import { XmlFormatterTool } from '@/components/instant/xml-formatter-tool'
 import { XmlToJsonTool } from '@/components/instant/xml-to-json-tool'
 import { XorCipherTool } from '@/components/instant/xor-cipher-tool'
 import { XssEscapeTool } from '@/components/instant/xss-escape-tool'
-import { YamlFormatterTool } from '@/components/instant/yaml-formatter-tool'
 import { YamlPathExtractorTool } from '@/components/instant/yaml-path-extractor-tool'
 import { ZalgoTextTool } from '@/components/instant/zalgo-text-tool'
 import { ZenerVoltageRegulatorDesignTool } from '@/components/instant/zener-voltage-regulator-design-tool'
@@ -1271,7 +1248,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'ascii-table': AsciiTableTool,
   'asmr-audio-mixer': AsmrAudioMixerTool,
   'aspect-crop-calc': AspectCropCalcTool,
-  'aspect-ratio-calc': AspectRatioCalcTool,
   'aspect-ratio-crop-guide': AspectRatioCropGuideTool,
   'attendance-tracker': AttendanceTrackerTool,
   'audio-acoustic-echo-tuner': AudioAcousticEchoTunerTool,
@@ -1299,7 +1275,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'barcode-generator': BarcodeGeneratorTool,
   'barcode-symbology-scan': BarcodeSymbologyScanTool,
   'barcode-text-mixer': BarcodeTextMixerTool,
-  'base-convert': BaseConvertTool,
   'base64-validator': Base64ValidatorTool,
   'bathroom-shower-schedule-planner': BathroomShowerSchedulePlannerTool,
   'battery-pack-18650-calculator': BatteryPack18650CalculatorTool,
@@ -1365,7 +1340,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'brand-asset-lockup': BrandAssetLockupTool,
   'brand-color-set': BrandColorSetTool,
   'breadboard-voltage-probe': BreadboardVoltageProbeTool,
-  'break-even-calc': BreakEvenCalcTool,
   'brick-calc': BrickCalcTool,
   'brightness-contrast': BrightnessContrastTool,
   'budget-lump-sum': BudgetLumpSumTool,
@@ -1451,7 +1425,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'coffee-shop-shift-signup': CoffeeShopShiftSignupTool,
   'coin-collection-value-list': CoinCollectionValueListTool,
   'color-blind-filter-matrix': ColorBlindFilterMatrixTool,
-  'color-blind-simulate': ColorBlindSimulateTool,
   'color-grading-lut-preview': ColorGradingLutPreviewTool,
   'color-harmonies': ColorHarmoniesTool,
   'color-mixer': ColorMixerTool,
@@ -1508,7 +1481,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'data-anonymizer': DataAnonymizerTool,
   'data-csv-head-tail': DataCsvHeadTailTool,
   'data-log-tail-live': DataLogTailLiveTool,
-  'data-transfer-time': DataTransferTimeTool,
   'date-add': DateAddTool,
   'date-to-timestamp': DateToTimestampTool,
   'debt-avalanche-planner': DebtAvalanchePlannerTool,
@@ -1733,7 +1705,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'iban-validator': IbanValidatorTool,
   'icon-grid-layout': IconGridLayoutTool,
   'ics-event-properties-viewer': IcsEventPropertiesViewerTool,
-  'ics-viewer': IcsViewerTool,
   'iframe-embed-generator': IframeEmbedGeneratorTool,
   'ifsc-validator': IfscValidatorTool,
   'ignition-advance-calculator': IgnitionAdvanceCalculatorTool,
@@ -1815,7 +1786,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'json-to-php-array': JsonToPhpArrayTool,
   'json-to-python': JsonToPythonTool,
   'json-to-sql': JsonToSqlTool,
-  'json-to-typescript': JsonToTypescriptTool,
   'json-to-yaml': JsonToYamlTool,
   'jsonl-to-csv': JsonlToCsvTool,
   'keybindings-cheatsheet': KeybindingsCheatsheetTool,
@@ -1853,7 +1823,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'livestock-feed-mixer': LivestockFeedMixerTool,
   'loan-compare': LoanCompareTool,
   'log-to-json': LogToJsonTool,
-  'log-viewer': LogViewerTool,
   'lorem-code': LoremCodeTool,
   'lorem-generator': LoremGeneratorTool,
   'lottery-odds': LotteryOddsTool,
@@ -1875,7 +1844,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'meeting-agenda': MeetingAgendaTool,
   'meeting-agenda-pricing': MeetingAgendaPricingTool,
   'meeting-minutes': MeetingMinutesTool,
-  'meme-maker': MemeMakerTool,
   'menu-rotator': MenuRotatorTool,
   'meta-tags-generator': MetaTagsGeneratorTool,
   'metronome': MetronomeTool,
@@ -1909,7 +1877,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'noise-texture-maker': NoiseTextureMakerTool,
   'note-frequency': NoteFrequencyTool,
   'number-extractor': NumberExtractorTool,
-  'number-words': NumberWordsTool,
   'nurse-handoff-email-draft': NurseHandoffEmailDraftTool,
   'nurse-huddle-board-generator': NurseHuddleBoardGeneratorTool,
   'nurse-labs-results-normalizer': NurseLabsResultsNormalizerTool,
@@ -1944,7 +1911,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'opacity-scale-gen': OpacityScaleGenTool,
   'opamp-breadboard-checker': OpampBreadboardCheckerTool,
   'opamp-gain-builder': OpampGainBuilderTool,
-  'open-graph-generator': OpenGraphGeneratorTool,
   'openapi-endpoint-tester': OpenapiEndpointTesterTool,
   'orchard-spray-calculator': OrchardSprayCalculatorTool,
   'order-ticket-jumble-untangler': OrderTicketJumbleUntanglerTool,
@@ -2034,7 +2000,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-thumbnail-grid': PdfThumbnailGridTool,
   'pdf-tile-bleed-checker': PdfTileBleedCheckerTool,
   'pdf-transparency-flattener': PdfTransparencyFlattenerTool,
-  'pdf-watermark-text': PdfWatermarkTextTool,
   'pdf-word-frequency': PdfWordFrequencyTool,
   'pdf-words-profiler': PdfWordsProfilerTool,
   'pdf-zoom-pan-reader': PdfZoomPanReaderTool,
@@ -2210,7 +2175,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'shared-pantry-expiry-radar': SharedPantryExpiryRadarTool,
   'shared-wifi-qr-export': SharedWifiQrExportTool,
   'shelf-spine-color-extractor': ShelfSpineColorExtractorTool,
-  'shoe-size-convert': ShoeSizeConvertTool,
   'shot-list-generator-video': ShotListGeneratorVideoTool,
   'shp-geodata-viewer': ShpGeodataViewerTool,
   'shutter-180': Shutter180Tool,
@@ -2221,7 +2185,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'skincare-dosage-scheduler': SkincareDosageSchedulerTool,
   'skincare-patch-test-guide': SkincarePatchTestGuideTool,
   'skincare-routine-scheduler': SkincareRoutineSchedulerTool,
-  'sleep-cycle-calc': SleepCycleCalcTool,
   'sleep-train-schedule-builder': SleepTrainScheduleBuilderTool,
   'slow-motion-retimer': SlowMotionRetimerTool,
   'slugify': SlugifyTool,
@@ -2242,10 +2205,8 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'split-bill': SplitBillTool,
   'sports-card-autograph-verifier': SportsCardAutographVerifierTool,
   'sql-escape': SqlEscapeTool,
-  'sql-formatter': SqlFormatterTool,
   'sql-minifier': SqlMinifierTool,
   'sql-to-csv-query-builder': SqlToCsvQueryBuilderTool,
-  'srt-shift': SrtShiftTool,
   'srt-to-text': SrtToTextTool,
   'srt-to-vtt': SrtToVttTool,
   'ssh-key-diff-checker': SshKeyDiffCheckerTool,
@@ -2292,7 +2253,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'study-session-timestamp-log': StudySessionTimestampLogTool,
   'study-time-equation': StudyTimeEquationTool,
   'study-timer': StudyTimerTool,
-  'subnet-calculator': SubnetCalculatorTool,
   'subs-stats': SubsStatsTool,
   'subscription-cost-per-use': SubscriptionCostPerUseTool,
   'subscription-renewal-calendar': SubscriptionRenewalCalendarTool,
@@ -2356,7 +2316,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tip-pool-calculator': TipPoolCalculatorTool,
   'title-case': TitleCaseTool,
   'toddler-milestone-bingo': ToddlerMilestoneBingoTool,
-  'toml-converter': TomlConverterTool,
   'tone-generator': ToneGeneratorTool,
   'tractor-wheel-slip-calc': TractorWheelSlipCalcTool,
   'trading-card-sleeve-fit': TradingCardSleeveFitTool,
@@ -2401,7 +2360,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'url-extractor': UrlExtractorTool,
   'url-params-builder': UrlParamsBuilderTool,
   'url-path-tree-builder': UrlPathTreeBuilderTool,
-  'url-query-parser': UrlQueryParserTool,
   'url-sanitizer': UrlSanitizerTool,
   'url-screenshot-mock-generator': UrlScreenshotMockGeneratorTool,
   'user-agent-parser': UserAgentParserTool,
@@ -2411,7 +2369,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'valve-shim-thickness': ValveShimThicknessTool,
   'valve-train-tick-timer': ValveTrainTickTimerTool,
   'var-name-switcher': VarNameSwitcherTool,
-  'vat-gst-calc': VatGstCalcTool,
   'vcard-maker': VcardMakerTool,
   'vcard-parser': VcardParserTool,
   'vcf-viewer': VcfViewerTool,
@@ -2455,7 +2412,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'wav-cutter': WavCutterTool,
   'wav-info': WavInfoTool,
   'wav-joiner': WavJoinerTool,
-  'wav-normalize': WavNormalizeTool,
   'wav-peak-meter': WavPeakMeterTool,
   'wave-bg-gen': WaveBgGenTool,
   'waveform-view': WaveformViewTool,
@@ -2481,11 +2437,9 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'wrench-size-converter': WrenchSizeConverterTool,
   'x509-certificate-parser': X509CertificateParserTool,
   'x509-chain-visualizer': X509ChainVisualizerTool,
-  'xml-formatter': XmlFormatterTool,
   'xml-to-json': XmlToJsonTool,
   'xor-cipher': XorCipherTool,
   'xss-escape': XssEscapeTool,
-  'yaml-formatter': YamlFormatterTool,
   'yaml-path-extractor': YamlPathExtractorTool,
   'zalgo-text': ZalgoTextTool,
   'zener-voltage-regulator-design': ZenerVoltageRegulatorDesignTool,
