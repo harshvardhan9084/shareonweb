@@ -97,7 +97,8 @@ import { rankApps } from '@/lib/search-engine'
 // tools themselves — the old theme names (transfer/talk/together/screens/
 // devices/files/web) are gone. Every live tool was listed, read one by one,
 // and clustered by the job a visitor names when the tool is what they need.
-// Eighteen categories, every tool in exactly one, counts sum to the catalog.
+// Eighteen categories for the first 314, twenty-four at catalog scale —
+// every tool in exactly one, counts sum to the catalog.
 export type AppCategory =
   | 'live'
   | 'ai'
@@ -113,6 +114,12 @@ export type AppCategory =
   | 'text'
   | 'converters'
   | 'calculators'
+  | 'finance'
+  | 'health'
+  | 'learning'
+  | 'workshop'
+  | 'garden'
+  | 'games'
   | 'security'
   | 'codes'
   | 'business'
@@ -309,9 +316,45 @@ export const CATEGORIES: CategoryDef[] = [
   },
   {
     id: 'calculators', label: 'Calculators', icon: 'calculator',
-    purpose: 'Money, health, dates, grades and math: exact formulas, shown openly',
-    intro: 'A calculator you cannot audit is a calculator you have to trust blindly. Every one here shows its formula and its inputs (loan schedules, sleep cycles, one-rep-max estimates, quadratic roots, profit and loss), computed live on your device, nothing sent anywhere.',
-    related: ['converters', 'business', 'everyday'],
+    purpose: 'Math, dates and the numbers of the day: exact formulas, shown openly',
+    intro: 'A calculator you cannot audit is a calculator you have to trust blindly. Every one here shows its formula and its inputs: percentages done three ways, fractions and quadratics solved step by step, date math across months and weeks, statistics on the numbers you paste, the true math behind a screen or a print. Computed live on your device, nothing sent anywhere.',
+    related: ['converters', 'finance', 'health', 'workshop'],
+  },
+  {
+    id: 'finance', label: 'Money & Tax', icon: 'banknote',
+    purpose: 'Loans, tax, interest, budgets and pay: money math with the formulas shown',
+    intro: 'Money questions deserve arithmetic you can check. Every tool here shows its formula and its inputs: loan schedules and the EMI you would actually pay, income tax under both regimes with every slab visible, GST added or extracted, compound growth on a monthly SIP, depreciation on a machine, the break-even point for a price. The household books sit here too: the envelope budgets, the bill map across paychecks, the split of a dinner or a month of shared groceries, the debt payoff plan. Nothing is stored and nothing is sent; the numbers are computed in this tab.',
+    related: ['calculators', 'business', 'everyday'],
+  },
+  {
+    id: 'health', label: 'Health & Fitness', icon: 'heart-pulse',
+    purpose: 'Body, sleep, fitness and clinical numbers, computed here and never uploaded',
+    intro: 'Health numbers are personal, so these stay on your device entirely. Sleep cycles land your bedtime on whole 90 minute rhythms, BMR and calories estimate what a body burns with the formula named, water and macro targets come from your own inputs, and the fitness side plans zones, paces and progressions. The clinical helpers a shift uses (dose math, vitals trends, drip rates) sit beside the skincare schedulers and the baby log. Estimates from published equations, not medical advice, printed where the numbers are.',
+    related: ['calculators', 'everyday', 'learning'],
+  },
+  {
+    id: 'learning', label: 'Study & Teaching', icon: 'graduation-cap',
+    purpose: 'Grades, exams, revision, flashcards and lesson planning for students and teachers',
+    intro: 'The study shelf: grades and what they actually mean, exam scores against their boundaries, revision timetables that fit the days you have, flashcard queues and spaced repetition schedules, lesson plans, and the timer set that runs a paper or a quiz. Teachers get the gradebook and the timesheet; students get the countdown and the planner. Every score is computed from your own marks, on this device, with the arithmetic shown.',
+    related: ['calculators', 'everyday', 'business'],
+  },
+  {
+    id: 'workshop', label: 'Build, Fix & Maintain', icon: 'wrench',
+    purpose: 'Car, bike, power, house and craft math: measure, compute, then build once',
+    intro: 'The bench where a project gets its numbers before it gets its cuts. Bike fitment and cassette ratios, car maintenance from oil viscosity to spark plug gaps, the classic-car carburetor and timing set, house numbers like brick, concrete, tile, paint coverage and fence posts, the sewing maths from seam allowance to yardage, and the electronics corner with Ohm\u2019s law and resistor codes. Measure, compute, then make the cut once.',
+    related: ['calculators', 'garden', 'everyday'],
+  },
+  {
+    id: 'garden', label: 'Garden, Farm & Pets', icon: 'sprout',
+    purpose: 'Beds, soil, seasons, livestock and pets: the growing and keeping math',
+    intro: 'Growing things, on a schedule the weather believes. Bed planners and spacing grids, compost ratios and soil amendments, frost dates and greenhouse ventilation, crop rotation and harvest estimates, the feed math for livestock, and the fishkeepers\u2019 corner: tank volumes, stocking levels and the quarantine timer. Pet care logs live here too. Everything computes locally; the garden plan is nobody else\u2019s business.',
+    related: ['workshop', 'everyday', 'calculators'],
+  },
+  {
+    id: 'games', label: 'Games & Collections', icon: 'dices',
+    purpose: 'Dice, tabletop, scorekeeping and the collection: game night run in the tab',
+    intro: 'The game shelf: dice odds and deck simulators, tabletop trackers and turn wheels, scorekeepers and the timers that keep game night moving, the expansion ROI math for the collection, and the collectors\u2019 graders for comics, coins, stamps and cards. No score leaves the tab; the only thing stored is what you choose to keep in your own browser.',
+    related: ['everyday', 'calculators', 'business'],
   },
   {
     id: 'security', label: 'Security & Privacy', icon: 'encrypt',
@@ -329,13 +372,13 @@ export const CATEGORIES: CategoryDef[] = [
     id: 'business', label: 'Work & Business', icon: 'briefcase',
     purpose: 'Invoices, quotes, trackers and planners for the small office',
     intro: 'The paperwork of running something small: build the invoice, draft the quote and the proposal, track expenses and stock, schedule appointments, write the payment reminder, assemble the resume. Every tool computes on your own device; the numbers of your business never leave the tab.',
-    related: ['calculators', 'pdf', 'documents'],
+    related: ['finance', 'pdf', 'documents'],
   },
   {
     id: 'everyday', label: 'Everyday Helpers', icon: 'timer',
     purpose: 'Timers, pickers, checklists and small helpers for the day',
     intro: 'The small helpers you open twice a day: a stopwatch that stays accurate in a background tab, a wheel of names that is actually fair, a checklist that lives in your browser and nowhere else, a pre-call camera and microphone check, a speed test that names the honest bottleneck. Nothing clever, just done properly.',
-    related: ['calculators', 'codes', 'converters'],
+    related: ['health', 'games', 'codes'],
   },
 ]
 
@@ -2466,7 +2509,7 @@ export const APPS: AppDef[] = [
     id: 'bmi',
     name: 'Body Metrics Studio',
     kind: 'instant',
-    category: 'calculators',
+    category: 'health',
     status: 'live',
     tagline: 'BMI with honest WHO bands, BMR and calorie targets, ideal-weight ranges and a Navy body-fat estimate: standard formulas, stated openly, nothing leaves the page.',
     description:
@@ -2500,7 +2543,7 @@ export const APPS: AppDef[] = [
     id: 'loan',
     name: 'Loan & Interest Studio',
     kind: 'instant',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     tagline: 'EMI and mortgage payments with the full amortization schedule, compound-interest projections and a savings-goal planner: exact math, exportable, computed locally.',
     description:
@@ -3321,7 +3364,7 @@ export const APPS: AppDef[] = [
     id: 'grade',
     name: 'Grade Calculator',
     kind: 'instant',
-    category: 'calculators',
+    category: 'learning',
     status: 'live',
     tagline: 'Weighted grade over your coursework, the "what do I need on the final" solver, and GPA on the 4.0 scale: three calculators, formulas printed, nothing stored.',
     description:
@@ -3493,7 +3536,7 @@ export const APPS: AppDef[] = [
     id: 'due-date',
     name: 'Due Date Estimator',
     kind: 'instant',
-    category: 'calculators',
+    category: 'health',
     status: 'live',
     tagline: 'Pregnancy due date from LMP or conception, with weeks-progress and milestones.',
     description:
@@ -3800,7 +3843,7 @@ export const APPS: AppDef[] = [
     id: 'salary',
     name: 'Salary Converter',
     kind: 'instant',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     tagline: 'Hourly ↔ annual in every direction, with unpaid breaks and overtime done honestly.',
     description:
@@ -3834,7 +3877,7 @@ export const APPS: AppDef[] = [
     id: 'sleep',
     name: 'Sleep Cycle Calculator',
     kind: 'instant',
-    category: 'calculators',
+    category: 'health',
     status: 'live',
     tagline: 'Bedtimes and alarm times that land on whole 90-minute sleep cycles.',
     description:
@@ -3868,7 +3911,7 @@ export const APPS: AppDef[] = [
     id: 'pace',
     name: 'Running Pace Calculator',
     kind: 'instant',
-    category: 'calculators',
+    category: 'health',
     status: 'live',
     tagline: 'Pace and speed from any run, splits table, and Riegel race predictions 5K → marathon.',
     description:
@@ -3902,7 +3945,7 @@ export const APPS: AppDef[] = [
     id: 'one-rep-max',
     name: 'One Rep Max Calculator',
     kind: 'instant',
-    category: 'calculators',
+    category: 'health',
     status: 'live',
     tagline: 'Estimate your 1RM with Epley, Brzycki, Lander and Lombardi, plus the training-percentage table.',
     description:
@@ -4991,7 +5034,7 @@ export const APPS: AppDef[] = [
     id: 'profit-loss-calculator',
     name: 'Profit & Loss Calculator',
     kind: 'instant',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     tagline: 'Revenue minus costs, step by step: gross profit, margins, the bottom line.',
     description:
@@ -5065,7 +5108,7 @@ export const APPS: AppDef[] = [
     id: 'study-planner',
     name: 'Study Planner',
     kind: 'instant',
-    category: 'everyday',
+    category: 'learning',
     status: 'live',
     tagline: 'Subjects in, exam date in: a day-by-day plan with spaced revision.',
     description:
@@ -5389,7 +5432,7 @@ export const APPS: AppDef[] = [
     id: 'mini-arcade',
     name: 'Mini Arcade',
     kind: 'instant',
-    category: 'everyday',
+    category: 'games',
     status: 'live',
     tagline: 'Snake and Flappy right in this tab: keyboard, swipe or tap, with best scores kept on your device.',
     description:

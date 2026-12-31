@@ -21,6 +21,7 @@ const PAGE_DIRECTORY: Record<
   { label: string; desc: string; view: View }
 > = {
   '/themes': { label: 'Themes', desc: 'The catalog sorted by the job: one page per working theme', view: { name: 'themes' } },
+  '/tools': { label: 'Tool directory', desc: 'Every tool on one page, grouped by shelf, each at its own URL', view: { name: 'tools' } },
   '/about': { label: 'About', desc: 'What the product is and who builds it', view: { name: 'about' } },
   '/how-to-use': { label: 'How to use', desc: 'First tool, first session, keyboard-first navigation', view: { name: 'how-to-use' } },
   '/help': { label: 'Help', desc: 'Codes, connections, relays and permissions, answered', view: { name: 'help' } },

@@ -20,6 +20,7 @@ import { AppIcon } from '@/components/platform/app-icon'
 import { APPS, getLiveApps } from '@/lib/registry'
 import { quickStart } from '@/lib/quick-start'
 import { normalizeCode } from '@/lib/code'
+import { matchTools } from '@/lib/search-seeds'
 import { seedOverlayReturnFocus } from '@/hooks/use-keyboard-nav'
 import { usePlatform } from '@/lib/store'
 import { useToolHistory } from '@/lib/tool-history'
@@ -65,6 +66,11 @@ export const useCommandPalette = create<PaletteStore>((set) => ({
 // app's name, tagline, intents and id in its value. One informational row
 // at the end hands the rest off to Discover.
 const PALETTE_TOOL_CAP = 50
+
+// The empty-query browse group: a taste of the catalog (the most-reached
+// first eight), not the whole thing. Typing hands off to the TF-IDF engine;
+// the full directory lives at /tools and one row below always opens it.
+const PALETTE_BROWSE_CAP = 8
 
 // R33: the palette mounted all ~130 live tools as CommandItems at once —
 // visible open/typing lag on low-end phones. The live-tool group mounts the
@@ -289,16 +295,16 @@ export function CommandPalette() {
           ))}
           {allLiveApps.length > PALETTE_TOOL_CAP && (
             <CommandItem
-              value={`all ${allLiveApps.length} tools discover catalog`}
+              value={`all ${allLiveApps.length} tools full directory`}
               onSelect={() => {
                 setOpen(false)
-                navigate({ name: 'home' })
+                navigate({ name: 'tools' })
               }}
               className="text-muted-foreground"
             >
               <Compass className="text-muted-foreground" />
               <span className="text-sm">
-                All {allLiveApps.length} tools: type to search
+                All {allLiveApps.length} tools: open the directory
               </span>
               <CornerDownLeft
                 className="ml-auto size-3.5 text-muted-foreground"
@@ -323,29 +329,77 @@ export function CommandPalette() {
         </CommandGroup>
 
         <CommandSeparator />
-        <CommandGroup heading="Browse the catalog">
-          {APPS.map((app) => (
-            <CommandItem
-              key={app.id}
-              value={`open ${app.name} ${app.tagline} ${app.intents.join(' ')} ${app.id}`}
-              onSelect={() => {
-                setOpen(false)
-                openApp(app.id)
-              }}
-            >
-              <AppIcon
-                name={app.icon}
-                className={cn(
-                  'size-4',
-                  app.status === 'live' ? 'text-primary' : 'text-muted-foreground',
-                )}
-              />
-              <span className="text-sm">{app.name}</span>
-              <span className="ml-auto text-[10px] text-muted-foreground">
-                {app.status === 'live' ? 'live' : 'soon'}, {app.category}
-              </span>
-            </CommandItem>
-          ))}
+        <CommandGroup
+          heading={query.trim() ? 'Matching tools' : 'Browse the catalog'}
+        >
+          {(() => {
+            // Catalog scale rework (the palette mounted ALL 1,534 tools as
+            // CommandItems — the R33 lag pattern back at the new scale).
+            // Empty query: the eight most-reached tools only. Non-empty
+            // query: the same TF-IDF engine the /search/<q> pages use, top
+            // matches as forceMount items (cmdk's own substring filter stays
+            // on for the static groups; these rows are engine-ranked and
+            // must not be re-filtered by substring). Either way, the whole
+            // catalog stays one click away in the directory.
+            const q = query.trim()
+            const hits = q
+              ? matchTools(q).slice(0, 12)
+              : APPS.slice(0, PALETTE_BROWSE_CAP)
+            if (hits.length === 0) {
+              return (
+                <CommandItem
+                  forceMount
+                  value="search the full catalog"
+                  onSelect={() => {
+                    setOpen(false)
+                    navigate({ name: 'search', query: q })
+                  }}
+                  className="text-muted-foreground"
+                >
+                  <Compass className="text-muted-foreground" />
+                  <span className="text-sm">No direct match here: search the full catalog</span>
+                </CommandItem>
+              )
+            }
+            return hits.map((app) => (
+              <CommandItem
+                key={app.id}
+                forceMount={Boolean(q)}
+                value={`open ${app.name} ${app.tagline} ${app.intents.join(' ')} ${app.id}`}
+                onSelect={() => {
+                  setOpen(false)
+                  openApp(app.id)
+                }}
+              >
+                <AppIcon
+                  name={app.icon}
+                  className={cn(
+                    'size-4',
+                    app.status === 'live' ? 'text-primary' : 'text-muted-foreground',
+                  )}
+                />
+                <span className="text-sm">{app.name}</span>
+                <span className="ml-auto text-[10px] text-muted-foreground">
+                  {app.status === 'live' ? 'live' : 'soon'}, {app.category}
+                </span>
+              </CommandItem>
+            ))
+          })()}
+          <CommandItem
+            value={`all ${allLiveApps.length} tools full directory a to z`}
+            onSelect={() => {
+              setOpen(false)
+              navigate({ name: 'tools' })
+            }}
+            className="text-muted-foreground"
+          >
+            <Compass className="text-muted-foreground" />
+            <span className="text-sm">All {allLiveApps.length} tools: open the directory</span>
+            <CornerDownLeft
+              className="ml-auto size-3.5 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </CommandItem>
         </CommandGroup>
 
         <CommandSeparator />

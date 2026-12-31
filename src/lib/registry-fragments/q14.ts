@@ -59,7 +59,7 @@ export const Q14_APPS: AppDef[] = [
   {
     id: 'heart-rate-zones',
     name: 'Heart Rate Zones',
-    category: 'calculators',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline:
@@ -94,7 +94,7 @@ export const Q14_APPS: AppDef[] = [
   {
     id: 'cash-denominations',
     name: 'Cash Denominations',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline:

@@ -133,6 +133,13 @@ export function SearchVisibilityView() {
               one XML sitemap index: <FileLink href="/sitemap.xml">/sitemap.xml</FileLink>{' '}
               pointing at pages, posts and images sitemaps, regenerated from the live registry
             </>,
+            <>
+              IndexNow support: the key file ships at the site root, and a
+              post-deploy ping script tells the participating engines (Bing, Seznam,
+              Yandex and the rest) when pages changed, instead of waiting for the
+              next organic crawl
+            </>,
+            'a full-directory page (/tools) every engine can walk without client state: every tool grouped by theme, one real URL each, no JS required',
             `${LIVE_CATEGORY_COUNT} theme pages (` + <FileLink href="/themes/calculators">/themes/calculators</FileLink> + ' and siblings): one stable, topical hub per working theme, every tool listed as structured ItemList data',
             'semantic HTML throughout: one h1 per page, real nav/header/footer/article landmarks, tables for tabular data, because models parse structure the same way screen readers do',
           ]}

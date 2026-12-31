@@ -194,7 +194,7 @@ export const Q8_APPS: AppDef[] = [
   {
     id: 'break-even',
     name: 'Break-even Calculator',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline:

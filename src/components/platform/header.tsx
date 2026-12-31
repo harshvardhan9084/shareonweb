@@ -43,7 +43,6 @@ import {
 import {
   Menu,
   ChevronDown,
-  Command,
   Download,
   Github,
   Info,
@@ -68,6 +67,7 @@ import {
   Users,
   Zap,
   ArrowRight,
+  Search,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useT } from '@/lib/i18n/store'
@@ -451,14 +451,19 @@ export function Header() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+          {/* The visible search pill (search-availability round): the palette
+              IS the search, and the desktop header now says so in plain text
+              with the search glyph — not a cryptic command badge. The
+              icon-only control below xl stays, but carries the search glyph
+              and label too. */}
           <button
             onClick={() => openPalette(true)}
             className="hidden h-9 whitespace-nowrap items-center gap-2 rounded-lg border bg-muted/50 px-3 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground xl:flex"
-            aria-label={t.chrome.header.quickActionsAria}
-            title="Quick actions (⌘K)"
+            aria-label={t.chrome.header.searchActionAria}
+            title="Search (⌘K)"
           >
-            <Command className="size-3.5" aria-hidden="true" />
-            <span className="text-foreground/70">{t.chrome.header.quickActions}</span>
+            <Search className="size-3.5" aria-hidden="true" />
+            <span className="text-foreground/70">{t.chrome.header.searchAction}</span>
             <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-0.5 rounded border bg-background px-1.5 font-mono text-xs font-medium text-muted-foreground">
               ⌘K
             </kbd>
@@ -468,9 +473,9 @@ export function Header() {
             size="icon"
             className="size-11 sm:size-9 xl:hidden"
             onClick={() => openPalette(true)}
-            aria-label={t.chrome.header.quickActionsAria}
+            aria-label={t.chrome.header.searchActionAria}
           >
-            <Command className="size-4" aria-hidden="true" />
+            <Search className="size-4" aria-hidden="true" />
           </Button>
 
           {!installed && (
@@ -541,6 +546,19 @@ export function Header() {
                   {t.chrome.header.menuBrowse}
                 </p>
                 <ul className="space-y-0.5">
+                  <li>
+                    <a
+                      {...spaAnchorProps('/search', () => {
+                        setMenuOpen(false)
+                        navigate({ name: 'search', query: '' })
+                      })}
+                      aria-current={view.name === 'search' ? 'page' : undefined}
+                      className={cn(menuItemClass, view.name === 'search' && 'bg-accent font-medium')}
+                    >
+                      <Search className="size-4" aria-hidden="true" />
+                      {t.home.searchPlaceholder}
+                    </a>
+                  </li>
                   <li>
                     <a
                       {...spaAnchorProps('/', () => {

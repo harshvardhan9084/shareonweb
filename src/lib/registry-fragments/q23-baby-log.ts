@@ -12,7 +12,7 @@ export const Q23_BABY_LOG_APPS: AppDef[] = [
   {
     id: 'baby-log',
     name: 'Baby Log',
-    category: 'everyday',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     icon: 'baby',

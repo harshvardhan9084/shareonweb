@@ -11,7 +11,7 @@ export const Q26_DEBT_PAYOFF_APPS: AppDef[] = [
   {
     id: 'debt-payoff',
     name: 'Debt Payoff Planner',
-    category: 'everyday',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     icon: 'coins',

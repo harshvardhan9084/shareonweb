@@ -23,6 +23,8 @@ export const hi: Dict = {
       helpAria: 'सहायता केंद्र: मदद और जवाब, होवर पर खुलता है',
       quickActions: 'क्विक एक्शन',
       quickActionsAria: 'क्विक एक्शन खोलें (कमांड पैलेट)',
+      searchAction: 'खोजें',
+      searchActionAria: 'टूल्स खोजें (कमांड पैलेट)',
       installApp: 'ऐप इंस्टॉल करें',
       requestTool: 'टूल का अनुरोध करें',
       openMenu: 'मेनू खोलें',
@@ -103,6 +105,8 @@ export const hi: Dict = {
         pressKit: 'प्रेस किट',
         sitemap: 'साइटमैप',
         searchVisibility: 'यह साइट सर्च में कैसे ऊपर आती है',
+        toolsDirectory: 'सारे टूल A से Z',
+        searchTools: 'टूल्स खोजें',
         privacy: 'गोपनीयता',
         terms: 'शर्तें',
         links: 'मेरे दूसरे लिंक',
@@ -151,6 +155,14 @@ export const hi: Dict = {
     allToolsChip: 'सभी टूल्स',
     plannedBadge: 'योजना में',
     suggestionKeysHint: '↑↓ नेविगेट करें, ↵ खोलें, esc बंद करें',
+    // कैटलॉग ग्रिड की हर शेल्फ की खुली कड़ी ({n} गिनती, {theme} लेबल).
+    seeAllTheme: (n, theme) => `${theme} के सारे ${n} टूल देखें`,
+    // पूर्ण निर्देशिका की कड़ी ({n} गिनती).
+    directoryCta: (n) => `निर्देशिका में सारे ${n} टूल देखें`,
+    toolsTitle: 'टूल निर्देशिका',
+    toolsIntro:
+      'हर टूल एक ही पेज पर, शेल्फ के अनुसार बाँटा हुआ, हर एक अपने असली URL पर। सबसे तेज़ रास्ता ऊपर का सर्च बॉक्स है, पर इस सूची से कुछ भी छिपा नहीं है।',
+    toolsSearchHint: 'कुछ खास ढूँढ रहे हैं? इसके बजाय टूल्स खोजें।',
   },
   privacy: {
     eyebrow: 'गोपनीयता',

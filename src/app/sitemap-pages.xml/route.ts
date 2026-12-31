@@ -16,6 +16,8 @@ interface Entry {
 }
 
 const CONTENT_PAGES: Entry[] = [
+  { path: '/tools', priority: '0.9', freq: 'daily' },
+  { path: '/search', priority: '0.6', freq: 'weekly' },
   { path: '/about', priority: '0.7', freq: 'monthly' },
   { path: '/how-to-use', priority: '0.7', freq: 'monthly' },
   { path: '/blog', priority: '0.6', freq: 'weekly' },

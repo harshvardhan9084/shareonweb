@@ -12,7 +12,7 @@ export const Q25_MEDICATION_LOG_APPS: AppDef[] = [
   {
     id: 'medication-log',
     name: 'Medication Log',
-    category: 'everyday',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     icon: 'pill',

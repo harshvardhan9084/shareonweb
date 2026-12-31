@@ -60,7 +60,7 @@ export const Q27_APPS: AppDef[] = [
   {
     id: 'income-tax',
     name: 'Income Tax Calculator',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline:
@@ -96,7 +96,7 @@ export const Q27_APPS: AppDef[] = [
   {
     id: 'calorie',
     name: 'Calorie & Macro Calculator',
-    category: 'calculators',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline:

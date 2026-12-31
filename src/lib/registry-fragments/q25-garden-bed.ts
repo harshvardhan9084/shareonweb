@@ -12,7 +12,7 @@ export const Q25_GARDEN_BED_APPS: AppDef[] = [
   {
     id: 'garden-bed',
     name: 'Garden Bed Planner',
-    category: 'everyday',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     icon: 'sprout',

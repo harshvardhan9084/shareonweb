@@ -12,7 +12,7 @@ export const Q26_GRADEBOOK_APPS: AppDef[] = [
   {
     id: 'gradebook',
     name: 'Gradebook',
-    category: 'business',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     icon: 'school',

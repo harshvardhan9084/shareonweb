@@ -50,7 +50,7 @@ export const Q12_APPS: AppDef[] = [
   {
     id: 'bill-split',
     name: 'Bill Split & Tip',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline:
@@ -85,7 +85,7 @@ export const Q12_APPS: AppDef[] = [
   {
     id: 'cgpa-percentage',
     name: 'CGPA \u2194 Percentage',
-    category: 'calculators',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline:
@@ -120,7 +120,7 @@ export const Q12_APPS: AppDef[] = [
   {
     id: 'sip-growth',
     name: 'SIP & Compound Growth',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline:

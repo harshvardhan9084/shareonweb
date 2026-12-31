@@ -62,7 +62,7 @@ export const Q15_APPS: AppDef[] = [
   {
     id: 'depreciation',
     name: 'Depreciation Calculator',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline:
@@ -97,7 +97,7 @@ export const Q15_APPS: AppDef[] = [
   {
     id: 'breathing-guide',
     name: 'Breathing Guide',
-    category: 'everyday',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline:

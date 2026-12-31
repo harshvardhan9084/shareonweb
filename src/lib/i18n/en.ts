@@ -18,6 +18,8 @@ export const en: Dict = {
       helpAria: 'Help Center: help and answers, opens on hover',
       quickActions: 'Quick actions',
       quickActionsAria: 'Open quick actions (Command palette)',
+      searchAction: 'Search',
+      searchActionAria: 'Search the tools (Command palette)',
       installApp: 'Install app',
       requestTool: 'Request a tool',
       openMenu: 'Open menu',
@@ -98,6 +100,8 @@ export const en: Dict = {
         pressKit: 'Press kit',
         sitemap: 'Sitemap',
         searchVisibility: 'How this site ranks in search',
+        toolsDirectory: 'All tools A to Z',
+        searchTools: 'Search the tools',
         privacy: 'Privacy',
         terms: 'Terms',
         links: 'My links elsewhere',
@@ -163,6 +167,17 @@ export const en: Dict = {
     allToolsChip: 'All tools',
     plannedBadge: 'Planned',
     suggestionKeysHint: '↑↓ navigate, ↵ open, esc close',
+    // The catalog grid at catalog scale (1,534 cards on one page was the
+    // landing-page debt): "all" shows the first eight of each shelf, and this
+    // link hands the rest to the theme page that lists the whole shelf.
+    seeAllTheme: (n, theme) => `See all ${n} ${theme} tools`,
+    // The directory handoff: every tool keeps a real URL, and /tools lists
+    // them all without the hub's weight.
+    directoryCta: (n) => `Browse all ${n} tools in the directory`,
+    toolsTitle: 'The tool directory',
+    toolsIntro:
+      'Every tool on one page, grouped by shelf, each at its own real URL. The fastest way in is still the search box above, but nothing hides from this list.',
+    toolsSearchHint: 'Looking for something specific? Search the tools instead.',
   },
   privacy: {
     eyebrow: 'Privacy',

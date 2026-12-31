@@ -27,7 +27,7 @@ export const Q13_APPS: AppDef[] = [
   {
     id: 'gst-calculator',
     name: 'GST Calculator',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline:

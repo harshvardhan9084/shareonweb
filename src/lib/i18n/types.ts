@@ -40,6 +40,9 @@ export type Dict = {
       helpAria: string
       quickActions: string
       quickActionsAria: string
+      /** The visible header search pill (opens the command palette, which IS the search). */
+      searchAction: string
+      searchActionAria: string
       installApp: string
       requestTool: string
       openMenu: string
@@ -117,6 +120,8 @@ export type Dict = {
         pressKit: string
         sitemap: string
         searchVisibility: string
+        toolsDirectory: string
+        searchTools: string
         privacy: string
         terms: string
         links: string
@@ -169,6 +174,15 @@ export type Dict = {
     plannedBadge: string
     /** The suggestion panel's keyboard hint — the glyphs stay, the verbs translate. */
     suggestionKeysHint: string
+    /** The catalog grid's per-shelf disclosure link to the theme page ({n} count, {theme} label). */
+    seeAllTheme: (n: number, theme: string) => string
+    /** The home catalog's closing link into the full directory ({n} count). */
+    directoryCta: (n: number) => string
+    /** The full directory page's h1 and intro. */
+    toolsTitle: string
+    toolsIntro: string
+    /** The directory's back-to-search handoff line. */
+    toolsSearchHint: string
   }
   privacy: {
     eyebrow: string

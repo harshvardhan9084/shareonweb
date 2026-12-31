@@ -91,10 +91,17 @@ const MOOD_ROW_APPS = MOOD_ROW_IDS.flatMap((id) => {
 
 // Progressive disclosure (essentials first, T-2): the rail leads with the
 // first seven categories of the shelf order; the long tail lives behind one
-// "+N more" chip. The catalog grid below never collapses — this trims the
-// filter row only. A deep link (#cat-<id>) to a hidden category keeps its
-// chip rendered (the "stray") until the disclosure opens.
+// "+N more" chip. The catalog grid below caps each shelf in "all" mode (see
+// GRID_SHELF_CAP) — this trims the filter row only. A deep link (#cat-<id>)
+// to a hidden category keeps its chip rendered (the "stray") until the
+// disclosure opens.
 const LEADING_CATEGORY_COUNT = 7
+
+// Catalog scale (the landing-page debt): in "all" mode the hub mounts the
+// first GRID_SHELF_CAP cards of each shelf instead of the whole 1,534-tool
+// catalog, and the see-all link hands the rest to the shelf's theme page.
+// A filtered tab still renders the full shelf here.
+const GRID_SHELF_CAP = 8
 
 // Visual audit (search panel): the rows highlight the part of the label that
 // matched. The engine scores tokens (TF-IDF), so the visual range is computed
@@ -861,13 +868,20 @@ export function DiscoverView() {
             </div>
           </section>
 
-          {/* the grid: every tool a card — icon tile, name, tagline, open.
+          {/* the grid: every tool reachable — icon tile, name, tagline, open.
               In "all", the cards group under their category headers (each
-              group keeps its /#cat-<id> deep-link target); a filtered tab
-              shows just that category's cards. */}
+              group keeps its /#cat-<id> deep-link target), but at catalog
+              scale the hub no longer mounts all 1,534 cards: each shelf shows
+              its first eight and hands the rest to the theme page that lists
+              the whole shelf. A filtered tab still shows that category's full
+              list here. */}
           <div id="tools-grid" className="mt-10 space-y-9">
             {CATEGORIES.filter((cat) => activeCat === 'all' || activeCat === cat.id).map((cat) => {
               const apps = APPS_BY_CATEGORY.get(cat.id) ?? []
+              // The catalog-scale cap: eight cards per shelf in "all" mode,
+              // the full shelf when its tab is active.
+              const shown = activeCat === 'all' ? apps.slice(0, GRID_SHELF_CAP) : apps
+              const overflow = apps.length - shown.length
               return (
                 <div
                   key={cat.id}
@@ -899,13 +913,35 @@ export function DiscoverView() {
                       description with ~15 visible chars — single column until
                       480px. */}
                   <ul className="mt-3.5 grid grid-cols-1 min-[480px]:grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
-                    {apps.map((app) => (
+                    {shown.map((app) => (
                       <ToolCard key={app.id} app={app} openApp={openApp} />
                     ))}
                   </ul>
+                  {overflow > 0 && (
+                    <a
+                      {...spaAnchorProps(`/themes/${cat.id}`, () => navigate({ name: 'category', categoryId: cat.id }))}
+                      className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                      {t.home.seeAllTheme(apps.length, cat.label)}
+                      <ArrowRight className="size-3.5" aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
               )
             })}
+          </div>
+
+          {/* the directory handoff: everything has a real URL, and the full
+              A-to-Z lives one click away at /tools — the hub curates, the
+              directory lists. */}
+          <div className="mt-10 border-t pt-6">
+            <a
+              {...spaAnchorProps('/tools', () => navigate({ name: 'tools' }))}
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              {t.home.directoryCta(LIVE_COUNT)}
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </a>
           </div>
         </section>
 

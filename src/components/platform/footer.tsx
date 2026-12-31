@@ -51,10 +51,12 @@ export function Footer() {
     'inline-flex min-h-[44px] items-center py-2 md:min-h-0 md:py-0 text-pretty transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring'
 
   // The flat content pages — the mesh that connects every page to every page.
-  // Every flat page the product ships is here (18 of them — Help Center sits
-  // one column over in Explore); the list renders two-up so the mast stays
-  // compact.
+  // Every flat page the product ships is here; the list renders two-up so the
+  // mast stays compact. The directory and the search landing lead it: the
+  // two doors into the catalog that do not need the hub.
   const pages = [
+    { href: '/tools', label: t.chrome.footer.pages.toolsDirectory, action: () => navigate({ name: 'tools' }) },
+    { href: '/search', label: t.chrome.footer.pages.searchTools, action: () => navigate({ name: 'search', query: '' }) },
     { href: '/about', label: t.chrome.footer.pages.about, action: () => navigate({ name: 'about' }) },
     { href: '/how-to-use', label: t.chrome.footer.pages.howToUse, action: () => navigate({ name: 'how-to-use' }) },
     { href: '/blog', label: t.chrome.footer.pages.blog, action: () => navigate({ name: 'blog' }) },

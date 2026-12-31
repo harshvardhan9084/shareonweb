@@ -77,7 +77,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'action-figure-box-grader',
     name: 'Action Figure Box Grader',
-    category: 'business',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Grade an action figure box on creases, window clarity, blister and card bend — get a 1–10 score.',
@@ -114,7 +114,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'active-recall-quiz',
     name: 'Active Recall Quiz',
-    category: 'everyday',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Paste your notes and turn them into cloze-deletion quiz questions to test yourself.',
@@ -185,7 +185,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'allowance-ledger',
     name: 'Pocket Money Ledger',
-    category: 'everyday',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Track kids\' allowance, chores earnings, and spending in one simple ledger.',
@@ -368,7 +368,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'aquarium-co2-bubble',
     name: 'CO2 Bubble Rate Guide',
-    category: 'calculators',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Find the right bubble-per-second rate and DIY reactor dose for your aquarium.',
@@ -405,7 +405,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'aquarium-fish-compatibility',
     name: 'Tankmate Compatibility Advisor',
-    category: 'everyday',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Pick up to 12 species from a built-in database and see pair-by-pair compatibility instantly.',
@@ -443,7 +443,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'aquarium-gallonage',
     name: 'Aquarium Volume Calculator',
-    category: 'calculators',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate water volume in US gallons, imperial gallons, and liters from tank dimensions.',
@@ -477,7 +477,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'aquarium-heater-wattage',
     name: 'Heater Wattage Match',
-    category: 'everyday',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Find the right heater wattage for your aquarium based on volume and temperature needs.',
@@ -515,7 +515,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'aquarium-light-par',
     name: 'PAR Light Planner',
-    category: 'calculators',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate PAR intensity across your aquarium and get a light schedule for your plants.',
@@ -554,7 +554,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'aquarium-quarantine-timer',
     name: 'Quarantine Tank Timer',
-    category: 'everyday',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'A 14/21-day countdown with daily checkpoints for new fish quarantine.',
@@ -592,7 +592,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'aquarium-salt-mix',
     name: 'Saltwater Mix Ratio',
-    category: 'calculators',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate reef salt grams and cups for your target salinity and water volume.',
@@ -629,7 +629,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'aquarium-stock-level',
     name: 'Stocking Level Check',
-    category: 'everyday',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Choose fish and see if your tank is overstocked before you buy them.',
@@ -669,7 +669,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'aquarium-substrate-depth',
     name: 'Substrate Depth Calculator',
-    category: 'calculators',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Find the exact substrate volume and bag count for your aquarium.',
@@ -2140,7 +2140,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'bias-binding-calc',
     name: 'Bias Binding Calc',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate fabric needed for continuous bias binding strips with a cutting diagram.',
@@ -2210,7 +2210,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'bike-cassette-gear-ratio',
     name: 'Cassette Gear Ratio',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate gear ratios, gear inches, and speed for up to 12 sprockets.',
@@ -2248,7 +2248,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'bike-chain-wear-checker',
     name: 'Chain Wear Checker',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Measure your bike chain\'s stretch by length or drop and get a wear verdict.',
@@ -2282,7 +2282,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'bike-fitting-reach-calculator',
     name: 'Bike Fitting Reach Calculator',
-    category: 'everyday',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Get saddle setback, reach, and stack from your body measurements.',
@@ -2318,7 +2318,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'bike-reach-stack-fitter',
     name: 'Reach Stack Fitter',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Compute cockpit reach and stack from frame fit plus stem length, angle and spacers.',
@@ -2353,7 +2353,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'bike-rotor-size-match',
     name: 'Rotor Size Match',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Compare current and new brake rotor sizes to see torque change and adapter needs.',
@@ -2387,7 +2387,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'bike-suspension-sag-setup',
     name: 'Suspension Sag Setup',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate target sag distance and spring rate or air pressure for your bike\'s suspension.',
@@ -2425,7 +2425,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'bill-paycheck-mapper',
     name: 'Bill Paycheck Mapper',
-    category: 'everyday',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Map your bills to the paycheck that covers them, and spot overloaded pay periods.',
@@ -2463,7 +2463,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'bill-reminder',
     name: 'Bill Reminder List',
-    category: 'everyday',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Track recurring bill due dates with urgency colors, all on this device.',
@@ -2682,7 +2682,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'bmr-calc',
     name: 'BMR Calculator',
-    category: 'calculators',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate your basal metabolic rate with Mifflin-St Jeor and find your daily calorie needs.',
@@ -2753,7 +2753,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'board-game-event-budgeter',
     name: 'Game Night Budgeter',
-    category: 'business',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Plan the full cost of your hosted board game night — from snacks to prizes.',
@@ -2789,7 +2789,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'board-game-expansion-roi',
     name: 'Expansion ROI Analyzer',
-    category: 'business',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Compare a board game expansion\'s cost against the extra playtime it unlocks.',
@@ -2934,7 +2934,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'board-game-maintenance-scheduler',
     name: 'Board Game Maintenance Log',
-    category: 'everyday',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Track wear, cleaning, and storage maintenance for your board game collection.',
@@ -3007,7 +3007,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'board-game-measure-party',
     name: 'Box Fit Measurer',
-    category: 'calculators',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Check if a board game box fits your shelf, bag, or storage cube.',
@@ -3081,7 +3081,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'board-game-pick-order-draft',
     name: 'Draft Pick Order',
-    category: 'business',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Randomly generate snake, linear, or auction pick orders for your next board game draft.',
@@ -3117,7 +3117,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'board-game-player-seat-rotator',
     name: 'Seat Rotator',
-    category: 'business',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Fair seating rotations for board game groups — balanced positions, no repeated neighbors.',
@@ -3370,7 +3370,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'board-game-scorekeeper',
     name: 'Board Game Scorekeeper',
-    category: 'everyday',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Track scores for 2-8 players across any number of rounds with quick increment buttons.',
@@ -3406,7 +3406,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'board-game-sleeve-projection',
     name: 'Sleeve Size Projector',
-    category: 'calculators',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Work out how many sleeves you need for your game collection, by card size.',
@@ -3442,7 +3442,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'board-game-teardown-timer',
     name: 'Board Game Teardown Timer',
-    category: 'everyday',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Set timers for sorting tokens, shuffling cards, and packing the box, with chimes between phases.',
@@ -3480,7 +3480,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'board-game-tiebreak-sequence',
     name: 'Tiebreak Sequencer',
-    category: 'business',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Generate a fair, random tiebreak order for board game finals with instructions.',
@@ -3656,7 +3656,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'bolt-pitch-gauge',
     name: 'Bolt Pitch Gauge',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Visually match a bolt photo to gauge lines for metric pitch or imperial TPI.',
@@ -3950,7 +3950,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'box-tape-estimator',
     name: 'Box Tape Estimator',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate tape and padding for your move based on box sizes and counts.',
@@ -4096,7 +4096,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'brake-pad-wear-estimator',
     name: 'Brake Pad Wear Estimator',
-    category: 'everyday',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate your brake pad life remaining from thickness and mileage.',
@@ -4237,7 +4237,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'brick-calc',
     name: 'Brick Calculator',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate bricks, mortar, and sand for a wall in seconds — all on your device.',
@@ -4313,7 +4313,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'budget-lump-sum',
     name: 'Lump Sum Budgeter',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Spread a one-time windfall across monthly expenses until the money runs out.',
@@ -4351,7 +4351,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'budget-variance-report',
     name: 'Budget Variance Report',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Track planned vs. actual spending across categories and months, with variance flags and a copyable report.',
@@ -4391,7 +4391,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'budget-waterfall-chart',
     name: 'Budget Waterfall Chart',
-    category: 'everyday',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Turn your monthly income and expenses into a clear waterfall chart in your browser.',
@@ -4463,7 +4463,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'button-spacing-guide',
     name: 'Button Spacing Guide',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Place buttons evenly on a placket, band, or cuff with exact spacing and a printable diagram.',
@@ -4900,7 +4900,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'caffeine-half-life',
     name: 'Caffeine Tracker',
-    category: 'calculators',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'See how much caffeine is still in your body from every drink, tracked over time.',
@@ -5149,7 +5149,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'car-battery-group-size',
     name: 'Battery Group Size',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Find the right BCI battery group by vehicle, dimensions, or CCA.',
@@ -5221,7 +5221,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'car-oil-viscosity-guide',
     name: 'Oil Viscosity Guide',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Pick the right SAE oil grade for your engine\'s climate and type.',
@@ -5290,7 +5290,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'car-tire-size-upgrade',
     name: 'Tire Size Upgrade',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Compare two tire sizes, see the diameter change, speedometer error, and rolling circumference.',
@@ -5328,7 +5328,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'carburetor-jet-sizing-wheel',
     name: 'Carburetor Jet Sizing Wheel',
-    category: 'everyday',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Find the right main jet for your carburetor based on air temperature and elevation.',
@@ -5368,7 +5368,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'card-deck-simulator',
     name: 'Card Deck Simulator',
-    category: 'everyday',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Shuffle a standard or custom deck and deal hands to 1–8 players, right here.',
@@ -5404,7 +5404,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'card-sleeve-count-estimator',
     name: 'Card Sleeve Estimator',
-    category: 'calculators',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Find out how many sleeves and packs you need for your card game.',
@@ -5473,7 +5473,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'cash-envelope-budgeter',
     name: 'Cash Envelope Budgeter',
-    category: 'everyday',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Track cash spending with virtual envelopes — set budgets, log purchases, see what\'s left.',
@@ -5508,7 +5508,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'cash-flow-forecast',
     name: 'Cash Flow Forecaster',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Project daily cash balances for 90 days and see when you might dip negative.',
@@ -5547,7 +5547,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'cash-register-count',
     name: 'Cash Drawer Count',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Count each bill and coin denomination, compare to the POS expected total, and see your over/short at a glance.',
@@ -5584,7 +5584,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'cash-runway',
     name: 'Runway Calculator',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'See how many months your startup can survive with your current cash and burn rate.',
@@ -5619,7 +5619,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'chain-slack-measurement-log',
     name: 'Chain Slack Logger',
-    category: 'everyday',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Log chain slack measurements over time and see when your chain approaches its limit.',
@@ -5979,7 +5979,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'child-care-hourly-cost-calc',
     name: 'Child Care Hourly Cost',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'See what childcare really costs per hour and how much of your pay it eats.',
@@ -6015,7 +6015,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'child-tax-credit-estimator',
     name: 'Child Tax Credit Estimator',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate the Child Tax Credit and Dependent Care Credit based on your household income and child care expenses.',
@@ -6429,7 +6429,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'classic-car-alternator-ripple-tester',
     name: 'Alternator Ripple Meter',
-    category: 'everyday',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Check your alternator\'s diodes from AC ripple voltage on the battery — pass, caution, or fail.',
@@ -6501,7 +6501,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'classic-car-collar-battery-shelf-life',
     name: 'Battery Shelf Life Planner',
-    category: 'everyday',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Predict when your classic car battery drops below 80% charge and plan its storage.',
@@ -6540,7 +6540,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'classic-car-compression-test-analyzer',
     name: 'Compression Test Analyzer',
-    category: 'everyday',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Log per-cylinder compression readings, see them as a bar chart, and get a verdict on cylinder-to-cylinder spread.',
@@ -6576,7 +6576,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'classic-car-engine-vacuum-decoder',
     name: 'Vacuum Gauge Decoder',
-    category: 'everyday',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Interpret idle and cruise vacuum readings to pinpoint likely engine conditions.',
@@ -6614,7 +6614,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'classic-car-float-level-measure',
     name: 'Float Level Shaker',
-    category: 'everyday',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Check a carburetor float level against factory specs for Holley, Rochester, Carter, and Motorcraft.',
@@ -6650,7 +6650,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'classic-car-gap-vernier-eyeball',
     name: 'Spark Plug Gap Gauge',
-    category: 'everyday',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Convert spark plug gap readings between mm and thou, then get a verdict against spec.',
@@ -6686,7 +6686,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'classic-car-msd-timing-advance',
     name: 'Timing Advance Curve',
-    category: 'everyday',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Plot a distributor timing advance curve from RPM and vacuum or mechanical advance values.',
@@ -6722,7 +6722,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'classic-car-sae-metric-bolt-mapper',
     name: 'SAE to Metric Bolt Mapper',
-    category: 'everyday',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Match SAE and metric bolts, find the right tap drill bit, and see thread class differences instantly.',
@@ -6758,7 +6758,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'classic-car-starter-current-draw',
     name: 'Starter Current Draw',
-    category: 'everyday',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate battery drain and starter health from cranking voltage and rated current.',
@@ -7253,7 +7253,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'coin-collection-value-list',
     name: 'Coin Collection Value List',
-    category: 'business',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Catalog your coins by denomination, year, mint mark, and condition to get an estimated total value.',
@@ -7614,7 +7614,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'comic-issue-grader',
     name: 'Comic Issue Grader',
-    category: 'business',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Grade a comic book\'s condition with guided questions, get a CGC-style score and value estimate.',
@@ -7762,7 +7762,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'compost-carbon-nitrogen-mixer',
     name: 'Compost C:N Mixer',
-    category: 'everyday',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate your compost pile\'s carbon-to-nitrogen ratio and moisture estimate right in your browser.',
@@ -7798,7 +7798,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'compound-interest',
     name: 'Compound Interest',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Project how your savings grow with compounding, contributions and a year-by-year chart.',
@@ -7834,7 +7834,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'concrete-calc',
     name: 'Concrete Calculator',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate concrete volume and bag count for slabs and columns in seconds.',
@@ -8017,7 +8017,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'contract-rate-scaler',
     name: 'Contract Rate Scaler',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Compare hourly, weekly, monthly, and annual rates and plan income changes.',
@@ -8272,7 +8272,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'crank-angle-timing-calc',
     name: 'Crank Angle Timing Calc',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Convert crankshaft timing degrees to linear distributor movement in inches or millimeters.',
@@ -8380,7 +8380,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'crop-rotation-planner',
     name: 'Crop Rotation Planner',
-    category: 'everyday',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Plan year-by-year crop rotations that keep plant families from repeating in the same field.',
@@ -8455,7 +8455,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'crop-yield-estimator',
     name: 'Crop Yield Estimator',
-    category: 'everyday',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate crop yield from field area, spacing, and ear counts — right in your browser.',
@@ -9222,7 +9222,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'dart-transfer-plotter',
     name: 'Dart Transfer Plotter',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Plot relocated darts on a bodice or skirt with rotation math and a live SVG preview.',
@@ -9443,7 +9443,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'debt-avalanche-planner',
     name: 'Debt Avalanche Planner',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Pay off debts fastest by ordering them by interest rate, with a month-by-month plan.',
@@ -10093,7 +10093,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'diaper-budget-calculator',
     name: 'Diaper Budget Calculator',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Compare diaper costs and estimate your total spend from birth to potty training.',
@@ -10129,7 +10129,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'dice-balance-test-log',
     name: 'Dice Balance Tester',
-    category: 'everyday',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Roll a die 50–500 times and check if it\'s balanced or biased.',
@@ -10165,7 +10165,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'dice-odds-simulator',
     name: 'Dice Odds Simulator',
-    category: 'everyday',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Simulate 10,000 dice rolls to see the real odds of every result.',
@@ -10239,7 +10239,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'dice-probability',
     name: 'Dice Probability',
-    category: 'calculators',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate the odds of any dice sum or repeated roll outcome in seconds.',
@@ -10275,7 +10275,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'dice-roller-history',
     name: 'Dice Roll History',
-    category: 'everyday',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Roll up to 10 dice of any type, see totals and keep a session history.',
@@ -10314,7 +10314,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'dilution-calc',
     name: 'Dilution Calculator',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Solve C1V1=C2V2 dilution problems with step-by-step math.',
@@ -10387,7 +10387,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'discount-calc',
     name: 'Discount Calculator',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate final price after discounts, stacked offers and total savings instantly.',
@@ -10645,7 +10645,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'drive-belt-length-calc',
     name: 'Drive Belt Length Calc',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Compute belt length from pulley sizes and center distance — with an optional idler.',
@@ -11230,7 +11230,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'emi-calc',
     name: 'EMI Calculator',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate loan EMI, total interest and a full amortization schedule in your browser.',
@@ -11413,7 +11413,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'envelope-budget',
     name: 'Envelope Budget',
-    category: 'everyday',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Divide your income into envelope buckets and track spending as you go.',
@@ -11813,7 +11813,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'exam-countdown',
     name: 'Exam Countdown',
-    category: 'everyday',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Track days left until each exam with a simple countdown board.',
@@ -11883,7 +11883,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'exam-grade-boundary-calculator',
     name: 'Exam Grade Boundary Calculator',
-    category: 'calculators',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Enter a raw score and grade boundaries to instantly see the achieved grade and how close you are to the next one.',
@@ -11992,7 +11992,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'exam-paper-timer',
     name: 'Exam Paper Timer',
-    category: 'everyday',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Split your exam time across sections by marks, then run a live countdown.',
@@ -12102,7 +12102,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'exam-score-analyzer',
     name: 'Exam Score Analyzer',
-    category: 'calculators',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Paste exam scores to get quartiles, range, pass rate, and a histogram instantly.',
@@ -12141,7 +12141,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'exam-score-band-calculator',
     name: 'Exam Score Bands',
-    category: 'calculators',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Instantly see which grade band any score or percentage falls into.',
@@ -12286,7 +12286,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'exam-timetable-planner',
     name: 'Exam Timetable Planner',
-    category: 'everyday',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Turn exam dates and difficulty into a day-by-day study plan that fits your available hours.',
@@ -12466,7 +12466,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'expense-allocator',
     name: 'Expense Allocator',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Split a bill equally, by percentage, or by custom shares — all on your device.',
@@ -12502,7 +12502,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'expense-ratio-checker',
     name: 'Expense Ratio Checker',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'See what percentage of your income each expense category eats and spot overspending.',
@@ -12541,7 +12541,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'expense-receipt-splitter',
     name: 'Expense Receipt Splitter',
-    category: 'everyday',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Split a receipt among friends with sliders and get a clear who-owes-whom summary.',
@@ -12693,7 +12693,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'fabric-shrinkage-calc',
     name: 'Fabric Shrinkage Calc',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Measure fabric shrinkage and get corrected cut lengths for future sewing projects.',
@@ -12727,7 +12727,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'fabric-yardage-estimator',
     name: 'Fabric Yardage Estimator',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate fabric yards needed for sewing projects from project type and width.',
@@ -12981,7 +12981,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'fd-calc',
     name: 'FD Calculator',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate fixed deposit maturity with monthly or quarterly compounding — live and on-device.',
@@ -13018,7 +13018,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'fence-wire-tensioner',
     name: 'Fence Wire Tensioner',
-    category: 'everyday',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate initial tension, sag allowance, and tensioning points for your fence wire.',
@@ -13053,7 +13053,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'fencing-cost',
     name: 'Fence Cost Calculator',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate fencing material and cost from your perimeter choices, right in this tab.',
@@ -13089,7 +13089,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'field-rotation-planner',
     name: 'Field Rotation Planner',
-    category: 'business',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Validate crop rotations against a soil restriction matrix and plan multi-year schedules.',
@@ -13273,7 +13273,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'filter-thread-identifier',
     name: 'Filter Thread Identifier',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Match a photo of your filter port to standard thread sizes and get the gasket and torque specs.',
@@ -13603,7 +13603,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'flashcard-review-queue',
     name: 'Flashcard Review Queue',
-    category: 'everyday',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Build a deck from CSV or typed cards and review with spaced repetition — all on your device.',
@@ -13933,7 +13933,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'forex-lot-size-calc',
     name: 'Forex Lot Size Calc',
-    category: 'everyday',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Find the right lot size for your trade based on balance, risk, and stop-loss in pips.',
@@ -14119,7 +14119,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'freelance-day-rate-converter',
     name: 'Day Rate Calculator',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Convert hourly, daily, weekly, monthly, and annual rates in seconds.',
@@ -14335,7 +14335,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'freelance-rate',
     name: 'Freelance Rate Calculator',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Turn your target annual income into hourly and project rates based on your real capacity.',
@@ -14441,7 +14441,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'freelance-tax-set-aside-calculator',
     name: 'Tax Set-Aside Calculator',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate how much of your freelance income to set aside for taxes.',
@@ -14582,7 +14582,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'frost-date-countdown-widget',
     name: 'Frost Countdown',
-    category: 'everyday',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate your last spring frost and first fall frost dates, then see safe planting windows.',
@@ -14618,7 +14618,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'fuel-injector-test-timer',
     name: 'Fuel Injector Test Timer',
-    category: 'everyday',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Time constant fuel delivery tests, log resistance readings, and get dwell-time suggestions.',
@@ -14654,7 +14654,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'fuel-mix',
     name: 'Fuel Mix Calculator',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate exact oil amounts for 2-stroke fuel ratios with live results.',
@@ -14799,7 +14799,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'game-timer-bundle',
     name: 'Game Timer Bundle',
-    category: 'everyday',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Run up to 8 independent countdown timers with chess-clock controls, alerts, and savable presets.',
@@ -14837,7 +14837,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'garden-frost-shrub-zone',
     name: 'Frost Zone Planner',
-    category: 'everyday',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Plan indoor seed-start and outdoor transplant dates for 20 vegetables and herbs.',
@@ -14874,7 +14874,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'garden-harvest-yield-estimator',
     name: 'Harvest Yield Estimator',
-    category: 'calculators',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate your total garden harvest from crop type, plant count, and per-plant yield.',
@@ -15052,7 +15052,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'gear-ratio-cadence',
     name: 'Gear Ratio Cadence',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate gear inches, development, and cadence from your chainring, cassette, wheel size, and speed.',
@@ -15415,7 +15415,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'grade-boundary-visualizer',
     name: 'Grade Boundary Visualizer',
-    category: 'calculators',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'See your score on a dial with color-coded grade zones and one-tap sharing.',
@@ -15523,7 +15523,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'grade-point-calculator',
     name: 'Grade Point Calculator',
-    category: 'calculators',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Compute GPA from course credits and letter grades with editable grade-point scales.',
@@ -15562,7 +15562,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'gradebook-average-calculator',
     name: 'Gradebook Average Calculator',
-    category: 'calculators',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Enter scores per weighted category to compute your average and the final needed to hit a target.',
@@ -15600,7 +15600,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'grader-scorer',
     name: 'Quick Grader',
-    category: 'calculators',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Instantly convert correct answers into a percentage score, letter grade, and points missed.',
@@ -15783,7 +15783,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'greenhouse-temp-ventilator',
     name: 'Greenhouse Ventilator',
-    category: 'everyday',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate greenhouse ventilation needs based on size, sun, and target temperature.',
@@ -15853,7 +15853,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'grocery-unit-price-compare',
     name: 'Grocery Unit Price Compare',
-    category: 'everyday',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Compare package prices by unit to find the real best buy.',
@@ -16063,7 +16063,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'gym-equipment-planner',
     name: 'Gym Equipment Planner',
-    category: 'business',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Build a session-by-session workout plan from the equipment you actually have.',
@@ -16208,7 +16208,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'harvest-loss-calculator',
     name: 'Harvest Loss Calculator',
-    category: 'everyday',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate harvest losses by weight, percentage, and value right on your device.',
@@ -16423,7 +16423,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'heart-rate-zone-timer',
     name: 'Heart Rate Zone Timer',
-    category: 'business',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Compute your target BPM zone and run interval sets with a built-in countdown timer.',
@@ -16867,7 +16867,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'homework-tracker',
     name: 'Homework Planner',
-    category: 'everyday',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Plan assignments with due dates and done marks, all in this tab.',
@@ -18817,7 +18817,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'income-irregular-bucket',
     name: 'Irregular Income Buckets',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Deduct your upcoming fixed expenses from an irregular income amount in order.',
@@ -18852,7 +18852,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'inflation-calc',
     name: 'Inflation Calculator',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'See the real value of money across years with a configurable inflation rate.',
@@ -19581,7 +19581,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'irrigation-run-cost',
     name: 'Irrigation Run Cost',
-    category: 'business',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate water volume, energy use, and cost per irrigation run.',
@@ -19618,7 +19618,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'irrigation-schedule-planner',
     name: 'Irrigation Schedule Planner',
-    category: 'everyday',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Plan watering days and minutes per session for your garden based on your plants and soil.',
@@ -19727,7 +19727,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'iv-drip-rate-converter',
     name: 'IV Drip Rate Converter',
-    category: 'business',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Convert IV drip rates to drops per minute and mL per hour instantly.',
@@ -19761,7 +19761,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'job-cost-estimator',
     name: 'Job Cost Estimator',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate total job cost by summing materials and labor, then add markup and overhead.',
@@ -20662,7 +20662,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'kids-screen-time',
     name: 'Screen Time Planner',
-    category: 'everyday',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Set daily screen allowances per child and see the whole week at a glance.',
@@ -20881,7 +20881,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'lease-break-even-analyzer',
     name: 'Lease Break-Even Analyzer',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Compare your current rent against a new place and find the exact month you break even.',
@@ -20990,7 +20990,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'lease-renewal-compare',
     name: 'Lease Renewal Compare',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Compare your current lease with a renewal offer side by side and see the real cost difference.',
@@ -21166,7 +21166,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'lesson-planner',
     name: 'Lesson Planner',
-    category: 'everyday',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Turn a topic and class duration into a balanced lesson plan with adjustable time segments.',
@@ -21644,7 +21644,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'livestock-feed-budget',
     name: 'Livestock Feed Budget',
-    category: 'business',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate total feed needed, cost, and weekly requirements for your herd.',
@@ -21680,7 +21680,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'livestock-feed-mixer',
     name: 'Livestock Feed Mixer',
-    category: 'everyday',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Blend two feed ingredients to hit your target protein percentage.',
@@ -21717,7 +21717,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'loan-compare',
     name: 'Loan Compare',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Compare two loan offers side by side to see total cost and pick the better deal.',
@@ -21863,7 +21863,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'lottery-odds',
     name: 'Lottery Odds',
-    category: 'calculators',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Exact jackpot and prize-tier odds for any pick-style lottery game.',
@@ -21933,7 +21933,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'lug-nut-size-matrix',
     name: 'Lug Nut Size Matrix',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Match a wheel stud measurement to the right socket size and torque spec.',
@@ -22117,7 +22117,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'makeup-skincare-pairing',
     name: 'Cosmetic Compatibility Check',
-    category: 'everyday',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Check if two cosmetic products work together based on base type, pH, and texture.',
@@ -22299,7 +22299,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'markup-margin',
     name: 'Markup & Margin',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Convert between markup and margin percentages using cost and price.',
@@ -22335,7 +22335,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'max-rep-estimator',
     name: 'Max Rep Estimator',
-    category: 'business',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate your one-rep max from any set and track strength progress over time.',
@@ -22843,7 +22843,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'miniature-scale-converter',
     name: 'Miniature Scale Converter',
-    category: 'everyday',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Convert measurements between tabletop scales and real-world units in seconds.',
@@ -22877,7 +22877,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'mix-ratio',
     name: 'Mix Ratio Calculator',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate fuel and paint mix ratios by volume with exact amounts and live results.',
@@ -23493,7 +23493,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'newborn-feed-tracking',
     name: 'Newborn Feed Tracker',
-    category: 'everyday',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Log bottle and breast feeds, see a 24-hour rolling timeline, and spot gaps over 4 hours.',
@@ -23856,7 +23856,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'nurse-med-dose-calc',
     name: 'Med Dose Calculator',
-    category: 'everyday',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate liquid or tablet doses from a prescribed mg/kg or mg/m2 basis.',
@@ -23930,7 +23930,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'nurse-overtime-calculator',
     name: 'Overtime Calculator',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Compute regular and overtime pay with a 1.5x or 2x rate and a printable summary.',
@@ -24038,7 +24038,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'nurse-paycheck-estimator',
     name: 'Paycheck Estimator',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate your net pay per check from annual salary or hourly rate with tax withholdings.',
@@ -24149,7 +24149,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'nurse-salary-shift-diff-calc',
     name: 'Nurse Salary Shift Differential Calculator',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'See what shift differential pay adds to your nursing salary in seconds.',
@@ -24431,7 +24431,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'nurse-vital-trend-chart',
     name: 'Vital Trend Chart',
-    category: 'everyday',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Chart vital signs over time right in this tab',
@@ -24507,7 +24507,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'nursing-acuity-patient-load-calc',
     name: 'Nursing Acuity Patient Load Calculator',
-    category: 'business',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate total care minutes against available staff hours to see if your unit is over or understaffed.',
@@ -24546,7 +24546,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'nursing-nclex-question-timer',
     name: 'Nursing NCLEX Question Timer',
-    category: 'business',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Practice NCLEX questions with timed modes and a live score tally, fully on this device.',
@@ -24583,7 +24583,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'nursing-shift-pay-breakdown',
     name: 'Nursing Shift Paybreakdown',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate your nursing shift pay with differentials, breaks, and midnight crossings.',
@@ -24768,7 +24768,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'ohms-law',
     name: 'Ohm\'s Law Calculator',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Solve voltage, current, resistance, or power from any two known values.',
@@ -24804,7 +24804,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'oil-change-mileage-dashboard',
     name: 'Oil Change Mileage Dashboard',
-    category: 'everyday',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Track your odometer and get a live countdown to your next oil change.',
@@ -25025,7 +25025,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'orchard-spray-calculator',
     name: 'Orchard Spray Calculator',
-    category: 'business',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Work out total spray volume, product concentrate, and per-pass mixing tables for your orchard.',
@@ -25465,7 +25465,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'paint-area',
     name: 'Paint Area Calculator',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate paint needed for a room from dimensions, doors, windows, and coats.',
@@ -25501,7 +25501,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'paint-mixing-ratio-calc',
     name: 'Paint Mixing Ratio Calculator',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate exact paint mixing volumes for two or three parts plus optional hardener or thinner.',
@@ -25611,7 +25611,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'paper-kraft-weight-guide',
     name: 'Kraft Paper Weight Guide',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Convert paper weight between lb, gsm, and pt with a printable reference card.',
@@ -25684,7 +25684,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'parental-leave-splitter',
     name: 'Parental Leave Splitter',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Split parental leave fairly between partners and a third caretaker, week by week.',
@@ -28463,7 +28463,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'pet-log',
     name: 'Pet Care Log',
-    category: 'everyday',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Track feedings, walks and vet visits for your pet, all in one simple daily log.',
@@ -28497,7 +28497,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'petty-cash-receipt-log',
     name: 'Petty Cash Log',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Log petty cash expenses, track your running balance, and export the full log as CSV.',
@@ -29084,7 +29084,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'plank-progression-builder',
     name: 'Plank Progression Builder',
-    category: 'business',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Build a 4-week plank plan from your current hold time to your goal.',
@@ -29157,7 +29157,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'plant-spacing-calculator-grid',
     name: 'Plant Spacing Grid',
-    category: 'calculators',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Find how many plants fit in your bed with staggered or grid layouts, plus a live canvas preview.',
@@ -29193,7 +29193,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'plant-watering',
     name: 'Plant Watering Tracker',
-    category: 'everyday',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Track watering schedules for each plant and see which ones are overdue today.',
@@ -29229,7 +29229,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'planting-depth-guide',
     name: 'Planting Depth Guide',
-    category: 'everyday',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Find the right planting depth, spacing, and germination days for common vegetables.',
@@ -29266,7 +29266,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'pleat-fold-math',
     name: 'Pleat Fold Math',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate fabric width for knife, box, or inverted pleats from waist, count, and depth.',
@@ -30035,7 +30035,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'pregnancy-due',
     name: 'Due Date Calculator',
-    category: 'calculators',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate your due date and current pregnancy week from your last menstrual period.',
@@ -30425,7 +30425,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'property-tax-proration-calc',
     name: 'Property Tax Proration',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Split annual property taxes fairly between buyer and seller at closing.',
@@ -30762,7 +30762,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'quiz-timer',
     name: 'Quiz Timer',
-    category: 'everyday',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Set a time limit and question count to get per-question pacing suggestions with a live countdown.',
@@ -30950,7 +30950,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'rd-calc',
     name: 'RD Calculator',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate recurring deposit maturity value with a month-by-month schedule.',
@@ -30986,7 +30986,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'reading-goal-progress',
     name: 'Reading Goal Progress',
-    category: 'calculators',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Track your yearly reading pace and see when you\'ll finish your target.',
@@ -31244,7 +31244,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'record-collection-value-check',
     name: 'Record Collection Value Check',
-    category: 'business',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate what your vinyl collection is worth by pasting album titles, pressings, and conditions.',
@@ -31497,7 +31497,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'reimbursement-splitter',
     name: 'Reimbursement Splitter',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Split shared expenses and see exactly who owes whom one net amount.',
@@ -31567,7 +31567,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'rent-escrow-calculator',
     name: 'Rent Escrow Calculator',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate escrow owed, interest, and a payment plan for uninhabitable rentals.',
@@ -31605,7 +31605,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'rent-increase-analyzer',
     name: 'Rent Increase Analyzer',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate your rent increase percentage and check it against a legal cap or inflation.',
@@ -31787,7 +31787,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'resistor-color',
     name: 'Resistor Color Code',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Read 4 and 5 band resistor values from color pickers, with tolerance and live results.',
@@ -32224,7 +32224,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'revision-timetable-planner',
     name: 'Revision Timetable Planner',
-    category: 'everyday',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Auto-balance study hours by exam date and lock in a weekly revision plan.',
@@ -32658,7 +32658,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'roommate-expense-divider',
     name: 'Roommate Expense Divider',
-    category: 'everyday',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Split shared expenses and find the fewest transfers to settle up.',
@@ -32768,7 +32768,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'roommate-rent-split-calc',
     name: 'Roommate Rent Splitter',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Split rent fairly by room size with custom weights or equal shares.',
@@ -32806,7 +32806,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'roommate-utility-escrow',
     name: 'Utility Escrow Ledger',
-    category: 'everyday',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Track monthly utility bills and split them fairly among roommates.',
@@ -32950,7 +32950,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'row-weed-pressure-map',
     name: 'Weed Pressure Map',
-    category: 'business',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Turn per-section weed observations into a color-coded scouting map with CSV and PDF export.',
@@ -33062,7 +33062,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'rulebook-point-spotter',
     name: 'Rulebook Point Spotter',
-    category: 'everyday',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Paste a rulebook and instantly spot every sentence that mentions points, wins, or ties.',
@@ -33170,7 +33170,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'salary-paycheck-breakdown',
     name: 'Salary Paycheck Breakdown',
-    category: 'everyday',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Turn your gross annual salary into clear per-paycheck net numbers.',
@@ -33321,7 +33321,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'scorecard-photo-scorer',
     name: 'Scorecard Photo Scorer',
-    category: 'everyday',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Photograph a handwritten scorecard, tap cells to enter scores, and get totals instantly.',
@@ -33500,7 +33500,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'seam-allowance-calc',
     name: 'Seam Allowance Calc',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Compute cut vs. finished sizes with asymmetric seam allowances in metric or imperial.',
@@ -33789,7 +33789,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'seed-viability-tracker',
     name: 'Seed Viability Tracker',
-    category: 'business',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Track how seed viability declines over time and know when to replant.',
@@ -33825,7 +33825,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'self-employed-tax-setaside',
     name: 'Self-Employed Tax Set-Aside',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Set aside the right slice of every freelance payment for taxes, automatically.',
@@ -34194,7 +34194,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'sewing-needle-size-match',
     name: 'Sewing Needle Match',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Match the right hand and machine needle to your fabric and thread.',
@@ -34374,7 +34374,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'shared-grocery-receipt-splitter',
     name: 'Shared Grocery Splitter',
-    category: 'everyday',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Paste a grocery receipt, assign items to roommates, get per-person totals.',
@@ -34412,7 +34412,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'shared-grocery-tally',
     name: 'Shared Grocery Tally',
-    category: 'everyday',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Log grocery purchases with payer and itemized cost to see who owes whom.',
@@ -34738,7 +34738,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'simple-interest',
     name: 'Simple Interest',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate simple interest and see the full yearly breakdown with one click.',
@@ -34772,7 +34772,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'sinking-fund-scheduler',
     name: 'Sinking Fund Scheduler',
-    category: 'everyday',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Plan monthly savings toward a future expense with a running schedule.',
@@ -34806,7 +34806,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'sip-calc',
     name: 'SIP Calculator',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Project monthly SIP growth with an optional annual step-up, all in this tab.',
@@ -34841,7 +34841,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'skincare-dosage-scheduler',
     name: 'Skincare Dose Scheduler',
-    category: 'everyday',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Build a weekly active-ingredient routine and catch incompatible pairings instantly.',
@@ -34879,7 +34879,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'skincare-patch-test-guide',
     name: 'Patch Test Guide',
-    category: 'everyday',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Turn any ingredient list into a personalized patch test protocol with dates and checkboxes.',
@@ -34915,7 +34915,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'skincare-routine-scheduler',
     name: 'Skincare Routine Scheduler',
-    category: 'everyday',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Paste your products, get a timed morning and evening routine with layering tips.',
@@ -34952,7 +34952,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'sleep-train-schedule-builder',
     name: 'Sleep Training Schedule Builder',
-    category: 'everyday',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Build an age-appropriate sleep schedule with nap times and a three-day rhythm.',
@@ -35244,7 +35244,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'soil-amendment-ratio-mixer',
     name: 'Soil Amendment Mixer',
-    category: 'calculators',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Blend compost, perlite, or sand to move any soil toward your target texture.',
@@ -35353,7 +35353,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'spaced-repetition-scheduler',
     name: 'Spaced Repetition Planner',
-    category: 'calculators',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Plan review dates for learning material with a due queue and one-click progress.',
@@ -35532,7 +35532,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'spf-uv-index-advisor',
     name: 'SPF UV Advisor',
-    category: 'everyday',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Get your personal SPF, reapplication timer, and sunscreen amount for any UV index.',
@@ -35572,7 +35572,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'split-bill',
     name: 'Bill Splitter',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Split a restaurant bill by item, share, or percentage — instantly, on your device.',
@@ -35609,7 +35609,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'sports-card-autograph-verifier',
     name: 'Autograph Fact Checker',
-    category: 'business',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Compare an autograph photo against a reference signature — right in this tab.',
@@ -35967,7 +35967,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'stamp-perforation-counter',
     name: 'Stamp Perforation Counter',
-    category: 'business',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Measure stamp perforations by aligning a transparent ruler gauge over your stamp image.',
@@ -36038,7 +36038,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'starter-bolt-pattern',
     name: 'Starter Bolt Pattern',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Match your starter\'s bolt holes to SAE and metric patterns from three quick measurements.',
@@ -37250,7 +37250,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'study-break-scheduler',
     name: 'Study Break Scheduler',
-    category: 'everyday',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Plan your study sessions and breaks around a Pomodoro-style timeline with exact clock times.',
@@ -37360,7 +37360,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'study-time-equation',
     name: 'Study Time Equation',
-    category: 'calculators',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Turn your exam date and material pages into a daily study plan you can actually follow.',
@@ -37398,7 +37398,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'study-timer',
     name: 'Study Session Timer',
-    category: 'everyday',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Track study time by subject with a simple timer and daily totals.',
@@ -37472,7 +37472,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'subscription-cost-per-use',
     name: 'Subscription Cost Per Use',
-    category: 'everyday',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'See what each subscription really costs you per use and spot the wasteful ones.',
@@ -37619,7 +37619,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'sun-exposure-recommender',
     name: 'UV Exposure Recommender',
-    category: 'everyday',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Get personalized SPF, burn time, and vitamin D guidance from your skin type and UV index.',
@@ -38022,7 +38022,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'tabletop-campaign-tracker',
     name: 'Campaign Session Tracker',
-    category: 'everyday',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Log session dates, player attendance, and notes for your tabletop RPG campaign.',
@@ -38203,7 +38203,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'teacher-timesheet',
     name: 'Teacher Timesheet',
-    category: 'everyday',
+    category: 'learning',
     status: 'live',
     kind: 'instant',
     tagline: 'Log daily teaching hours, prep, and meetings — get weekly totals and a bar chart.',
@@ -39292,7 +39292,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'thread-consumption-estimator',
     name: 'Thread Consumption Estimator',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate thread needed for a sewing project before you buy.',
@@ -39365,7 +39365,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'tile-calc',
     name: 'Tile Calculator',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate the exact tiles you need for any floor, including wastage.',
@@ -39581,7 +39581,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'tip-calculator',
     name: 'Tip Calculator',
-    category: 'calculators',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Split a bill with tip percentage and per-person amounts — all on your device.',
@@ -39615,7 +39615,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'tip-pool-calculator',
     name: 'Tip Pool Splitter',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Split pooled tips fairly by hours or points, rounded to the penny with leftover tracked.',
@@ -39761,7 +39761,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'tractor-wheel-slip-calc',
     name: 'Tractor Wheel Slip',
-    category: 'everyday',
+    category: 'garden',
     status: 'live',
     kind: 'instant',
     tagline: 'Measure wheel slip percentage, power loss, and get a speed correction — right in your browser.',
@@ -40308,7 +40308,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'turn-tracker-wheel',
     name: 'Turn Tracker Wheel',
-    category: 'everyday',
+    category: 'games',
     status: 'live',
     kind: 'instant',
     tagline: 'Add players with colors, spin the wheel, and keep turns fair with skip and reverse.',
@@ -41168,7 +41168,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'urgent-fund-goal',
     name: 'Emergency Fund Goal',
-    category: 'business',
+    category: 'finance',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate your emergency fund target and see how fast your monthly savings will get you there.',
@@ -41527,7 +41527,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'valve-shim-thickness',
     name: 'Valve Shim Thickness',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Find the exact valve shim you need from measured clearance and current shim size.',
@@ -43056,7 +43056,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'water-intake',
     name: 'Water Intake Calculator',
-    category: 'calculators',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Find your daily hydration target from weight, activity, and climate.',
@@ -43957,7 +43957,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'workout-volume-tracking',
     name: 'Workout Volume Tracker',
-    category: 'business',
+    category: 'health',
     status: 'live',
     kind: 'instant',
     tagline: 'Paste a workout log, see tonnage per exercise, muscle group, and week.',
@@ -44319,7 +44319,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'zipper-length-guide',
     name: 'Zipper Length Guide',
-    category: 'calculators',
+    category: 'workshop',
     status: 'live',
     kind: 'instant',
     tagline: 'Find the closest standard zipper length for your garment opening with a fitting ratio.',

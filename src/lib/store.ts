@@ -38,11 +38,13 @@ export type View =
   | { name: 'status' }
   | { name: 'search-visibility' }
   | { name: 'site-map' }
+  | { name: 'tools' }
 
 /** The flat content pages, in menu order — one source for parsePath, the
  * sitemap and the menus. */
 export const CONTENT_PATHS = [
   '/themes',
+  '/tools',
   '/about',
   '/how-to-use',
   '/help',
@@ -101,6 +103,8 @@ export function parsePath(pathname: string): View | null {
     }
     return null
   }
+  // The bare search page: the landing state of the same view (empty query).
+  if (path === '/search') return { name: 'search', query: '' }
   if (path === '/about') return { name: 'about' }
   if (path === '/how-to-use') return { name: 'how-to-use' }
   if (path === '/blog') return { name: 'blog' }
@@ -119,6 +123,9 @@ export function parsePath(pathname: string): View | null {
   if (path === '/status') return { name: 'status' }
   if (path === '/search-visibility') return { name: 'search-visibility' }
   if (path === '/sitemap') return { name: 'site-map' }
+  // The full directory: every tool grouped by shelf, the honest "see all"
+  // target the capped hub grid links to.
+  if (path === '/tools') return { name: 'tools' }
   const slug = decodeURIComponent(path.slice(1))
   if (slug.includes('/')) return null
   const lowerSlug = slug.toLowerCase()
@@ -159,8 +166,13 @@ function urlForView(v: View): string {
   if (v.name === 'home') return '/'
   // The search results page lives at /?s=<query> on the hub (R13): the hero's
   // Search button and every "see all results" jump land here, so the query
-  // is a real, shareable, back/forward-able address.
-  if (v.name === 'search') return `/?s=${encodeURIComponent(v.query)}`
+  // is a real, shareable, back/forward-able address. An empty query is the
+  // bare search page instead — /?s= on the hub would just bounce home.
+  if (v.name === 'search') {
+    return v.query.trim()
+      ? `/?s=${encodeURIComponent(v.query)}`
+      : '/search'
+  }
   if (v.name === 'themes') return '/themes'
   if (v.name === 'category') return `/themes/${v.categoryId}`
   if (v.name === 'app') return `/${v.appId}`
@@ -302,6 +314,7 @@ const CONTENT_VIEW_TITLES: Record<string, string> = {
   status: `Status · ${SITE_NAME}`,
   'search-visibility': `Search visibility: AEO, GEO, AIO, SXO · ${SITE_NAME}`,
   'site-map': `Sitemap · ${SITE_NAME}`,
+  tools: `The tool directory · ${SITE_NAME}`,
 }
 
 function loadRecent(): RecentSession[] {
@@ -502,8 +515,13 @@ export function replaceUrlForView(v: View) {
   if (typeof window === 'undefined') return
   // The crawlable /search/<q> pages keep their address: the view is the same
   // search surface, but rewriting the URL to /?s= would destroy the exact
-  // landing address a visitor (or a crawler) arrived on.
-  if (v.name === 'search' && window.location.pathname.startsWith('/search/')) return
+  // landing address a visitor (or a crawler) arrived on. The bare /search
+  // page keeps its address for the same reason.
+  if (
+    v.name === 'search' &&
+    (window.location.pathname.startsWith('/search/') || window.location.pathname === '/search')
+  )
+    return
   const next = urlForView(v)
   const current = window.location.pathname + window.location.search
   if (next === current) return

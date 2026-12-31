@@ -40,6 +40,7 @@ import { CategoryView } from '@/components/platform/category-view'
 import { ThemesIndexView } from '@/components/platform/themes-index-view'
 import { SearchView } from '@/components/platform/search-view'
 import { SearchVisibilityView } from '@/components/platform/search-visibility-view'
+import { ToolsView } from '@/components/platform/tools-view'
 import { SessionGate } from '@/components/platform/session-gate'
 import { ToolViewSkeleton } from '@/components/platform/tool-view-skeleton'
 import { ShortcutsDialog } from '@/components/platform/shortcuts-dialog'
@@ -545,6 +546,8 @@ export function AppShell({ initialView }: { initialView?: View }) {
           <SearchVisibilityView />
         ) : shownView.name === 'site-map' ? (
           <SiteMapView />
+        ) : shownView.name === 'tools' ? (
+          <ToolsView />
         ) : (
           <HelpView />
         )}
