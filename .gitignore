@@ -71,3 +71,6 @@ mini-services/.gitkeep
 .hallmark/
 promo/
 .promo/
+
+# quarantined leftovers of the rejected landing experiment (Lenis/GSAP/hero-net)
+/attic/
