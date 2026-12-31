@@ -4,7 +4,7 @@
 // repetition (1/3/7/14/30 days) entirely in localStorage, and exports a study
 // schedule table or a CSV of cards due today.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -59,11 +59,77 @@ function toCSV(cards: Card[]): string {
   ).join('\n')
 }
 
+const STORAGE_KEY = 'kontivo-flashcard-review-queue-v1'
+
+/** Read the key back, the house way: validate every field, drop what
+ *  doesn't. A card needs front text and a real YYYY-MM-DD due date;
+ *  intervals clamp to the 1 to 30 day range the grading logic uses, and
+ *  a lastResult that is neither remembered nor forgot is dropped. Anything
+ *  structurally off returns null and the deck starts empty. */
+function loadStored(): Card[] | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return null
+    const list: unknown[] = parsed
+    const cards: Card[] = []
+    for (const e of list) {
+      if (typeof e !== 'object' || e === null || Array.isArray(e)) continue
+      const r = e as Record<string, unknown>
+      const front = typeof r.front === 'string' ? r.front.slice(0, 200) : ''
+      const due = typeof r.due === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.due) && !Number.isNaN(new Date(r.due).getTime()) ? r.due : ''
+      if (front === '' || due === '') continue
+      const card: Card = {
+        front,
+        back: typeof r.back === 'string' ? r.back.slice(0, 2000) : '(no back)',
+        interval: typeof r.interval === 'number' && Number.isFinite(r.interval) ? Math.min(30, Math.max(1, Math.round(r.interval))) : 1,
+        due,
+      }
+      if (r.lastResult === 'remembered' || r.lastResult === 'forgot') {
+        card.lastResult = r.lastResult
+      }
+      cards.push(card)
+    }
+    return cards
+  } catch {
+    return null
+  }
+}
+
 export function FlashcardReviewQueueTool() {
   const [settings, set] = useToolSettings('flashcard-review-queue', DEFAULTS)
   const [cards, setCards] = useState<Card[]>([])
   const [input, setInput] = useState('')
   const [revealed, setRevealed] = useState<number | null>(null)
+  const [loaded, setLoaded] = useState(false)
+  // Armed by clearAll: the save effect skips one round so the wiped key
+  // stays dead instead of being rewritten with an empty deck.
+  const skipSaveRef = useRef(false)
+
+  // Load once after mount, via the house deferred probe: the empty first
+  // render keeps SSR and hydration identical.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setCards(stored)
+      setLoaded(true)
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  useEffect(() => {
+    if (!loaded) return
+    if (skipSaveRef.current) {
+      skipSaveRef.current = false
+      return
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cards))
+    } catch {
+      /* storage full or blocked — the tab still works, it just won't persist */
+    }
+  }, [cards, loaded])
 
   const dueToday = useMemo(() => {
     const today = new Date().toISOString().slice(0, 10)
@@ -118,6 +184,12 @@ export function FlashcardReviewQueueTool() {
   }, [dueToday])
 
   const clearAll = useCallback(() => {
+    skipSaveRef.current = true
+    try {
+      window.localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      /* blocked — the in-memory deck still clears */
+    }
     setCards([])
     setInput('')
     setRevealed(null)

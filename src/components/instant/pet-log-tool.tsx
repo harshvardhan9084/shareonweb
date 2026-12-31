@@ -3,7 +3,7 @@
 // Pet Care Log — track feedings, walks and vet visits for your pet.
 // All data lives in this browser via localStorage; nothing leaves the device.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -14,9 +14,13 @@ import { Separator } from '@/components/ui/separator'
 import { Copy, Eraser, Plus, Zap } from 'lucide-react'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
 import { TwoStepClear } from '@/components/instant/two-step-clear'
-import { useToolSettings } from '@/hooks/use-tool-settings'
 
-const DEFAULTS = { entries: [] as { id: string; type: string; note: string; ts: number }[] }
+interface PetEntry {
+  id: string
+  type: string
+  note: string
+  ts: number
+}
 
 const TYPE_LABELS: Record<string, string> = {
   feed: '🍽️ Feeding',
@@ -37,14 +41,89 @@ function toLocalYMD(date: Date): string {
   return `${y}-${m}-${d}`
 }
 
+const STORAGE_KEY = 'kontivo-pet-log-v1'
+// Older builds kept the log inside the settings draft; read it once as a
+// fallback so nobody's history is lost in the move to the versioned key.
+const LEGACY_KEY = 'sow-pet-log-settings-v1'
+const MAX_ENTRIES = 1000
+
+function parseEntry(value: unknown): PetEntry | null {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null
+  const e = value as Record<string, unknown>
+  if (typeof e.id !== 'string' || e.id.length === 0 || e.id.length > 64) return null
+  if (typeof e.type !== 'string' || !(e.type in TYPE_LABELS)) return null
+  if (typeof e.ts !== 'number' || !Number.isFinite(e.ts) || e.ts <= 0) return null
+  return { id: e.id, type: e.type, note: typeof e.note === 'string' ? e.note.slice(0, 300) : '', ts: e.ts }
+}
+
+function entryListFrom(parsed: unknown): unknown[] | null {
+  if (Array.isArray(parsed)) return parsed
+  if (typeof parsed === 'object' && parsed !== null) {
+    const entries = (parsed as Record<string, unknown>).entries
+    if (Array.isArray(entries)) return entries
+  }
+  return null
+}
+
+/** Read the log back, the house way: validate every field, drop entries
+ *  whose id, activity type or timestamp is not real, clamp the notes. */
+function loadStored(): PetEntry[] | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    let list = raw ? entryListFrom(JSON.parse(raw) as unknown) : null
+    if (list === null) {
+      const legacy = window.localStorage.getItem(LEGACY_KEY)
+      if (legacy) list = entryListFrom(JSON.parse(legacy) as unknown)
+    }
+    if (!Array.isArray(list)) return null
+    const entries: PetEntry[] = []
+    for (const item of list.slice(0, MAX_ENTRIES)) {
+      const entry = parseEntry(item)
+      if (entry) entries.push(entry)
+    }
+    return entries
+  } catch {
+    return null
+  }
+}
+
 export function PetLogTool() {
-  const [settings, set] = useToolSettings('pet-log', DEFAULTS)
+  const [book, setBook] = useState<PetEntry[]>([])
   const [type, setType] = useState('feed')
   const [note, setNote] = useState('')
+  const [loaded, setLoaded] = useState(false)
+  const skipSaveRef = useRef(false)
+
+  // Load once after mount, via the house deferred probe: the first render
+  // shows an empty log on both server and client, and saved entries land a
+  // tick later, so hydration matches exactly.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setBook(stored)
+      setLoaded(true)
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  // Persist the whole log once the deferred load has landed; before that, a
+  // save would echo the empty first render back down into storage.
+  useEffect(() => {
+    if (!loaded) return
+    if (skipSaveRef.current) {
+      skipSaveRef.current = false
+      return
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ entries: book }))
+    } catch {
+      /* storage full or blocked; the tab still works, it just won't persist */
+    }
+  }, [book, loaded])
 
   const entries = useMemo(() => {
-    return [...settings.entries].sort((a, b) => b.ts - a.ts)
-  }, [settings.entries])
+    return [...book].sort((a, b) => b.ts - a.ts)
+  }, [book])
 
   const todayKey = toLocalYMD(new Date())
 
@@ -72,15 +151,21 @@ export function PetLogTool() {
       return
     }
     const entry = { id: crypto.randomUUID(), type, note: note.trim(), ts: Date.now() }
-    set({ entries: [...settings.entries, entry] })
+    setBook((prev) => [...prev, entry])
     setNote('')
     toast.success(`${TYPE_LABELS[type]} added`)
-  }, [type, note, settings.entries, set])
+  }, [type, note])
 
   const clearAll = useCallback(() => {
-    set({ entries: [] })
+    skipSaveRef.current = true
+    setBook([])
+    try {
+      window.localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      /* storage blocked; the in-memory clear still happens */
+    }
     toast.success('Pet log cleared')
-  }, [set])
+  }, [])
 
   const exportLog = useCallback(() => {
     if (grouped.length === 0) {

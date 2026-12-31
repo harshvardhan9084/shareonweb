@@ -242,6 +242,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   'hash-file-batch': ListChecks,
   cron: Clock,
   diff: Diff,
+  dices: Dices,
   uuid: Dices,
   'convert-units': Scale,
   lorem: TextQuote,

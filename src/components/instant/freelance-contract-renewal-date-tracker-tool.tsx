@@ -2,7 +2,7 @@
 
 // Contract Renewal Tracker — tracks freelance contract end dates, shows days
 // until expiry with 30/60/90-day alerts, and exports to CSV. All data stays
-// in this tab via localStorage; no server involvement.
+// in this browser via localStorage; no server involvement.
 
 import { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'

@@ -3,14 +3,13 @@
 // Home Maintenance Schedule — track seasonal home tasks with last-done dates.
 // Everything stays in this browser via localStorage; no data is sent anywhere.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Check, Plus, Trash2 } from 'lucide-react'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
-import { useToolSettings } from '@/hooks/use-tool-settings'
 import { safeFilename, downloadBlob } from '@/lib/download'
 
 interface Task {
@@ -20,21 +19,98 @@ interface Task {
   lastDone: string // ISO date
 }
 
-const DEFAULTS = {
-  tasks: [
-    { id: 'gutter', name: 'Clean gutters', intervalDays: 180, lastDone: '' },
-    { id: 'filter', name: 'Replace furnace filter', intervalDays: 90, lastDone: '' },
-    { id: 'smoke', name: 'Test smoke detectors', intervalDays: 30, lastDone: '' },
-    { id: 'hvac', name: 'Service HVAC', intervalDays: 365, lastDone: '' },
-    { id: 'dryer', name: 'Clean dryer vent', intervalDays: 365, lastDone: '' },
-    { id: 'sump', name: 'Test sump pump', intervalDays: 90, lastDone: '' },
-  ] as Task[],
+const DEFAULT_TASKS: Task[] = [
+  { id: 'gutter', name: 'Clean gutters', intervalDays: 180, lastDone: '' },
+  { id: 'filter', name: 'Replace furnace filter', intervalDays: 90, lastDone: '' },
+  { id: 'smoke', name: 'Test smoke detectors', intervalDays: 30, lastDone: '' },
+  { id: 'hvac', name: 'Service HVAC', intervalDays: 365, lastDone: '' },
+  { id: 'dryer', name: 'Clean dryer vent', intervalDays: 365, lastDone: '' },
+  { id: 'sump', name: 'Test sump pump', intervalDays: 90, lastDone: '' },
+]
+
+const STORAGE_KEY = 'kontivo-home-maintenance-v1'
+// Older builds kept the task list inside the settings draft; read it once as
+// a fallback so nobody's schedule is lost in the move to the versioned key.
+const LEGACY_KEY = 'sow-home-maintenance-settings-v1'
+const MAX_TASKS = 100
+
+function parseTask(value: unknown): Task | null {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null
+  const t = value as Record<string, unknown>
+  if (typeof t.id !== 'string' || !/^[\w-]+$/.test(t.id) || t.id.length > 64) return null
+  if (typeof t.name !== 'string' || t.name.length === 0) return null
+  if (typeof t.intervalDays !== 'number' || !Number.isInteger(t.intervalDays) || t.intervalDays < 1 || t.intervalDays > 3650) return null
+  let lastDone = ''
+  if (typeof t.lastDone === 'string' && t.lastDone !== '') {
+    if (t.lastDone.length > 40 || Number.isNaN(new Date(t.lastDone).getTime())) return null
+    lastDone = t.lastDone
+  }
+  return { id: t.id, name: t.name.slice(0, 120), intervalDays: t.intervalDays, lastDone }
+}
+
+function taskListFrom(parsed: unknown): unknown[] | null {
+  if (Array.isArray(parsed)) return parsed
+  if (typeof parsed === 'object' && parsed !== null) {
+    const tasks = (parsed as Record<string, unknown>).tasks
+    if (Array.isArray(tasks)) return tasks
+  }
+  return null
+}
+
+/** Read the schedule back, the house way: validate every field, clamp the
+ *  names, drop tasks whose id, interval or date is not real. The seed list
+ *  only fills in when storage holds nothing valid. */
+function loadStored(): Task[] | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    let list = raw ? taskListFrom(JSON.parse(raw) as unknown) : null
+    if (list === null) {
+      const legacy = window.localStorage.getItem(LEGACY_KEY)
+      if (legacy) list = taskListFrom(JSON.parse(legacy) as unknown)
+    }
+    if (!Array.isArray(list)) return null
+    const seen = new Set<string>()
+    const tasks: Task[] = []
+    for (const item of list.slice(0, MAX_TASKS)) {
+      const task = parseTask(item)
+      if (!task || seen.has(task.id)) continue
+      seen.add(task.id)
+      tasks.push(task)
+    }
+    return tasks
+  } catch {
+    return null
+  }
 }
 
 export function HomeMaintenanceTool() {
-  const [settings, set] = useToolSettings('home-maintenance', DEFAULTS)
+  const [tasks, setTasks] = useState<Task[]>(DEFAULT_TASKS)
   const [newName, setNewName] = useState('')
   const [newInterval, setNewInterval] = useState('180')
+  const [loaded, setLoaded] = useState(false)
+
+  // Load once after mount, via the house deferred probe: the first render
+  // shows the seed list on both server and client, and the stored schedule
+  // replaces it a tick later, so hydration matches exactly.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setTasks(stored)
+      setLoaded(true)
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  // Persist the whole schedule once the deferred load has landed; before
+  // that, a save would echo the seed list back down into storage.
+  useEffect(() => {
+    if (!loaded) return
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ tasks }))
+    } catch {
+      /* storage full or blocked; the tab still works, it just won't persist */
+    }
+  }, [tasks, loaded])
 
   const today = useMemo(() => {
     const d = new Date()
@@ -67,9 +143,9 @@ export function HomeMaintenanceTool() {
   }, [today])
 
   const markDone = useCallback((id: string) => {
-    set({ tasks: settings.tasks.map(t => t.id === id ? { ...t, lastDone: new Date().toISOString() } : t) })
+    setTasks(prev => prev.map(t => t.id === id ? { ...t, lastDone: new Date().toISOString() } : t))
     toast.success('Task marked as done today.')
-  }, [settings.tasks, set])
+  }, [])
 
   const addTask = useCallback(() => {
     const name = newName.trim()
@@ -83,20 +159,20 @@ export function HomeMaintenanceTool() {
       return
     }
     const task: Task = { id: crypto.randomUUID(), name, intervalDays: interval, lastDone: '' }
-    set({ tasks: [...settings.tasks, task] })
+    setTasks(prev => [...prev, task])
     setNewName('')
     toast.success('Task added.')
-  }, [newName, newInterval, settings.tasks, set])
+  }, [newName, newInterval])
 
   const removeTask = useCallback((id: string) => {
-    set({ tasks: settings.tasks.filter(t => t.id !== id) })
+    setTasks(prev => prev.filter(t => t.id !== id))
     toast.success('Task removed.')
-  }, [settings.tasks, set])
+  }, [])
 
   const exportCSV = useCallback(() => {
     const rows = [
       ['Task', 'Interval (days)', 'Last Done', 'Status'],
-      ...settings.tasks.map(t => {
+      ...tasks.map(t => {
         const status = isOverdue(t) ? 'Overdue' : (isDueToday(t) ? 'Due today' : (doneToday(t) ? 'Done today' : 'Up to date'))
         return [t.name, String(t.intervalDays), t.lastDone ? new Date(t.lastDone).toLocaleDateString() : 'Never', status]
       })
@@ -104,7 +180,7 @@ export function HomeMaintenanceTool() {
     const csv = rows.map(r => r.map(c => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n')
     const blob = new Blob([csv], { type: 'text/csv' })
     downloadBlob(blob, safeFilename('home-maintenance-schedule.csv'))
-  }, [settings.tasks, isOverdue, isDueToday, doneToday])
+  }, [tasks, isOverdue, isDueToday, doneToday])
 
   return (
     <div className="space-y-6">
@@ -112,11 +188,11 @@ export function HomeMaintenanceTool() {
 
       <div className="space-y-2">
         <h2 className="text-lg font-semibold">Task list</h2>
-        {settings.tasks.length === 0 ? (
+        {tasks.length === 0 ? (
           <p className="text-sm text-muted-foreground">No tasks yet. Add one below.</p>
         ) : (
           <ul className="space-y-2">
-            {settings.tasks.map(task => {
+            {tasks.map(task => {
               const overdue = isOverdue(task)
               const dueToday = isDueToday(task)
               const done = doneToday(task)

@@ -1,8 +1,11 @@
 'use client'
 
 // Stream Uptime Tracker — tracks elapsed stream time from a start timestamp,
-// with start/stop/reset, optional end-time estimate, and localStorage session stats.
-// All timing uses Date.now() timestamps so it stays accurate in background tabs.
+// with start/stop/reset, optional end-time estimate, and session stats saved
+// to this browser's local storage (kontivo-stream-uptime-tracker-v1). The
+// running timer itself is transient: only the finished-session tallies
+// persist. All timing uses Date.now() timestamps so it stays accurate in
+// background tabs.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
@@ -19,33 +22,27 @@ const DEFAULTS = {
   useTarget: false,
 }
 
-const STORAGE_KEY = 'stream-uptime-stats'
+const STORAGE_KEY = 'kontivo-stream-uptime-tracker-v1'
 
 interface SessionStats {
   sessions: number
   totalMs: number
 }
 
-function loadStats(): SessionStats {
+// Read the tallies back: both counts must be finite non-negative numbers
+// (sessions a whole number) or the book counts as absent.
+function loadStored(): SessionStats | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw) as SessionStats
-      if (typeof parsed.sessions === 'number' && typeof parsed.totalMs === 'number') {
-        return parsed
-      }
-    }
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null
+    const e = parsed as Record<string, unknown>
+    if (typeof e.sessions !== 'number' || !Number.isFinite(e.sessions) || e.sessions < 0 || !Number.isInteger(e.sessions)) return null
+    if (typeof e.totalMs !== 'number' || !Number.isFinite(e.totalMs) || e.totalMs < 0) return null
+    return { sessions: e.sessions, totalMs: e.totalMs }
   } catch {
-    // ignore corrupt storage
-  }
-  return { sessions: 0, totalMs: 0 }
-}
-
-function saveStats(stats: SessionStats) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(stats))
-  } catch {
-    // storage full or unavailable — ignore
+    return null
   }
 }
 
@@ -68,10 +65,39 @@ export function StreamUptimeTrackerTool() {
   const [running, setRunning] = useState(false)
   const [startMs, setStartMs] = useState<number | null>(null)
   const [elapsedMs, setElapsedMs] = useState(0)
-  const [stats, setStats] = useState<SessionStats>(() => loadStats())
+  const [stats, setStats] = useState<SessionStats>({ sessions: 0, totalMs: 0 })
+  const [loaded, setLoaded] = useState(false)
   const [startInput, setStartInput] = useState('')
   const intervalRef = useRef<number | null>(null)
   const startMsRef = useRef<number | null>(null)
+  // Armed by the stats clear: the save effect skips one round so the wiped
+  // key stays dead instead of being immediately rewritten with zero tallies.
+  const skipSaveRef = useRef(false)
+
+  // Load once after mount, via the house deferred probe: the empty first
+  // render keeps SSR and hydration identical, and tallies are only restored
+  // when the key actually holds them.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setStats(stored)
+      setLoaded(true)
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  useEffect(() => {
+    if (!loaded) return
+    if (skipSaveRef.current) {
+      skipSaveRef.current = false
+      return
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stats))
+    } catch {
+      /* storage full or blocked, the tab still works, it just won't persist */
+    }
+  }, [stats, loaded])
 
   const tick = useCallback(() => {
     if (startMsRef.current !== null) {
@@ -120,7 +146,6 @@ export function StreamUptimeTrackerTool() {
       totalMs: stats.totalMs + finalMs,
     }
     setStats(updated)
-    saveStats(updated)
     setRunning(false)
     setStartMs(null)
     setElapsedMs(0)
@@ -138,8 +163,13 @@ export function StreamUptimeTrackerTool() {
   }, [stopTimer])
 
   const handleClearStats = useCallback(() => {
+    skipSaveRef.current = true
+    try {
+      window.localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      /* blocked, the state still clears */
+    }
     setStats({ sessions: 0, totalMs: 0 })
-    saveStats({ sessions: 0, totalMs: 0 })
     toast.success('Stats cleared.')
   }, [])
 

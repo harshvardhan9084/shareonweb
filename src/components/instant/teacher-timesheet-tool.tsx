@@ -2,9 +2,10 @@
 
 // Teacher Timesheet — log teaching hours, prep, and meetings with start/end
 // times. Computes daily/weekly totals, a running average, and a bar chart.
-// All data stays in localStorage on this device; CSV export is generated locally.
+// All entries stay in this browser's local storage (kontivo-teacher-timesheet-v1)
+// on this device; CSV export is generated locally.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -33,6 +34,53 @@ const DEFAULTS = {
 const ACTIVITIES = ['Teaching', 'Prep', 'Meeting', 'Other']
 const SUBJECTS = ['Math', 'English', 'Science', 'History', 'Art', 'PE', 'Music', 'Other']
 
+const STORAGE_KEY = 'kontivo-teacher-timesheet-v1'
+const ID_PATTERN = /^[\w-]+$/
+
+function isHHMM(t: string): boolean {
+  const m = /^(\d{2}):(\d{2})$/.exec(t)
+  if (!m) return false
+  return Number(m[1]) <= 23 && Number(m[2]) <= 59
+}
+
+function isRealDate(d: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(new Date(d).getTime())
+}
+
+// Read the timesheet back: every entry must carry a well-formed id, a real
+// date, a subject and activity the tool knows, HH:MM start and end times,
+// and a finite hour count between 0 and 24, or it is dropped; a book that is
+// not an object with an entries array counts as absent.
+function loadStored(): Entry[] | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null
+    const e = parsed as Record<string, unknown>
+    if (!Array.isArray(e.entries)) return null
+    const seenIds = new Set<string>()
+    const entries: Entry[] = []
+    for (const v of e.entries) {
+      if (typeof v !== 'object' || v === null || Array.isArray(v)) continue
+      const r = v as Record<string, unknown>
+      if (typeof r.date !== 'string' || !isRealDate(r.date)) continue
+      if (typeof r.subject !== 'string' || !SUBJECTS.includes(r.subject)) continue
+      if (typeof r.activity !== 'string' || !ACTIVITIES.includes(r.activity)) continue
+      if (typeof r.start !== 'string' || !isHHMM(r.start)) continue
+      if (typeof r.end !== 'string' || !isHHMM(r.end)) continue
+      if (typeof r.hours !== 'number' || !Number.isFinite(r.hours) || r.hours < 0 || r.hours > 24) continue
+      const rawId = typeof r.id === 'string' && ID_PATTERN.test(r.id) ? r.id.slice(0, 64) : ''
+      const id = rawId !== '' && !seenIds.has(rawId) ? rawId : crypto.randomUUID()
+      seenIds.add(id)
+      entries.push({ id, date: r.date, subject: r.subject, activity: r.activity, start: r.start, end: r.end, hours: r.hours })
+    }
+    return entries
+  } catch {
+    return null
+  }
+}
+
 function toMinutes(t: string): number {
   const [h, m] = t.split(':').map(Number)
   return h * 60 + m
@@ -45,24 +93,40 @@ function durationHours(start: string, end: string): number {
 }
 
 export function TeacherTimesheetTool() {
-  const [entries, setEntries] = useState<Entry[]>(() => {
-    if (typeof window === 'undefined') return []
-    try {
-      const raw = localStorage.getItem('teacher-timesheet-entries')
-      return raw ? (JSON.parse(raw) as Entry[]) : []
-    } catch {
-      return []
-    }
-  })
+  const [entries, setEntries] = useState<Entry[]>([])
   const [settings, set] = useToolSettings('teacher-timesheet', DEFAULTS)
+  const [loaded, setLoaded] = useState(false)
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10))
   const [start, setStart] = useState('08:00')
   const [end, setEnd] = useState('09:00')
+  // Armed by the clear button: the save effect skips one round so the wiped
+  // key stays dead instead of being immediately rewritten with an empty sheet.
+  const skipSaveRef = useRef(false)
 
-  const persist = useCallback((next: Entry[]) => {
-    setEntries(next)
-    localStorage.setItem('teacher-timesheet-entries', JSON.stringify(next))
+  // Load once after mount, via the house deferred probe: the empty first
+  // render keeps SSR and hydration identical, and entries are only restored
+  // when the key actually holds them.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setEntries(stored)
+      setLoaded(true)
+    }, 0)
+    return () => window.clearTimeout(t)
   }, [])
+
+  useEffect(() => {
+    if (!loaded) return
+    if (skipSaveRef.current) {
+      skipSaveRef.current = false
+      return
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ entries }))
+    } catch {
+      /* storage full or blocked, the tab still works, it just won't persist */
+    }
+  }, [entries, loaded])
 
   const addEntry = useCallback(() => {
     if (!date || !start || !end) {
@@ -83,13 +147,23 @@ export function TeacherTimesheetTool() {
       end,
       hours: Math.round(hours * 100) / 100,
     }
-    persist([...entries, entry])
+    setEntries([...entries, entry])
     toast.success('Entry added.')
-  }, [date, start, end, settings, entries, persist])
+  }, [date, start, end, settings, entries])
+
+  const clearAll = useCallback(() => {
+    skipSaveRef.current = true
+    try {
+      window.localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      /* blocked, the state still clears */
+    }
+    setEntries([])
+  }, [])
 
   const deleteEntry = useCallback((id: string) => {
-    persist(entries.filter((e) => e.id !== id))
-  }, [entries, persist])
+    setEntries(entries.filter((e) => e.id !== id))
+  }, [entries])
 
   const totals = useMemo(() => {
     const perDay: Record<string, number> = {}
@@ -217,7 +291,7 @@ export function TeacherTimesheetTool() {
             <Button variant="outline" size="sm" className="min-h-11" onClick={exportCSV}>
               <Download className="mr-2 h-4 w-4" /> CSV
             </Button>
-            <TwoStepClear question="Clear all timesheet entries?" onErase={() => persist([])} />
+            <TwoStepClear question="Clear all timesheet entries?" onErase={clearAll} />
           </div>
         </div>
         <div className="max-h-64 space-y-2 overflow-y-auto">

@@ -2,9 +2,11 @@
 
 // Starter Current Draw — estimate battery drain and starter motor health from
 // cranking voltage, rated current, and crank duration. All math runs locally
-// in this tab; no data is ever sent anywhere.
+// in this tab; the last ten recorded measurements persist in this browser's
+// local storage (kontivo-classic-car-starter-current-draw-v1), and nothing is
+// ever sent anywhere.
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -23,24 +25,74 @@ const DEFAULTS = {
   duration: ''
 }
 
-const HISTORY_KEY = 'classic-car-starter-current-draw-history'
+const STORAGE_KEY = 'kontivo-classic-car-starter-current-draw-v1'
 const MAX_HISTORY = 10
+
+interface HistoryEntry {
+  voltage: number
+  current: number
+  duration: number
+  watts: number
+  ampHours: number
+  healthy: boolean
+}
+
+// Read the measurements back: every entry must carry finite numbers for
+// voltage, current, duration, watts and amp-hours within the ranges the form
+// accepts, plus a real healthy flag, or it is dropped; the list is capped at
+// the newest MAX_HISTORY entries. A book that is not an object with an
+// entries array counts as absent.
+function loadStored(): HistoryEntry[] | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null
+    const e = parsed as Record<string, unknown>
+    if (!Array.isArray(e.entries)) return null
+    const entries: HistoryEntry[] = []
+    for (const v of e.entries.slice(0, MAX_HISTORY)) {
+      if (typeof v !== 'object' || v === null || Array.isArray(v)) continue
+      const r = v as Record<string, unknown>
+      if (typeof r.voltage !== 'number' || !Number.isFinite(r.voltage) || r.voltage <= 0) continue
+      if (typeof r.current !== 'number' || !Number.isFinite(r.current) || r.current <= 0) continue
+      if (typeof r.duration !== 'number' || !Number.isFinite(r.duration) || r.duration < 0) continue
+      if (typeof r.watts !== 'number' || !Number.isFinite(r.watts) || r.watts < 0) continue
+      if (typeof r.ampHours !== 'number' || !Number.isFinite(r.ampHours) || r.ampHours < 0) continue
+      if (typeof r.healthy !== 'boolean') continue
+      entries.push({ voltage: r.voltage, current: r.current, duration: r.duration, watts: r.watts, ampHours: r.ampHours, healthy: r.healthy })
+    }
+    return entries
+  } catch {
+    return null
+  }
+}
 
 export function ClassicCarStarterCurrentDrawTool() {
   const [settings, set] = useToolSettings('classic-car-starter-current-draw', DEFAULTS)
-  const [history, setHistory] = useState<Array<{ voltage: number; current: number; duration: number; watts: number; ampHours: number; healthy: boolean }>>([])
+  const [history, setHistory] = useState<HistoryEntry[]>([])
+  const [loaded, setLoaded] = useState(false)
+
+  // Load once after mount, via the house deferred probe: the empty first
+  // render keeps SSR and hydration identical, and measurements are only
+  // restored when the key actually holds them.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setHistory(stored)
+      setLoaded(true)
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
 
   useEffect(() => {
-    const t = setTimeout(() => {
-      try {
-        const raw = localStorage.getItem(HISTORY_KEY)
-        if (raw) setHistory(JSON.parse(raw))
-      } catch {
-        /* a blocked store means an empty history, never an error */
-      }
-    }, 0)
-    return () => clearTimeout(t)
-  }, [])
+    if (!loaded) return
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ entries: history.slice(0, MAX_HISTORY) }))
+    } catch {
+      /* storage full or blocked, the tab still works, it just won't persist */
+    }
+  }, [history, loaded])
 
   const system = settings.systemVoltage === '6' ? 6 : 12
   const healthyMin = system === 6 ? 4.8 : 9.6
@@ -84,11 +136,6 @@ export function ClassicCarStarterCurrentDrawTool() {
     }
     const next = [entry, ...history].slice(0, MAX_HISTORY)
     setHistory(next)
-    try {
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(next))
-    } catch {
-      // storage full or unavailable — still show results
-    }
     toast.success('Measurement recorded.')
   }, [voltageNum, currentNum, durationNum, parsed, history])
 

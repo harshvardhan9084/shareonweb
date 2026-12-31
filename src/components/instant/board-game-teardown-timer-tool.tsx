@@ -2,9 +2,11 @@
 
 // Board Game Teardown Timer — a stopwatch with preset phases for tearing down
 // a board game. Rings a chime when each phase ends and saves session history
-// to localStorage. All logic runs on this device.
+// to this browser's local storage (kontivo-board-game-teardown-timer-v1); the
+// running timer itself is transient, only finished sessions persist. All
+// logic runs on this device.
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -43,19 +45,44 @@ interface Session {
   totalSeconds: number
 }
 
-const HISTORY_KEY = 'board-game-teardown-timer-history'
+const STORAGE_KEY = 'kontivo-board-game-teardown-timer-v1'
+const MAX_SESSIONS = 20
 
-function loadHistory(): Session[] {
+// Read the history back: every session must carry a non-empty game name and
+// date string, phase rows of name plus finite seconds, and a finite total;
+// sessions that fail are dropped and the list is capped at the newest
+// MAX_SESSIONS entries. A book that is not an object with a sessions array
+// counts as absent.
+function loadStored(): Session[] | null {
   try {
-    const raw = localStorage.getItem(HISTORY_KEY)
-    return raw ? (JSON.parse(raw) as Session[]) : []
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null
+    const e = parsed as Record<string, unknown>
+    if (!Array.isArray(e.sessions)) return null
+    const sessions: Session[] = []
+    for (const v of e.sessions.slice(-MAX_SESSIONS)) {
+      if (typeof v !== 'object' || v === null || Array.isArray(v)) continue
+      const r = v as Record<string, unknown>
+      if (typeof r.game !== 'string' || r.game.length === 0 || typeof r.date !== 'string' || r.date.length === 0) continue
+      if (typeof r.totalSeconds !== 'number' || !Number.isFinite(r.totalSeconds) || r.totalSeconds < 0) continue
+      if (!Array.isArray(r.phases)) continue
+      const phases: Phase[] = []
+      let ok = true
+      for (const p of r.phases.slice(0, 12)) {
+        if (typeof p !== 'object' || p === null || Array.isArray(p)) { ok = false; break }
+        const pr = p as Record<string, unknown>
+        if (typeof pr.name !== 'string' || pr.name.length === 0 || typeof pr.seconds !== 'number' || !Number.isFinite(pr.seconds) || pr.seconds < 0) { ok = false; break }
+        phases.push({ name: pr.name.slice(0, 60), seconds: pr.seconds })
+      }
+      if (!ok || phases.length === 0) continue
+      sessions.push({ game: r.game.slice(0, 120), date: r.date.slice(0, 80), phases, totalSeconds: r.totalSeconds })
+    }
+    return sessions
   } catch {
-    return []
+    return null
   }
-}
-
-function saveHistory(sessions: Session[]) {
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(sessions.slice(-20)))
 }
 
 function chime() {
@@ -78,8 +105,37 @@ export function BoardGameTeardownTimerTool() {
   const [running, setRunning] = useState(false)
   const [currentPhase, setCurrentPhase] = useState(0)
   const [elapsed, setElapsed] = useState(0)
-  const [sessions, setSessions] = useState<Session[]>(() => loadHistory())
+  const [sessions, setSessions] = useState<Session[]>([])
+  const [loaded, setLoaded] = useState(false)
   const [lastSession, setLastSession] = useState<Session | null>(null)
+  // Armed by the history clear: the save effect skips one round so the wiped
+  // key stays dead instead of being immediately rewritten with an empty list.
+  const skipSaveRef = useRef(false)
+
+  // Load once after mount, via the house deferred probe: the empty first
+  // render keeps SSR and hydration identical, and history is only restored
+  // when the key actually holds it.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setSessions(stored)
+      setLoaded(true)
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  useEffect(() => {
+    if (!loaded) return
+    if (skipSaveRef.current) {
+      skipSaveRef.current = false
+      return
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ sessions: sessions.slice(-MAX_SESSIONS) }))
+    } catch {
+      /* storage full or blocked, the tab still works, it just won't persist */
+    }
+  }, [sessions, loaded])
 
   const phases = useMemo(() => {
     const p = PRESETS[settings.preset as keyof typeof PRESETS] ?? PRESETS.standard
@@ -123,11 +179,7 @@ export function BoardGameTeardownTimerTool() {
           }
           setRunning(false)
           setLastSession(session)
-          setSessions((prev) => {
-            const next = [...prev, session]
-            saveHistory(next)
-            return next
-          })
+          setSessions((prev) => [...prev, session])
           toast.success('Teardown complete!')
           return 0
         }
@@ -180,8 +232,13 @@ export function BoardGameTeardownTimerTool() {
   }, [summaryText, lastSession])
 
   const clearHistory = useCallback(() => {
+    skipSaveRef.current = true
+    try {
+      window.localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      /* blocked, the state still clears */
+    }
     setSessions([])
-    saveHistory([])
     toast.success('History cleared.')
   }, [])
 

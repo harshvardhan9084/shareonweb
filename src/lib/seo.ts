@@ -6402,6 +6402,189 @@ export const APP_FAQS: Record<string, Faq[]> = {
       a: 'No. The legacy binary .doc predates the format this tool reads; open the file in Word or a free office suite, save it as .docx, and the conversion works.',
     },
   ],
+
+  // The catch-up round: ten older tools whose pages had no structured FAQs
+  // of their own. Written against each tool's actual behavior.
+  'pdf-page-numbers': [
+    {
+      q: 'Does stamping page numbers change my original file?',
+      a: 'No. The stamped copy is a fresh download written by pdf-lib in your tab, and the file you dropped stays untouched on your device.',
+    },
+    {
+      q: 'Where can the numbers sit on the page?',
+      a: 'Six positions: top or bottom, with left, center or right inside each. Margin and text size are set in real PDF points, and the live preview of your own first page shows the stamp before you commit.',
+    },
+    {
+      q: 'What number formats are supported?',
+      a: 'Four: plain 1, the dash-framed style, Page 1 of N, and 1/N. You can choose the start count, skip the cover, and cap the stamp at the first N pages.',
+    },
+    {
+      q: 'Does anything upload?',
+      a: 'No. The file is read and rewritten entirely in this tab; no server sees it.',
+    },
+  ],
+  'pdf-metadata': [
+    {
+      q: 'What does my PDF say about itself?',
+      a: 'Eight fields are read and shown: title, author, subject, keywords, creator, producer, created and modified, with the page count beside them so you know the file opened whole.',
+    },
+    {
+      q: 'Can I clear the metadata instead of editing it?',
+      a: 'Yes. Each field has its own clear button, and one Blank-all switch produces a copy with the info dictionary emptied.',
+    },
+    {
+      q: 'What date format gets written?',
+      a: 'Real PDF date strings, produced from a plain date or a full timestamp, so readers like Acrobat and Preview parse them correctly.',
+    },
+    {
+      q: 'Is my original file modified?',
+      a: 'No. Save produces a fresh download; the original stays as it was.',
+    },
+  ],
+  'roman-numerals': [
+    {
+      q: 'What range does the converter cover?',
+      a: '1 to 3999, the honest range of standard Roman numerals. Anything outside it is refused with the reason named rather than fudged.',
+    },
+    {
+      q: 'How are invalid numerals handled?',
+      a: 'Strictly. VX, IVI, VV and four-of-a-kind runs are refused, and the parsing follows the six subtractive pairs exactly; the rules table sits beside every result.',
+    },
+    {
+      q: 'Can I convert a whole list at once?',
+      a: 'Yes. Batch mode takes one value per line and converts each line on its own, reporting errors per line instead of failing the list.',
+    },
+    {
+      q: 'Does it work both ways?',
+      a: 'Yes. Numbers to Roman and Roman to numbers, live as you type, with copy buttons on every row.',
+    },
+  ],
+  'transfer-time': [
+    {
+      q: 'Why does my download take longer than the answer says?',
+      a: 'The tool states the caveat itself: the clock is best case. Real throughput varies with congestion, disk and the server on the other end, and protocol overhead is not modeled.',
+    },
+    {
+      q: 'What is the MB-versus-Mb trap?',
+      a: 'File sizes are in bytes (MB, GB) while connection speeds are usually advertised in bits (Mb, Gbit). One byte is eight bits, so an 8 in the wrong place is a factor-of-eight error; the tool labels both sides.',
+    },
+    {
+      q: 'Which units can I use?',
+      a: 'Bytes through terabytes (decimal, stated) and bits per second through gigabits per second. The reference table shows common sizes at your current speed.',
+    },
+    {
+      q: 'Does the answer come in plain words too?',
+      a: 'Yes: a precise clock figure plus the same estimate written as a sentence, so you can quote either.',
+    },
+  ],
+  'screen-info': [
+    {
+      q: 'What does the tool read from my device?',
+      a: 'Screen and viewport sizes, device pixel ratio, the physical-pixel wallpaper hint, color depth, orientation, touch support, online state, and platform, language, timezone, CPU cores and device memory where the browser exposes them.',
+    },
+    {
+      q: 'Is any of it stored or sent anywhere?',
+      a: 'No. Values read after mount, update live, and are stored nowhere; the page says so itself. Nothing leaves the device.',
+    },
+    {
+      q: 'Why do the numbers change when I resize or zoom?',
+      a: 'Because the readout is live. Viewport and zoom changes flow straight into the panel, which is exactly what makes it useful for checking media queries.',
+    },
+    {
+      q: 'What is the copy button for?',
+      a: 'One tap copies the whole report, formatted for pasting into a support ticket or a bug report.',
+    },
+  ],
+  'color-blind': [
+    {
+      q: 'Which conditions are simulated?',
+      a: 'Three cone conditions and grayscale: protanopia, deuteranopia and tritanopia, each shown beside your original image.',
+    },
+    {
+      q: 'Is the simulation medically accurate?',
+      a: 'No, and the page says so every time. It is per-pixel matrix math on the Canvas, a good approximation for checking contrast and color choices, not a clinical model.',
+    },
+    {
+      q: 'Does my image get uploaded?',
+      a: 'No. The pixels are read and rewritten in this tab, panel by panel; nothing leaves your device.',
+    },
+    {
+      q: 'Can I save the simulated versions?',
+      a: 'Yes. Every panel downloads as a full-size PNG, so you can compare them side by side elsewhere.',
+    },
+  ],
+  'csv-view': [
+    {
+      q: 'Which files can it open?',
+      a: 'CSV, TSV and semicolon- or pipe-separated text. The delimiter is detected from the file itself and the choice is shown, with an override if detection ever guesses wrong.',
+    },
+    {
+      q: 'What about quoted fields and commas inside cells?',
+      a: 'Parsing follows the RFC 4180 rules: quoted fields, doubled quotes, embedded commas and multi-line cells all survive intact.',
+    },
+    {
+      q: 'Is there a file size limit?',
+      a: 'Yes, 60 MB, stated on the page. A browser tab parsing a gigabyte is a hang, not a feature; the cap keeps the tool honest and responsive.',
+    },
+    {
+      q: 'Can I sort and search the table?',
+      a: 'Yes. Any column sorts, numeric columns numerically and everything else alphabetically; search runs across every cell, and rows paginate 100 at a time.',
+    },
+  ],
+  'aspect-ratio': [
+    {
+      q: 'What can I do without uploading a file?',
+      a: 'Everything. Simplify a ratio with real GCD reduction, resize with the lock on, fit inside or cover a target box, and read the decimal ratio. It is pure arithmetic on this device.',
+    },
+    {
+      q: 'How does the locked resize handle rounding?',
+      a: 'Enter a width, height or scale percent and the missing side is solved; the rounding is stated rather than hidden.',
+    },
+    {
+      q: 'Are there presets?',
+      a: 'The working set: 1:1, 5:4, 4:3, 3:2, 16:10, 16:9, 21:9, 2:1 and 3:1, plus the portrait reverses, one tap each.',
+    },
+    {
+      q: 'What is the difference between contain and cover?',
+      a: 'Contain fits the undistorted image inside the box with letterboxing; cover fills the box completely and crops the overflow. Both are computed against your target dimensions.',
+    },
+  ],
+  'subnet-calc': [
+    {
+      q: 'What notation does it accept?',
+      a: 'ip/prefix, an IP with a dotted subnet mask, or a wildcard mask, in either order of notation, and it names what it parsed before showing results.',
+    },
+    {
+      q: 'What does it compute?',
+      a: 'Network, broadcast, wildcard mask, first and last usable hosts, total and usable counts, plus a binary breakdown of address, mask, network and broadcast, dotted per octet.',
+    },
+    {
+      q: 'How are /31 and /32 handled?',
+      a: 'By their RFCs instead of a formula that lies: a point-to-point link with two addresses and a single-host route, exactly as the standards define them.',
+    },
+    {
+      q: 'Can it split a subnet for me?',
+      a: 'Yes. Set a larger prefix and the child subnets are listed, capped at 256 with the cap stated, and RFC range flags (private, loopback, link-local, CGNAT, multicast, public) are marked for each input.',
+    },
+  ],
+  keycode: [
+    {
+      q: 'What does the tool show for each key?',
+      a: 'The real KeyboardEvent readout: key, code, keyCode, location, repeat and isComposing, with modifier chords rendered the way a shortcut handler parses them.',
+    },
+    {
+      q: 'Why do some keys move focus instead of logging?',
+      a: 'Tab, space and friends are browser-reserved. Capture mode, off by default, catches them, and the page names the keys it still cannot intercept.',
+    },
+    {
+      q: 'Is the log kept anywhere?',
+      a: 'No. The log of your last twenty presses lives in the tab and disappears with it; nothing is stored.',
+    },
+    {
+      q: 'What is it useful for?',
+      a: 'Comparing keyboards, checking what a game or editor actually receives, and building bug reports; the copyable log carries the exact sequence.',
+    },
+  ],
   ...M1_SEO_FAQS,
 }
 

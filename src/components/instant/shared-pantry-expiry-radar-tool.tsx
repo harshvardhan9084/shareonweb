@@ -4,7 +4,7 @@
 // Everything stays on this device: items are stored in localStorage and
 // exported via CSV or clipboard text. No server, no upload.
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -49,20 +49,87 @@ function urgencyColor(days: number): string {
   return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100'
 }
 
+const STORAGE_KEY = 'kontivo-shared-pantry-expiry-radar-v1'
+// The pre-wire build saved under a bare key; kept as a read-only fallback so
+// existing pantries survive the move to the versioned key.
+const LEGACY_KEY = 'shared-pantry-expiry-radar-items'
+const MAX_ITEMS = 500
+
+function isYMD(value: unknown): value is string {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(new Date(`${value}T00:00:00`).getTime())
+}
+
+/** Read the pantry back, the house way: validate every field, drop items
+ *  whose id, name, date or flags are not real, clamp the free text. */
+function loadStored(): PantryItem[] | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    const list = Array.isArray(parsed)
+      ? parsed
+      : (typeof parsed === 'object' && parsed !== null && Array.isArray((parsed as Record<string, unknown>).items)
+        ? (parsed as Record<string, unknown>).items
+        : null)
+    if (!Array.isArray(list)) return null
+    const items: PantryItem[] = []
+    for (const item of list.slice(0, MAX_ITEMS)) {
+      if (typeof item !== 'object' || item === null || Array.isArray(item)) continue
+      const p = item as Record<string, unknown>
+      if (typeof p.id !== 'string' || p.id.length === 0 || p.id.length > 64) continue
+      if (typeof p.name !== 'string' || p.name.length === 0) continue
+      if (!isYMD(p.date)) continue
+      if (p.dateType !== 'expiry' && p.dateType !== 'opened') continue
+      if (p.status !== 'active' && p.status !== 'finished' && p.status !== 'restocked') continue
+      items.push({
+        id: p.id,
+        name: p.name.slice(0, 120),
+        date: p.date,
+        dateType: p.dateType,
+        owner: typeof p.owner === 'string' ? p.owner.slice(0, 40) : '',
+        volume: typeof p.volume === 'string' ? p.volume.slice(0, 40) : '',
+        status: p.status,
+        traveledOwner: p.traveledOwner === true,
+      })
+    }
+    return items
+  } catch {
+    return null
+  }
+}
+
 export function SharedPantryExpiryRadarTool() {
   const [items, setItems] = useState<PantryItem[]>([])
+  const [loaded, setLoaded] = useState(false)
+  const skipSaveRef = useRef(false)
 
+  // Load once after mount, via the house deferred probe: the first render
+  // shows an empty list on both server and client, and saved items land a
+  // tick later, so hydration matches exactly.
   useEffect(() => {
-    const t = setTimeout(() => {
-      try {
-        const raw = localStorage.getItem('shared-pantry-expiry-radar-items')
-        if (raw) setItems(JSON.parse(raw) as PantryItem[])
-      } catch {
-        /* a blocked store means an empty list, never an error */
-      }
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setItems(stored)
+      setLoaded(true)
     }, 0)
-    return () => clearTimeout(t)
+    return () => window.clearTimeout(t)
   }, [])
+
+  // Persist the whole pantry once the deferred load has landed; before that,
+  // a save would echo the empty first render back down into storage.
+  useEffect(() => {
+    if (!loaded) return
+    if (skipSaveRef.current) {
+      skipSaveRef.current = false
+      return
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ items }))
+    } catch {
+      /* storage full or blocked; the tab still works, it just won't persist */
+    }
+  }, [items, loaded])
+
   const [name, setName] = useState('')
   const [date, setDate] = useState('')
   const [dateType, setDateType] = useState<'expiry' | 'opened'>('expiry')
@@ -70,15 +137,6 @@ export function SharedPantryExpiryRadarTool() {
   const [volume, setVolume] = useState('')
   const [traveledOwner, setTraveledOwner] = useState(false)
   const [settings, set] = useToolSettings('shared-pantry-expiry-radar', DEFAULTS)
-
-  const persist = useCallback((next: PantryItem[]) => {
-    setItems(next)
-    try {
-      localStorage.setItem('shared-pantry-expiry-radar-items', JSON.stringify(next))
-    } catch {
-      // storage full — still keep in-memory state
-    }
-  }, [])
 
   const addItem = useCallback(() => {
     const trimmed = name.trim()
@@ -100,22 +158,32 @@ export function SharedPantryExpiryRadarTool() {
       status: 'active',
       traveledOwner,
     }
-    persist([...items, item])
+    setItems([...items, item])
     setName('')
     setDate('')
     setVolume('')
     setTraveledOwner(false)
     toast.success(`Added ${trimmed}.`)
-  }, [name, date, dateType, owner, volume, traveledOwner, items, persist])
+  }, [name, date, dateType, owner, volume, traveledOwner, items])
 
   const mark = useCallback((id: string, status: 'finished' | 'restocked') => {
-    persist(items.map(i => i.id === id ? { ...i, status } : i))
+    setItems(items.map(i => i.id === id ? { ...i, status } : i))
     toast.success(status === 'finished' ? 'Marked finished.' : 'Marked restocked.')
-  }, [items, persist])
+  }, [items])
 
   const remove = useCallback((id: string) => {
-    persist(items.filter(i => i.id !== id))
-  }, [items, persist])
+    setItems(items.filter(i => i.id !== id))
+  }, [items])
+
+  const clearAll = useCallback(() => {
+    skipSaveRef.current = true
+    setItems([])
+    try {
+      window.localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      /* storage blocked; the in-memory clear still happens */
+    }
+  }, [])
 
   const sorted = useMemo(() => {
     return [...items]
@@ -262,7 +330,7 @@ export function SharedPantryExpiryRadarTool() {
         </Button>
         <TwoStepClear
           question="Clear all pantry items?"
-          onErase={() => persist([])}
+          onErase={clearAll}
           className="min-h-11"
           confirmLabel="Clear all"
         />

@@ -3,7 +3,7 @@
 // Prayer Request Log — keep a simple, private log of prayer requests
 // with status tracking, filtering, and export. All data stays in localStorage.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -40,40 +40,90 @@ type RequestItem = {
   status: 'new' | 'prayed' | 'answered'
 }
 
-const STORAGE_KEY = 'prayer-request-log-items'
+const STORAGE_KEY = 'kontivo-prayer-request-log-v1'
+// The pre-wire build saved under a bare key; kept as a read-only fallback so
+// existing requests survive the move to the versioned key.
+const LEGACY_KEY = 'prayer-request-log-items'
+const MAX_ITEMS = 500
 
-function loadItems(): RequestItem[] {
-  if (typeof window === 'undefined') return []
+function isYMD(value: unknown): value is string {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(new Date(`${value}T00:00:00`).getTime())
+}
+
+/** Read the log back, the house way: validate every field, drop requests
+ *  whose id, date or status is not real, clamp the free-text fields. */
+function loadStored(): RequestItem[] | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return []
-    return parsed.filter((item): item is RequestItem =>
-      item && typeof item === 'object' &&
-      typeof item.id === 'string' &&
-      typeof item.date === 'string' &&
-      typeof item.name === 'string' &&
-      typeof item.category === 'string' &&
-      typeof item.request === 'string' &&
-      (item.status === 'new' || item.status === 'prayed' || item.status === 'answered')
-    )
+    const raw = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    const list = Array.isArray(parsed)
+      ? parsed
+      : (typeof parsed === 'object' && parsed !== null && Array.isArray((parsed as Record<string, unknown>).items)
+        ? (parsed as Record<string, unknown>).items
+        : null)
+    if (!Array.isArray(list)) return null
+    const items: RequestItem[] = []
+    for (const item of list.slice(0, MAX_ITEMS)) {
+      if (typeof item !== 'object' || item === null || Array.isArray(item)) continue
+      const r = item as Record<string, unknown>
+      if (typeof r.id !== 'string' || r.id.length === 0 || r.id.length > 64) continue
+      if (!isYMD(r.date)) continue
+      if (r.status !== 'new' && r.status !== 'prayed' && r.status !== 'answered') continue
+      items.push({
+        id: r.id,
+        date: r.date,
+        name: typeof r.name === 'string' ? r.name.slice(0, 120) : '',
+        category: typeof r.category === 'string' ? r.category.slice(0, 80) : '',
+        request: typeof r.request === 'string' ? r.request.slice(0, 2000) : '',
+        status: r.status,
+      })
+    }
+    return items
   } catch {
-    return []
+    return null
   }
 }
 
 export function PrayerRequestLogTool() {
-  const [items, setItems] = useState<RequestItem[]>(loadItems)
+  const [items, setItems] = useState<RequestItem[]>([])
+  const [loaded, setLoaded] = useState(false)
+  const skipSaveRef = useRef(false)
   const [name, setName] = useState('')
   const [category, setCategory] = useState('')
   const [requestText, setRequestText] = useState('')
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10))
   const [settings, set] = useToolSettings('prayer-request-log', DEFAULTS)
 
+  // Load once after mount, via the house deferred probe: the first render
+  // shows an empty timeline on both server and client, and saved requests
+  // land a tick later, so hydration matches exactly.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setItems(stored)
+      setLoaded(true)
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  // Persist the whole log once the deferred load has landed; before that, a
+  // save would echo the empty first render back down into storage.
+  useEffect(() => {
+    if (!loaded) return
+    if (skipSaveRef.current) {
+      skipSaveRef.current = false
+      return
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ items }))
+    } catch {
+      /* storage full or blocked; the tab still works, it just won't persist */
+    }
+  }, [items, loaded])
+
   const saveItems = useCallback((next: RequestItem[]) => {
     setItems(next)
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
   }, [])
 
   const addItem = useCallback(() => {
@@ -174,7 +224,13 @@ export function PrayerRequestLogTool() {
           <Button onClick={addItem} className="min-h-11">Add Request</Button>
           <TwoStepClear
             onErase={() => {
+              skipSaveRef.current = true
               saveItems([])
+              try {
+                window.localStorage.removeItem(STORAGE_KEY)
+              } catch {
+                /* storage blocked; the in-memory clear still happens */
+              }
               toast.success('All requests cleared.')
             }}
             question="Clear all prayer requests?"

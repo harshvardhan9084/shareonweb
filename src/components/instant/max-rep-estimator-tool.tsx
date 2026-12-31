@@ -4,7 +4,7 @@
 // Epley and Brzycki formulas, saves lift history, and generates shareable
 // summaries. All data stays in this browser via localStorage.
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -35,20 +35,79 @@ function computeBrzycki(weight: number, reps: number): number {
   return weight * (36 / (37 - reps))
 }
 
+const STORAGE_KEY = 'kontivo-max-rep-estimator-v1'
+// Older builds saved the history under a bare key; kept as a read-only
+// fallback so existing lift logs survive the move to the versioned key.
+const LEGACY_KEY = 'max-rep-history'
+const MAX_LIFTS = 100
+
+function parseLift(value: unknown): LiftRecord | null {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null
+  const l = value as Record<string, unknown>
+  if (typeof l.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(l.date) || Number.isNaN(new Date(`${l.date}T00:00:00`).getTime())) return null
+  if (typeof l.weight !== 'number' || !Number.isFinite(l.weight) || l.weight <= 0 || l.weight > 10000) return null
+  if (typeof l.reps !== 'number' || !Number.isInteger(l.reps) || l.reps < 1 || l.reps > 36) return null
+  if (typeof l.epley !== 'number' || !Number.isFinite(l.epley) || l.epley < 0) return null
+  if (typeof l.brzycki !== 'number' || !Number.isFinite(l.brzycki) || l.brzycki < 0) return null
+  return { date: l.date, weight: l.weight, reps: l.reps, epley: l.epley, brzycki: l.brzycki }
+}
+
+/** Read the lift history back, the house way: exercise names must be ones
+ *  the tool offers, every lift must be a real dated set inside the same
+ *  bounds the form enforces, and each log keeps only its newest 100 sets. */
+function loadStored(): Record<string, LiftRecord[]> | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null
+    const history: Record<string, LiftRecord[]> = {}
+    for (const [exercise, lifts] of Object.entries(parsed).slice(0, EXERCISES.length)) {
+      if (!EXERCISES.includes(exercise) || !Array.isArray(lifts)) continue
+      const valid = lifts.map(parseLift).filter((l): l is LiftRecord => l !== null).slice(-MAX_LIFTS)
+      if (valid.length > 0) history[exercise] = valid
+    }
+    return history
+  } catch {
+    return null
+  }
+}
+
 export function MaxRepEstimatorTool() {
   const [weight, setWeight] = useState('')
   const [reps, setReps] = useState('')
   const [result, setResult] = useState<{ epley: number; brzycki: number; min: number; max: number } | null>(null)
-  const [history, setHistory] = useState<Record<string, LiftRecord[]>>(() => {
-    if (typeof window === 'undefined') return {}
-    try {
-      const raw = localStorage.getItem('max-rep-history')
-      return raw ? JSON.parse(raw) : {}
-    } catch {
-      return {}
-    }
-  })
+  const [history, setHistory] = useState<Record<string, LiftRecord[]>>({})
+  const [loaded, setLoaded] = useState(false)
+  const skipSaveRef = useRef(false)
   const [settings, set] = useToolSettings('max-rep-estimator', DEFAULTS)
+
+  // Load once after mount, via the house deferred probe: the first render
+  // shows an empty history on both server and client, and saved lifts land
+  // a tick later, so hydration matches exactly.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setHistory(stored)
+      setLoaded(true)
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  // Persist the whole history once the deferred load has landed; before
+  // that, a save would echo the empty first render back down into storage.
+  useEffect(() => {
+    if (!loaded) return
+    if (skipSaveRef.current) {
+      skipSaveRef.current = false
+      return
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(history))
+    } catch {
+      /* storage full or blocked; the tab still works, it just won't persist */
+    }
+  }, [history, loaded])
 
   const calculate = useCallback(() => {
     const w = parseFloat(weight)
@@ -90,7 +149,6 @@ export function MaxRepEstimatorTool() {
       [key]: [...(history[key] || []), record],
     }
     setHistory(updated)
-    localStorage.setItem('max-rep-history', JSON.stringify(updated))
     toast.success('Lift saved to history.')
   }, [result, weight, reps, history, settings.exercise])
 
@@ -114,8 +172,13 @@ export function MaxRepEstimatorTool() {
   }, [result, weight, reps, settings.exercise])
 
   const clearHistory = useCallback(() => {
+    skipSaveRef.current = true
     setHistory({})
-    localStorage.removeItem('max-rep-history')
+    try {
+      window.localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      /* storage blocked; the in-memory clear still happens */
+    }
     toast.success('History cleared.')
   }, [])
 

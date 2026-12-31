@@ -2,10 +2,11 @@
 
 // Toddler Milestone Bingo — a 5x5 grid of 18-36 month developmental milestones.
 // Tap cells to mark them complete; the summary updates live. Multiple children's
-// boards are saved in localStorage and each can be exported as a printable PNG.
+// boards are saved in this browser's local storage (kontivo-toddler-milestone-bingo-v1)
+// and each can be exported as a printable PNG.
 // All logic runs on-device with Canvas and localStorage — no network calls.
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -13,7 +14,6 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { DownloadAllButton, PrivacyStrip } from '@/components/instant/instant-kit'
 import { TwoStepClear } from '@/components/instant/two-step-clear'
-import { useToolSettings } from '@/hooks/use-tool-settings'
 import { downloadBlob, safeFilename } from '@/lib/download'
 import { cn } from '@/lib/utils'
 
@@ -25,18 +25,80 @@ const MILESTONES = [
   'Says 50+ words', 'Pedals a tricycle', 'Uses 3-word sentences', 'Sorts by color and shape', 'Washes and dries hands'
 ]
 
-const DEFAULTS = { children: [] as { id: string; name: string; done: boolean[] }[] }
+const STORAGE_KEY = 'kontivo-toddler-milestone-bingo-v1'
+const NAME_CAP = 60
+
+interface Child {
+  id: string
+  name: string
+  done: boolean[]
+}
 
 function makeBoard(): boolean[] {
   return Array(MILESTONES.length).fill(false)
 }
 
+// Read the boards back: every child must carry a well-formed id, a non-empty
+// name of sane length, and a boolean row aligned to the milestone list
+// (short rows are padded false, long rows trimmed); a child that fails is
+// dropped, and a book that is not an object with a children array counts as
+// absent.
+function loadStored(): Child[] | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null
+    const e = parsed as Record<string, unknown>
+    if (!Array.isArray(e.children)) return null
+    const seenIds = new Set<string>()
+    const children: Child[] = []
+    for (const v of e.children) {
+      if (typeof v !== 'object' || v === null || Array.isArray(v)) continue
+      const r = v as Record<string, unknown>
+      if (typeof r.name !== 'string' || r.name.length === 0) continue
+      if (!Array.isArray(r.done)) continue
+      const rawId = typeof r.id === 'string' && /^[\w-]+$/.test(r.id) ? r.id.slice(0, 64) : ''
+      const id = rawId !== '' && !seenIds.has(rawId) ? rawId : crypto.randomUUID()
+      seenIds.add(id)
+      const done = r.done.slice(0, MILESTONES.length).map((b) => b === true)
+      while (done.length < MILESTONES.length) done.push(false)
+      children.push({ id, name: r.name.slice(0, NAME_CAP), done })
+    }
+    return children
+  } catch {
+    return null
+  }
+}
+
 export function ToddlerMilestoneBingoTool() {
-  const [settings, set] = useToolSettings('toddler-milestone-bingo', DEFAULTS)
+  const [children, setChildren] = useState<Child[]>([])
   const [activeId, setActiveId] = useState('')
   const [newName, setNewName] = useState('')
+  const [loaded, setLoaded] = useState(false)
 
-  const active = settings.children.find((c) => c.id === activeId) || settings.children[0]
+  const active = children.find((c) => c.id === activeId) || children[0]
+
+  // Load once after mount, via the house deferred probe: the empty first
+  // render keeps SSR and hydration identical, and boards are only restored
+  // when the key actually holds them.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setChildren(stored)
+      setLoaded(true)
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  useEffect(() => {
+    if (!loaded) return
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ children }))
+    } catch {
+      /* storage full or blocked, the tab still works, it just won't persist */
+    }
+  }, [children, loaded])
 
   const addChild = useCallback(() => {
     const name = newName.trim()
@@ -45,32 +107,32 @@ export function ToddlerMilestoneBingoTool() {
       return
     }
     const child = { id: crypto.randomUUID(), name, done: makeBoard() }
-    set({ children: [...settings.children, child] })
+    setChildren([...children, child])
     setActiveId(child.id)
     setNewName('')
     toast.success(`${name}'s board added`)
-  }, [newName, settings.children, set])
+  }, [newName, children])
 
   const toggleCell = useCallback((index: number) => {
     if (!active) return
     const done = [...active.done]
     done[index] = !done[index]
-    set({ children: settings.children.map((c) => (c.id === active.id ? { ...c, done } : c)) })
-  }, [active, settings.children, set])
+    setChildren(children.map((c) => (c.id === active.id ? { ...c, done } : c)))
+  }, [active, children])
 
   const resetBoard = useCallback(() => {
     if (!active) return
-    set({ children: settings.children.map((c) => (c.id === active.id ? { ...c, done: makeBoard() } : c)) })
+    setChildren(children.map((c) => (c.id === active.id ? { ...c, done: makeBoard() } : c)))
     toast.success(`${active.name}'s board reset`)
-  }, [active, settings.children, set])
+  }, [active, children])
 
   const removeChild = useCallback(() => {
     if (!active) return
-    const remaining = settings.children.filter((c) => c.id !== active.id)
-    set({ children: remaining })
+    const remaining = children.filter((c) => c.id !== active.id)
+    setChildren(remaining)
     setActiveId(remaining[0]?.id || '')
     toast.success(`${active.name} removed`)
-  }, [active, settings.children, set])
+  }, [active, children])
 
   const exportSnapshot = useCallback(() => {
     if (!active) return
@@ -149,14 +211,14 @@ export function ToddlerMilestoneBingoTool() {
         </div>
         <Button onClick={addChild} className="min-h-11">Add child</Button>
       </div>
-      {settings.children.length > 0 && (
+      {children.length > 0 && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <Select value={active?.id || ''} onValueChange={setActiveId}>
             <SelectTrigger id="child-select" className="min-h-11 w-full sm:w-56">
               <SelectValue placeholder="Select child" />
             </SelectTrigger>
             <SelectContent>
-              {settings.children.map((c) => (
+              {children.map((c) => (
                 <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
               ))}
             </SelectContent>

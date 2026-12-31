@@ -34,27 +34,75 @@ function todayStr(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }
 
-function loadPlants(): Plant[] {
-  if (typeof window === 'undefined') return []
+const STORAGE_KEY = 'kontivo-plant-watering-v1'
+// The pre-wire build saved under a bare key; kept as a read-only fallback so
+// existing schedules survive the move to the versioned key.
+const LEGACY_KEY = 'plant-watering-plants'
+const MAX_PLANTS = 200
+
+function isYMD(value: unknown): value is string {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(new Date(`${value}T00:00:00`).getTime())
+}
+
+/** Read the schedule back, the house way: validate every field, drop plants
+ *  whose id, interval or last-watered date is not real, clamp the names. */
+function loadStored(): Plant[] | null {
   try {
-    const raw = localStorage.getItem('plant-watering-plants')
-    if (!raw) return []
-    const parsed = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return []
-    return parsed.filter((p): p is Plant => p && typeof p.id === 'string' && typeof p.name === 'string' && typeof p.interval === 'number' && typeof p.lastWatered === 'string')
+    const raw = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    const list = Array.isArray(parsed)
+      ? parsed
+      : (typeof parsed === 'object' && parsed !== null && Array.isArray((parsed as Record<string, unknown>).plants)
+        ? (parsed as Record<string, unknown>).plants
+        : null)
+    if (!Array.isArray(list)) return null
+    const seen = new Set<string>()
+    const plants: Plant[] = []
+    for (const item of list.slice(0, MAX_PLANTS)) {
+      if (typeof item !== 'object' || item === null || Array.isArray(item)) continue
+      const p = item as Record<string, unknown>
+      if (typeof p.id !== 'string' || p.id.length === 0 || p.id.length > 64 || seen.has(p.id)) continue
+      if (typeof p.name !== 'string' || p.name.length === 0) continue
+      if (typeof p.interval !== 'number' || !Number.isInteger(p.interval) || p.interval < 1 || p.interval > 3650) continue
+      if (!isYMD(p.lastWatered)) continue
+      seen.add(p.id)
+      plants.push({ id: p.id, name: p.name.slice(0, 100), interval: p.interval, lastWatered: p.lastWatered })
+    }
+    return plants
   } catch {
-    return []
+    return null
   }
 }
 
 export function PlantWateringTool() {
-  const [plants, setPlants] = useState<Plant[]>(loadPlants)
+  const [plants, setPlants] = useState<Plant[]>([])
+  const [loaded, setLoaded] = useState(false)
   const [name, setName] = useState('')
   const [settings, set] = useToolSettings('plant-watering', DEFAULTS)
 
+  // Load once after mount, via the house deferred probe: the first render
+  // shows an empty list on both server and client, and saved plants land a
+  // tick later, so hydration matches exactly.
   useEffect(() => {
-    localStorage.setItem('plant-watering-plants', JSON.stringify(plants))
-  }, [plants])
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setPlants(stored)
+      setLoaded(true)
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  // Persist the whole schedule once the deferred load has landed; before
+  // that, a save would echo the empty first render back down into storage.
+  useEffect(() => {
+    if (!loaded) return
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ plants }))
+    } catch {
+      /* storage full or blocked; the tab still works, it just won't persist */
+    }
+  }, [plants, loaded])
 
   const addPlant = useCallback(() => {
     const trimmed = name.trim()

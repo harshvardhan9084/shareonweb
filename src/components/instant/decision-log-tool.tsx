@@ -42,27 +42,70 @@ function initialDecisions(): Decision[] {
   return [sample]
 }
 
-export function DecisionLogTool() {
-  const [decisions, setDecisions] = useState<Decision[]>(initialDecisions)
+const STORAGE_KEY = 'kontivo-decision-log-v1'
 
-  useEffect(() => {
-    const t = setTimeout(() => {
-      try {
-        const raw = localStorage.getItem('decision-log-entries')
-        if (raw) setDecisions(JSON.parse(raw) as Decision[])
-      } catch {
-        /* a blocked store keeps the sample entry, never an error */
-      }
-    }, 0)
-    return () => clearTimeout(t)
-  }, [])
+/** Read the key back, the house way: validate every field, drop entries
+ *  with no title text or an unparseable date; clamp the text fields to
+ *  sane lengths. An entry kept is an entry the tool can render whole.
+ *  Anything structurally off returns null and the sample log stays up.
+ *  An empty list is a real cleared book and comes back as one. */
+function loadStored(): Decision[] | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return null
+    const list: unknown[] = parsed
+    const decisions: Decision[] = []
+    for (const e of list) {
+      if (typeof e !== 'object' || e === null || Array.isArray(e)) continue
+      const r = e as Record<string, unknown>
+      const title = typeof r.title === 'string' ? r.title.slice(0, 120) : ''
+      const date = typeof r.date === 'string' && !Number.isNaN(new Date(r.date).getTime()) ? r.date : ''
+      if (title === '' || date === '') continue
+      decisions.push({
+        id: typeof r.id === 'string' && r.id !== '' ? r.id.slice(0, 64) : crypto.randomUUID(),
+        title,
+        context: typeof r.context === 'string' ? r.context.slice(0, 2000) : '',
+        options: typeof r.options === 'string' ? r.options.slice(0, 2000) : '',
+        outcome: typeof r.outcome === 'string' ? r.outcome.slice(0, 2000) : '',
+        date,
+      })
+    }
+    return decisions
+  } catch {
+    return null
+  }
+}
+
+export function DecisionLogTool() {
+  // Sample entry on both server and client for the first render; the stored
+  // log replaces it after mount when the key holds one — stored wins when
+  // present, and a cleared book (an empty list) stays cleared.
+  const [decisions, setDecisions] = useState<Decision[]>(initialDecisions)
+  const [loaded, setLoaded] = useState(false)
 
   const [settings, set] = useToolSettings('decision-log', DEFAULTS)
 
-  const persist = useCallback((next: Decision[]) => {
-    setDecisions(next)
-    localStorage.setItem('decision-log-entries', JSON.stringify(next))
+  // Load once after mount, via the house deferred probe: the empty first
+  // render keeps SSR and hydration identical.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setDecisions(stored)
+      setLoaded(true)
+    }, 0)
+    return () => window.clearTimeout(t)
   }, [])
+
+  useEffect(() => {
+    if (!loaded) return
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(decisions))
+    } catch {
+      /* storage full or blocked — the tab still works, it just won't persist */
+    }
+  }, [decisions, loaded])
 
   const addDecision = useCallback(() => {
     const title = settings.title.trim()
@@ -84,10 +127,10 @@ export function DecisionLogTool() {
       date: new Date().toISOString(),
     }
 
-    persist([entry, ...decisions])
+    setDecisions([entry, ...decisions])
     set({ title: '', context: '', options: '', outcome: '' })
     toast.success('Decision added to your log.')
-  }, [settings, decisions, persist, set])
+  }, [settings, decisions, set])
 
   const downloadLog = useCallback(() => {
     if (decisions.length === 0) {
@@ -99,9 +142,11 @@ export function DecisionLogTool() {
   }, [decisions])
 
   const clearAll = useCallback(() => {
-    persist([])
+    // The empty book is written back (not removed) so a cleared log stays
+    // cleared on reload instead of the sample entry resurfacing.
+    setDecisions([])
     toast.success('Log cleared.')
-  }, [persist])
+  }, [])
 
   return (
     <div className="space-y-4">

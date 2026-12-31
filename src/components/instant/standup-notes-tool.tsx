@@ -1,9 +1,10 @@
 'use client'
 
 // Standup Notes — daily standup note scaffolding with yesterday/today/blocks.
-// Everything runs in this tab; drafts persist in local storage only.
+// Everything runs in this tab; the draft persists in this browser's local
+// storage only, under the key kontivo-standup-notes-v1.
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -14,38 +15,64 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 const DEFAULTS = {}
 
+const STORAGE_KEY = 'kontivo-standup-notes-v1'
+const FIELD_CAP = 20000
+
+// Read the draft back: each field must be a string of sane length (anything
+// else falls back to empty), and a book that is not an object counts as
+// absent.
+function loadStored(): { yesterday: string; today: string; blocks: string } | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null
+    const e = parsed as Record<string, unknown>
+    const str = (v: unknown): string => (typeof v === 'string' ? v.slice(0, FIELD_CAP) : '')
+    return { yesterday: str(e.yesterday), today: str(e.today), blocks: str(e.blocks) }
+  } catch {
+    return null
+  }
+}
+
 export function StandupNotesTool() {
   const [yesterday, setYesterday] = useState('')
   const [today, setToday] = useState('')
   const [blocks, setBlocks] = useState('')
+  const [loaded, setLoaded] = useState(false)
   const [, set] = useToolSettings('standup-notes', DEFAULTS)
+  // Armed by Clear: the save effect skips one round so the wiped key stays
+  // dead instead of being immediately rewritten with an empty draft.
+  const skipSaveRef = useRef(false)
 
+  // Load once after mount, via the house deferred probe: the empty first
+  // render keeps SSR and hydration identical, and a draft is only restored
+  // when the key actually holds one.
   useEffect(() => {
-    // The restore runs inside a task callback (not synchronously in the effect
-    // body), so the empty draft paints first and the saved draft lands a tick
-    // later — the same pattern useDraft uses.
-    const t = setTimeout(() => {
-      const saved = localStorage.getItem('standup-notes-draft')
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved)
-          if (parsed.yesterday) setYesterday(parsed.yesterday)
-          if (parsed.today) setToday(parsed.today)
-          if (parsed.blocks) setBlocks(parsed.blocks)
-        } catch {
-          // ignore malformed draft
-        }
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) {
+        setYesterday(stored.yesterday)
+        setToday(stored.today)
+        setBlocks(stored.blocks)
       }
+      setLoaded(true)
     }, 0)
-    return () => clearTimeout(t)
+    return () => window.clearTimeout(t)
   }, [])
 
   useEffect(() => {
-    const t = setTimeout(() => {
-      localStorage.setItem('standup-notes-draft', JSON.stringify({ yesterday, today, blocks }))
-    }, 300)
-    return () => clearTimeout(t)
-  }, [yesterday, today, blocks])
+    if (!loaded) return
+    if (skipSaveRef.current) {
+      skipSaveRef.current = false
+      return
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ yesterday, today, blocks }))
+    } catch {
+      /* storage full or blocked, the tab still works, it just won't persist */
+    }
+  }, [yesterday, today, blocks, loaded])
 
   const buildNote = useCallback(() => {
     const lines: string[] = []
@@ -75,10 +102,15 @@ export function StandupNotesTool() {
   }, [note])
 
   const handleClear = useCallback(() => {
+    skipSaveRef.current = true
+    try {
+      window.localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      /* blocked, the state still clears */
+    }
     setYesterday('')
     setToday('')
     setBlocks('')
-    localStorage.removeItem('standup-notes-draft')
     set({})
     toast.success('Draft cleared.')
   }, [set])

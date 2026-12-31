@@ -4,7 +4,7 @@
 // selections, with checkable tasks saved to localStorage and markdown/text export.
 // All logic runs in this tab; nothing is sent to a server.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -160,9 +160,64 @@ function ensureType(value: unknown): GardenType {
   return GARDEN_TYPES.includes(value as GardenType) ? (value as GardenType) : 'vegetable'
 }
 
+const STORAGE_KEY = 'kontivo-garden-task-checklist-generator-v1'
+const MAX_CHECKS = 200
+
+/** Read the saved checks back: only boolean true entries survive, keys are
+ *  capped in length and count, and anything structural drops the whole book
+ *  back to null (an empty checklist). */
+function loadStored(): Record<string, boolean> | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null
+    const checks: Record<string, boolean> = {}
+    for (const [k, v] of Object.entries(parsed).slice(0, MAX_CHECKS)) {
+      if (v !== true) continue
+      if (k.length === 0 || k.length > 300) continue
+      checks[k] = true
+    }
+    return checks
+  } catch {
+    return null
+  }
+}
+
 export function GardenTaskChecklistGeneratorTool() {
   const [settings, set] = useToolSettings('garden-task-checklist-generator', DEFAULTS)
   const [checked, setChecked] = useState<Record<string, boolean>>({})
+  const [loaded, setLoaded] = useState(false)
+  const skipSaveRef = useRef(false)
+
+  // Load once after mount, via the house deferred probe: the first render
+  // shows an unchecked list on both server and client, and saved checks land
+  // a tick later, so hydration matches exactly.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setChecked(stored)
+      setLoaded(true)
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  // Persist the check marks once the deferred load has landed; before that,
+  // a save would echo the empty first render back down into storage. Only
+  // true entries are written, which is also what loadStored accepts.
+  useEffect(() => {
+    if (!loaded) return
+    if (skipSaveRef.current) {
+      skipSaveRef.current = false
+      return
+    }
+    try {
+      const trues = Object.fromEntries(Object.entries(checked).filter(([, v]) => v))
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(trues))
+    } catch {
+      /* storage full or blocked; the tab still works, it just won't persist */
+    }
+  }, [checked, loaded])
 
   const toggleSeason = useCallback(
     (season: Season) => {
@@ -246,7 +301,13 @@ export function GardenTaskChecklistGeneratorTool() {
   )
 
   const clearAll = useCallback(() => {
+    skipSaveRef.current = true
     setChecked({})
+    try {
+      window.localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      /* storage blocked; the in-memory clear still happens */
+    }
     toast.success('All checks cleared.')
   }, [])
 

@@ -1,10 +1,11 @@
 'use client'
 
 // Multi-Output Dashboard — aggregates stream metrics from manual log entries,
-// stores them in localStorage, and renders trend charts plus CSV export.
+// stores them in this browser's local storage (kontivo-stream-multi-output-dashboard-v1),
+// and renders trend charts plus CSV export.
 // Everything runs in this tab; no data ever leaves the device.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -29,27 +30,69 @@ const METRICS: { value: MetricType; label: string; color: string }[] = [
   { value: 'subs', label: 'Subs', color: '#f59e0b' },
 ]
 
-function loadEntries(): Entry[] {
+const STORAGE_KEY = 'kontivo-stream-multi-output-dashboard-v1'
+
+// Read the log back: every entry must carry a real YYYY-MM-DD date, a known
+// metric, and a finite non-negative number, or it is dropped; a book that is
+// not an object with an entries array counts as absent.
+function loadStored(): Entry[] | null {
   try {
-    const raw = localStorage.getItem('stream-multi-output-dashboard-entries')
-    if (!raw) return []
-    const parsed = JSON.parse(raw) as Entry[]
-    return parsed.filter((e) => e && typeof e.date === 'string' && METRICS.some((m) => m.value === e.metric) && typeof e.value === 'number' && e.value >= 0)
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null
+    const e = parsed as Record<string, unknown>
+    if (!Array.isArray(e.entries)) return null
+    const entries: Entry[] = []
+    for (const v of e.entries) {
+      if (typeof v !== 'object' || v === null || Array.isArray(v)) continue
+      const r = v as Record<string, unknown>
+      if (typeof r.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || Number.isNaN(new Date(r.date).getTime())) continue
+      if (r.metric !== 'viewers' && r.metric !== 'followers' && r.metric !== 'subs') continue
+      if (typeof r.value !== 'number' || !Number.isFinite(r.value) || r.value < 0) continue
+      entries.push({ date: r.date, metric: r.metric, value: r.value })
+    }
+    return entries
   } catch {
-    return []
+    return null
   }
 }
 
-function saveEntries(entries: Entry[]) {
-  localStorage.setItem('stream-multi-output-dashboard-entries', JSON.stringify(entries))
-}
-
 export function StreamMultiOutputDashboardTool() {
-  const [entries, setEntries] = useState<Entry[]>(loadEntries)
+  const [entries, setEntries] = useState<Entry[]>([])
   const [date, setDate] = useState('')
   const [metric, setMetric] = useState<MetricType>('viewers')
   const [value, setValue] = useState('')
+  const [loaded, setLoaded] = useState(false)
   const [settings, set] = useToolSettings('stream-multi-output-dashboard', DEFAULTS)
+  // Armed by Clear: the save effect skips one round so the wiped key stays
+  // dead instead of being immediately rewritten with an empty log.
+  const skipSaveRef = useRef(false)
+
+  // Load once after mount, via the house deferred probe: the empty first
+  // render keeps SSR and hydration identical, and a log is only restored
+  // when the key actually holds one.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setEntries(stored)
+      setLoaded(true)
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  useEffect(() => {
+    if (!loaded) return
+    if (skipSaveRef.current) {
+      skipSaveRef.current = false
+      return
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ entries }))
+    } catch {
+      /* storage full or blocked, the tab still works, it just won't persist */
+    }
+  }, [entries, loaded])
 
   const today = useMemo(() => new Date().toISOString().slice(0, 10), [])
 
@@ -65,21 +108,24 @@ export function StreamMultiOutputDashboardTool() {
     }
     const next = [...entries.filter((e) => !(e.date === date && e.metric === metric)), { date, metric, value: num }]
     setEntries(next)
-    saveEntries(next)
     setValue('')
     toast.success('Logged.')
   }, [date, metric, value, entries])
 
   const clearAll = useCallback(() => {
+    skipSaveRef.current = true
+    try {
+      window.localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      /* blocked, the state still clears */
+    }
     setEntries([])
-    saveEntries([])
     toast.success('All entries cleared.')
   }, [])
 
   const deleteEntry = useCallback((date: string, metric: MetricType) => {
     const next = entries.filter((e) => !(e.date === date && e.metric === metric))
     setEntries(next)
-    saveEntries(next)
   }, [entries])
 
   const exportCsv = useCallback(() => {

@@ -4,7 +4,7 @@
 // calculates shelf life by category, and shows color-coded status. Runs fully
 // on-device; data is stored in localStorage on this browser only.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -52,6 +52,42 @@ function formatDate(d: Date): string {
   return d.toISOString().split('T')[0]
 }
 
+const STORAGE_KEY = 'kontivo-expiry-date-tracker-v1'
+
+/** Read the key back, the house way: validate every field, drop what
+ *  doesn't. A product needs a name, a known category, and a real date;
+ *  an unknown category would break the shelf-life math, so it is dropped
+ *  rather than repaired. Anything structurally off returns null and the
+ *  inventory starts empty. */
+function loadStored(): Product[] | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return null
+    const list: unknown[] = parsed
+    const products: Product[] = []
+    for (const e of list) {
+      if (typeof e !== 'object' || e === null || Array.isArray(e)) continue
+      const r = e as Record<string, unknown>
+      const name = typeof r.name === 'string' ? r.name.slice(0, 120) : ''
+      const category = typeof r.category === 'string' && r.category in SHELF_LIFE ? r.category : ''
+      const date = typeof r.date === 'string' && !Number.isNaN(new Date(r.date).getTime()) ? r.date : ''
+      if (name === '' || category === '' || date === '') continue
+      products.push({
+        id: typeof r.id === 'string' && r.id !== '' ? r.id.slice(0, 64) : crypto.randomUUID(),
+        name,
+        category,
+        date,
+        openDate: typeof r.openDate === 'boolean' ? r.openDate : true,
+      })
+    }
+    return products
+  } catch {
+    return null
+  }
+}
+
 export function ExpiryDateTrackerTool() {
   const [settings, set] = useToolSettings('expiry-date-tracker', DEFAULTS)
   const [products, setProducts] = useState<Product[]>([])
@@ -59,6 +95,34 @@ export function ExpiryDateTrackerTool() {
   const [category, setCategory] = useState('skincare')
   const [date, setDate] = useState('')
   const [openDate, setOpenDate] = useState(true)
+  const [loaded, setLoaded] = useState(false)
+  // Armed by clearAll: the save effect skips one round so the wiped key
+  // stays dead instead of being rewritten with an empty inventory.
+  const skipSaveRef = useRef(false)
+
+  // Load once after mount, via the house deferred probe: the empty first
+  // render keeps SSR and hydration identical.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setProducts(stored)
+      setLoaded(true)
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  useEffect(() => {
+    if (!loaded) return
+    if (skipSaveRef.current) {
+      skipSaveRef.current = false
+      return
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(products))
+    } catch {
+      /* storage full or blocked — the tab still works, it just won't persist */
+    }
+  }, [products, loaded])
 
   const addProduct = useCallback(() => {
     if (!name.trim()) {
@@ -123,6 +187,16 @@ export function ExpiryDateTrackerTool() {
     toast.success('Inventory downloaded.')
   }, [sorted, getExpiry])
 
+  const clearAll = useCallback(() => {
+    skipSaveRef.current = true
+    try {
+      window.localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      /* blocked — the in-memory list still clears */
+    }
+    setProducts([])
+  }, [])
+
   return (
     <div className="space-y-6">
       <PrivacyStrip detail="Your product list stays in this browser. Nothing is uploaded." />
@@ -168,7 +242,7 @@ export function ExpiryDateTrackerTool() {
         <h2 className="text-lg font-semibold">Inventory ({sorted.length})</h2>
         <div className="flex gap-2">
           <Button variant="outline" onClick={printList} className="min-h-11">Print / Download</Button>
-          <TwoStepClear question="Clear all products?" onErase={() => setProducts([])} />
+          <TwoStepClear question="Clear all products?" onErase={clearAll} />
         </div>
       </div>
 

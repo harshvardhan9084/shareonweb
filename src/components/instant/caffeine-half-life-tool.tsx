@@ -2,9 +2,10 @@
 
 // Caffeine Tracker — estimates how much caffeine remains in your body from
 // drinks you log, using the standard 5-hour half-life. Everything runs in
-// this tab; drinks are saved to local storage only.
+// this tab; the drink log is saved to this browser's local storage only,
+// under the key kontivo-caffeine-half-life-v1.
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -28,6 +29,38 @@ const PRESETS = [
 
 const DEFAULTS = { preset: 'Custom' }
 
+const STORAGE_KEY = 'kontivo-caffeine-half-life-v1'
+
+// Read the drink log back: every drink must carry a well-formed id, a
+// caffeine amount above 0 and at most 2000 mg, and a real timestamp, or it
+// is dropped; a book that is not an object with a drinks array counts as
+// absent.
+function loadStored(): Drink[] | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null
+    const e = parsed as Record<string, unknown>
+    if (!Array.isArray(e.drinks)) return null
+    const seenIds = new Set<string>()
+    const drinks: Drink[] = []
+    for (const v of e.drinks) {
+      if (typeof v !== 'object' || v === null || Array.isArray(v)) continue
+      const r = v as Record<string, unknown>
+      if (typeof r.mg !== 'number' || !Number.isFinite(r.mg) || r.mg <= 0 || r.mg > 2000) continue
+      if (typeof r.time !== 'number' || !Number.isFinite(r.time) || r.time <= 0) continue
+      const rawId = typeof r.id === 'string' && /^[\w-]+$/.test(r.id) ? r.id.slice(0, 64) : ''
+      const id = rawId !== '' && !seenIds.has(rawId) ? rawId : crypto.randomUUID()
+      seenIds.add(id)
+      drinks.push({ id, mg: r.mg, time: r.time })
+    }
+    return drinks
+  } catch {
+    return null
+  }
+}
+
 interface Drink {
   id: string
   mg: number
@@ -46,15 +79,7 @@ function caffeineAt(drinks: Drink[], at: number): number {
 
 export function CaffeineHalfLifeTool() {
   const [drinks, setDrinks] = useState<Drink[]>([])
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem('caffeine-half-life-drinks')
-      if (raw) setDrinks(JSON.parse(raw) as Drink[])
-    } catch {
-      /* a blocked store means an empty list, never an error */
-    }
-  }, [])
+  const [loaded, setLoaded] = useState(false)
   const [mg, setMg] = useState('95')
   const [time, setTime] = useState(() => {
     const d = new Date()
@@ -62,11 +87,34 @@ export function CaffeineHalfLifeTool() {
     return d.toISOString().slice(0, 16)
   })
   const [settings, set] = useToolSettings('caffeine-half-life', DEFAULTS)
+  // Armed by the clear button: the save effect skips one round so the wiped
+  // key stays dead instead of being immediately rewritten with an empty log.
+  const skipSaveRef = useRef(false)
 
-  const saveDrinks = useCallback((next: Drink[]) => {
-    setDrinks(next)
-    localStorage.setItem('caffeine-half-life-drinks', JSON.stringify(next))
+  // Load once after mount, via the house deferred probe: the empty first
+  // render keeps SSR and hydration identical, and the log is only restored
+  // when the key actually holds one.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setDrinks(stored)
+      setLoaded(true)
+    }, 0)
+    return () => window.clearTimeout(t)
   }, [])
+
+  useEffect(() => {
+    if (!loaded) return
+    if (skipSaveRef.current) {
+      skipSaveRef.current = false
+      return
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ drinks }))
+    } catch {
+      /* storage full or blocked, the tab still works, it just won't persist */
+    }
+  }, [drinks, loaded])
 
   const addDrink = useCallback(() => {
     const amount = Number(mg)
@@ -84,18 +132,24 @@ export function CaffeineHalfLifeTool() {
       mg: amount,
       time: parsedTime,
     }
-    saveDrinks([...drinks, drink])
+    setDrinks([...drinks, drink])
     toast.success('Drink added.')
-  }, [mg, time, drinks, saveDrinks])
+  }, [mg, time, drinks])
 
   const removeDrink = useCallback((id: string) => {
-    saveDrinks(drinks.filter((d) => d.id !== id))
-  }, [drinks, saveDrinks])
+    setDrinks(drinks.filter((d) => d.id !== id))
+  }, [drinks])
 
   const clearAll = useCallback(() => {
-    saveDrinks([])
+    skipSaveRef.current = true
+    try {
+      window.localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      /* blocked, the state still clears */
+    }
+    setDrinks([])
     toast.success('All drinks cleared.')
-  }, [saveDrinks])
+  }, [])
 
   const now = useMemo(() => Date.now(), [])
   const current = useMemo(() => caffeineAt(drinks, now), [drinks, now])

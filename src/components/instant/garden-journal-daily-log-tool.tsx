@@ -4,7 +4,7 @@
 // tasks, and photo thumbnails. All data stays in the browser via localStorage
 // and the Canvas API; nothing is uploaded.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -33,22 +33,62 @@ interface Entry {
 const WEATHER_OPTIONS = ['Sunny', 'Cloudy', 'Rainy', 'Windy', 'Snowy', 'Humid']
 const TASK_OPTIONS = ['Watered', 'Weeded', 'Fertilized', 'Harvested', 'Planted', 'Pruned']
 
-function loadEntries(): Entry[] {
-  if (typeof window === 'undefined') return []
+const STORAGE_KEY = 'kontivo-garden-journal-daily-log-v1'
+// The pre-wire build saved under a bare key; kept as a read-only fallback so
+// existing journals survive the move to the versioned key.
+const LEGACY_KEY = 'garden-journal-entries'
+const MAX_ENTRIES = 500
+
+function isYMD(value: unknown): value is string {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(new Date(`${value}T00:00:00`).getTime())
+}
+
+/** Read the journal back, the house way: validate every field, drop entries
+ *  whose required fields are not real, clamp the strings to their caps. A
+ *  broken or oversized photo thumbnail is stripped but the entry stays. */
+function loadStored(): Entry[] | null {
   try {
-    const raw = localStorage.getItem('garden-journal-entries')
-    return raw ? (JSON.parse(raw) as Entry[]) : []
+    const raw = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (typeof parsed !== 'object' || parsed === null) return null
+    const list = Array.isArray(parsed)
+      ? parsed
+      : (parsed as Record<string, unknown>).entries
+    if (!Array.isArray(list)) return null
+    const entries: Entry[] = []
+    for (const item of list.slice(0, MAX_ENTRIES)) {
+      if (typeof item !== 'object' || item === null || Array.isArray(item)) continue
+      const e = item as Record<string, unknown>
+      if (typeof e.id !== 'string' || e.id.length === 0 || e.id.length > 64) continue
+      if (!isYMD(e.date)) continue
+      if (typeof e.time !== 'string' || e.time.length > 40 || Number.isNaN(new Date(e.time).getTime())) continue
+      if (typeof e.weather !== 'string' || !WEATHER_OPTIONS.includes(e.weather)) continue
+      const photo = typeof e.photoDataUrl === 'string' && e.photoDataUrl.startsWith('data:image/') && e.photoDataUrl.length <= 40000
+        ? e.photoDataUrl
+        : undefined
+      entries.push({
+        id: e.id,
+        date: e.date,
+        time: e.time,
+        note: typeof e.note === 'string' ? e.note.slice(0, 2000) : '',
+        weather: e.weather,
+        temp: typeof e.temp === 'string' ? e.temp.slice(0, 12) : '',
+        tasks: Array.isArray(e.tasks)
+          ? [...new Set(e.tasks.filter((t): t is string => typeof t === 'string' && TASK_OPTIONS.includes(t)))].slice(0, TASK_OPTIONS.length)
+          : [],
+        photoDataUrl: photo,
+      })
+    }
+    return entries
   } catch {
-    return []
+    return null
   }
 }
 
-function saveEntries(entries: Entry[]) {
-  localStorage.setItem('garden-journal-entries', JSON.stringify(entries))
-}
-
 export function GardenJournalDailyLogTool() {
-  const [entries, setEntries] = useState<Entry[]>(loadEntries)
+  const [entries, setEntries] = useState<Entry[]>([])
+  const [loaded, setLoaded] = useState(false)
   const [note, setNote] = useState('')
   const [weather, setWeather] = useState('Sunny')
   const [temp, setTemp] = useState('')
@@ -88,6 +128,29 @@ export function GardenJournalDailyLogTool() {
 
   const { pick, input } = useFilePick('image/*', false, false, handleFiles)
 
+  // Load once after mount, via the house deferred probe: the first render
+  // stays empty on both server and client, so hydration matches exactly, and
+  // the journal is only filled in when the key actually holds one.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setEntries(stored)
+      setLoaded(true)
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  // Persist the whole journal once the deferred load has landed; before that,
+  // a save would echo the empty first render back down into storage.
+  useEffect(() => {
+    if (!loaded) return
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ entries }))
+    } catch {
+      /* storage full or blocked; the tab still works, it just won't persist */
+    }
+  }, [entries, loaded])
+
   const today = new Date().toISOString().slice(0, 10)
 
   const saveEntry = useCallback(() => {
@@ -108,7 +171,6 @@ export function GardenJournalDailyLogTool() {
     }
     const updated = [entry, ...entries]
     setEntries(updated)
-    saveEntries(updated)
     setNote('')
     setTemp('')
     setTasks([])
@@ -118,9 +180,7 @@ export function GardenJournalDailyLogTool() {
   }, [note, weather, temp, tasks, photoDataUrl, entries, today])
 
   const deleteEntry = useCallback((id: string) => {
-    const updated = entries.filter((e) => e.id !== id)
-    setEntries(updated)
-    saveEntries(updated)
+    setEntries(entries.filter((e) => e.id !== id))
     toast.success('Entry deleted.')
   }, [entries])
 

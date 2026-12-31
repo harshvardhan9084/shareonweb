@@ -368,7 +368,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'aquarium-co2-bubble',
     name: 'CO2 Bubble Rate Guide',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Find the right bubble-per-second rate and DIY reactor dose for your aquarium.',
@@ -443,7 +443,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'aquarium-gallonage',
     name: 'Aquarium Volume Calculator',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate water volume in US gallons, imperial gallons, and liters from tank dimensions.',
@@ -515,7 +515,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'aquarium-light-par',
     name: 'PAR Light Planner',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate PAR intensity across your aquarium and get a light schedule for your plants.',
@@ -592,7 +592,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'aquarium-salt-mix',
     name: 'Saltwater Mix Ratio',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate reef salt grams and cups for your target salinity and water volume.',
@@ -669,7 +669,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'aquarium-substrate-depth',
     name: 'Substrate Depth Calculator',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Find the exact substrate volume and bag count for your aquarium.',
@@ -781,7 +781,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'ascii-table',
     name: 'ASCII Table',
-    category: 'converters',
+    category: 'developer',
     status: 'live',
     kind: 'instant',
     tagline: 'Look up any character\'s decimal, hex, octal, and binary codes instantly.',
@@ -2284,7 +2284,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'bike-cassette-gear-ratio',
     name: 'Cassette Gear Ratio',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate gear ratios, gear inches, and speed for up to 12 sprockets.',
@@ -2322,7 +2322,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'bike-chain-wear-checker',
     name: 'Chain Wear Checker',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Measure your bike chain\'s stretch by length or drop and get a wear verdict.',
@@ -2392,7 +2392,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'bike-reach-stack-fitter',
     name: 'Reach Stack Fitter',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Compute cockpit reach and stack from frame fit plus stem length, angle and spacers.',
@@ -2427,7 +2427,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'bike-rotor-size-match',
     name: 'Rotor Size Match',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Compare current and new brake rotor sizes to see torque change and adapter needs.',
@@ -2461,7 +2461,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'bike-suspension-sag-setup',
     name: 'Suspension Sag Setup',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate target sag distance and spring rate or air pressure for your bike\'s suspension.',
@@ -3730,7 +3730,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'bolt-pitch-gauge',
     name: 'Bolt Pitch Gauge',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Visually match a bolt photo to gauge lines for metric pitch or imperial TPI.',
@@ -4096,7 +4096,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'braille-text',
     name: 'Braille Translator',
-    category: 'converters',
+    category: 'text',
     status: 'live',
     kind: 'instant',
     tagline: 'Convert text to Unicode Braille patterns and back, live in your browser.',
@@ -5259,7 +5259,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'car-battery-group-size',
     name: 'Battery Group Size',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Find the right BCI battery group by vehicle, dimensions, or CCA.',
@@ -5331,7 +5331,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'car-oil-viscosity-guide',
     name: 'Oil Viscosity Guide',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Pick the right SAE oil grade for your engine\'s climate and type.',
@@ -5400,7 +5400,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'car-tire-size-upgrade',
     name: 'Tire Size Upgrade',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Compare two tire sizes, see the diameter change, speedometer error, and rolling circumference.',
@@ -8417,7 +8417,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'crank-angle-timing-calc',
     name: 'Crank Angle Timing Calc',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Convert crankshaft timing degrees to linear distributor movement in inches or millimeters.',
@@ -9914,7 +9914,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'deposit-split-planner',
     name: 'Deposit Split Planner',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Split a security deposit fairly among roommates by share, move-in date, or agreed percentages.',
@@ -10827,7 +10827,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'drive-belt-length-calc',
     name: 'Drive Belt Length Calc',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Compute belt length from pulley sizes and center distance — with an optional idler.',
@@ -12801,7 +12801,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'expiry-date-tracker',
     name: 'Beauty Lifetime Tracker',
-    category: 'converters',
+    category: 'everyday',
     status: 'live',
     kind: 'instant',
     tagline: 'Track your beauty products\' shelf life with color-coded status and reminders.',
@@ -13455,7 +13455,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'filter-thread-identifier',
     name: 'Filter Thread Identifier',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Match a photo of your filter port to standard thread sizes and get the gasket and torque specs.',
@@ -15234,7 +15234,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'gear-ratio-cadence',
     name: 'Gear Ratio Cadence',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate gear inches, development, and cadence from your chainring, cassette, wheel size, and speed.',
@@ -19145,7 +19145,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'inks-pot-life-timer',
     name: 'Epoxy Pot Life Timer',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Set your epoxy\'s pot life, then watch a live countdown with color and sound cues.',
@@ -22223,7 +22223,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'lug-nut-size-matrix',
     name: 'Lug Nut Size Matrix',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Match a wheel stud measurement to the right socket size and torque spec.',
@@ -22407,7 +22407,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'makeup-skincare-pairing',
     name: 'Cosmetic Compatibility Check',
-    category: 'converters',
+    category: 'everyday',
     status: 'live',
     kind: 'instant',
     tagline: 'Check if two cosmetic products work together based on base type, pH, and texture.',
@@ -23239,7 +23239,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'mnemonic-acronym-builder',
     name: 'Mnemonic Acronym Builder',
-    category: 'converters',
+    category: 'text',
     status: 'live',
     kind: 'instant',
     tagline: 'Turn a list of terms into a memorable acronym with suggested study-friendly words.',
@@ -25898,7 +25898,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'paint-mixing-ratio-calc',
     name: 'Paint Mixing Ratio Calculator',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Calculate exact paint mixing volumes for two or three parts plus optional hardener or thinner.',
@@ -26008,7 +26008,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'paper-kraft-weight-guide',
     name: 'Kraft Paper Weight Guide',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Convert paper weight between lb, gsm, and pt with a printable reference card.',
@@ -29001,7 +29001,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'phone-app-usage-time-balancer',
     name: 'App Time Balancer',
-    category: 'converters',
+    category: 'everyday',
     status: 'live',
     kind: 'instant',
     tagline: 'Balance your screen time across social, productivity and games with a visual plan.',
@@ -29037,7 +29037,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'phone-battery-drain-estimator',
     name: 'Battery Drain Estimator',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate how much battery time you have left and get tips to extend it.',
@@ -29076,7 +29076,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'phone-contrast-reading-check',
     name: 'Reading Contrast Check',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Check text contrast on a phone-screen mockup with adjustable brightness.',
@@ -29112,7 +29112,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'phone-dark-mode-checker',
     name: 'Dark Mode Checker',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Simulate how your app or website looks in dark mode from a screenshot.',
@@ -29184,7 +29184,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'phone-notch-ratio-tester',
     name: 'Notch Ratio Tester',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Preview a notch or punch-hole overlay on your image and export a scaled PNG.',
@@ -29257,7 +29257,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'phone-storage-photo-size',
     name: 'Photo Storage Calculator',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Estimate phone storage used by photos and see savings from compression, all on your device.',
@@ -32981,7 +32981,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'room-shuffle-picker',
     name: 'Room Shuffle Picker',
-    category: 'converters',
+    category: 'everyday',
     status: 'live',
     kind: 'instant',
     tagline: 'Randomly assign roommates to rooms with fairness and preferences baked in.',
@@ -33090,7 +33090,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'roommate-expense-divider',
     name: 'Roommate Expense Divider',
-    category: 'converters',
+    category: 'everyday',
     status: 'live',
     kind: 'instant',
     tagline: 'Split shared expenses and find the fewest transfers to settle up.',
@@ -34626,7 +34626,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'sewing-needle-size-match',
     name: 'Sewing Needle Match',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Match the right hand and machine needle to your fabric and thread.',
@@ -34844,7 +34844,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'shared-grocery-tally',
     name: 'Shared Grocery Tally',
-    category: 'converters',
+    category: 'everyday',
     status: 'live',
     kind: 'instant',
     tagline: 'Log grocery purchases with payer and itemized cost to see who owes whom.',
@@ -35348,7 +35348,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'skincare-patch-test-guide',
     name: 'Patch Test Guide',
-    category: 'converters',
+    category: 'everyday',
     status: 'live',
     kind: 'instant',
     tagline: 'Turn any ingredient list into a personalized patch test protocol with dates and checkboxes.',
@@ -35384,7 +35384,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'skincare-routine-scheduler',
     name: 'Skincare Routine Scheduler',
-    category: 'converters',
+    category: 'everyday',
     status: 'live',
     kind: 'instant',
     tagline: 'Paste your products, get a timed morning and evening routine with layering tips.',
@@ -36037,7 +36037,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'spf-uv-index-advisor',
     name: 'SPF UV Advisor',
-    category: 'converters',
+    category: 'everyday',
     status: 'live',
     kind: 'instant',
     tagline: 'Get your personal SPF, reapplication timer, and sunscreen amount for any UV index.',
@@ -36615,7 +36615,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'starter-bolt-pattern',
     name: 'Starter Bolt Pattern',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Match your starter\'s bolt holes to SAE and metric patterns from three quick measurements.',
@@ -37865,7 +37865,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'study-notes-compressor',
     name: 'Study Notes Compressor',
-    category: 'converters',
+    category: 'text',
     status: 'live',
     kind: 'instant',
     tagline: 'Condense long lecture notes into a bulleted summary with a compression dial.',
@@ -38232,7 +38232,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'sun-exposure-recommender',
     name: 'UV Exposure Recommender',
-    category: 'converters',
+    category: 'everyday',
     status: 'live',
     kind: 'instant',
     tagline: 'Get personalized SPF, burn time, and vitamin D guidance from your skin type and UV index.',
@@ -42213,7 +42213,7 @@ export const M1_APPS: AppDef[] = [
   {
     id: 'valve-shim-thickness',
     name: 'Valve Shim Thickness',
-    category: 'converters',
+    category: 'calculators',
     status: 'live',
     kind: 'instant',
     tagline: 'Find the exact valve shim you need from measured clearance and current shim size.',

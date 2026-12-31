@@ -1,9 +1,10 @@
 'use client'
 
 // Watchlist — track movies and shows to watch across platforms.
-// Everything stays in this tab using local storage; no server involved.
+// Everything stays in this tab using this browser's local storage
+// (kontivo-watchlist-tracker-v1); no server involved.
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -19,6 +20,43 @@ const DEFAULTS = { platform: 'All', priority: 'All' }
 const PLATFORMS = ['Netflix', 'Amazon Prime', 'Disney+', 'HBO Max', 'Hulu', 'Apple TV+', 'YouTube', 'Cinema', 'Other']
 const PRIORITIES = ['High', 'Medium', 'Low']
 
+const STORAGE_KEY = 'kontivo-watchlist-tracker-v1'
+
+// Read the list back: every item must be an object with a numeric id, a
+// non-empty title of sane length, and a platform and priority the tool
+// knows; a title that fails drops the item, an unknown platform or priority
+// falls back to its default, and a book that is not an object with an items
+// array counts as absent.
+function loadStored(): WatchItem[] | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null
+    const e = parsed as Record<string, unknown>
+    if (!Array.isArray(e.items)) return null
+    const seenIds = new Set<number>()
+    const items: WatchItem[] = []
+    for (const v of e.items) {
+      if (typeof v !== 'object' || v === null || Array.isArray(v)) continue
+      const r = v as Record<string, unknown>
+      if (typeof r.title !== 'string' || r.title.length === 0) continue
+      const rawId = typeof r.id === 'number' && Number.isFinite(r.id) ? r.id : Date.now() + items.length
+      const id = seenIds.has(rawId) ? Date.now() + items.length : rawId
+      seenIds.add(id)
+      items.push({
+        id,
+        title: r.title.slice(0, 200),
+        platform: typeof r.platform === 'string' && PLATFORMS.includes(r.platform) ? r.platform : 'Other',
+        priority: typeof r.priority === 'string' && PRIORITIES.includes(r.priority) ? r.priority : 'Medium',
+      })
+    }
+    return items
+  } catch {
+    return null
+  }
+}
+
 interface WatchItem {
   id: number
   title: string
@@ -28,27 +66,39 @@ interface WatchItem {
 
 export function WatchlistTrackerTool() {
   const [items, setItems] = useState<WatchItem[]>([])
-
-  useEffect(() => {
-    const t = setTimeout(() => {
-      try {
-        const raw = localStorage.getItem('watchlist-tracker-items')
-        if (raw) setItems(JSON.parse(raw) as WatchItem[])
-      } catch {
-        /* a blocked store means an empty list, never an error */
-      }
-    }, 0)
-    return () => clearTimeout(t)
-  }, [])
+  const [loaded, setLoaded] = useState(false)
   const [title, setTitle] = useState('')
   const [platform, setPlatform] = useState('Netflix')
   const [priority, setPriority] = useState('Medium')
   const [settings, set] = useToolSettings('watchlist-tracker', DEFAULTS)
+  // Armed by the clear button: the save effect skips one round so the wiped
+  // key stays dead instead of being immediately rewritten with an empty list.
+  const skipSaveRef = useRef(false)
 
-  const persist = useCallback((next: WatchItem[]) => {
-    setItems(next)
-    localStorage.setItem('watchlist-tracker-items', JSON.stringify(next))
+  // Load once after mount, via the house deferred probe: the empty first
+  // render keeps SSR and hydration identical, and the list is only restored
+  // when the key actually holds one.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setItems(stored)
+      setLoaded(true)
+    }, 0)
+    return () => window.clearTimeout(t)
   }, [])
+
+  useEffect(() => {
+    if (!loaded) return
+    if (skipSaveRef.current) {
+      skipSaveRef.current = false
+      return
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ items }))
+    } catch {
+      /* storage full or blocked, the tab still works, it just won't persist */
+    }
+  }, [items, loaded])
 
   const addItem = useCallback(() => {
     const trimmed = title.trim()
@@ -61,19 +111,25 @@ export function WatchlistTrackerTool() {
       return
     }
     const item: WatchItem = { id: Date.now(), title: trimmed, platform, priority }
-    persist([...items, item])
+    setItems([...items, item])
     setTitle('')
     toast.success('Added to watchlist.')
-  }, [title, platform, priority, items, persist])
+  }, [title, platform, priority, items])
 
   const removeItem = useCallback((id: number) => {
-    persist(items.filter((i) => i.id !== id))
-  }, [items, persist])
+    setItems(items.filter((i) => i.id !== id))
+  }, [items])
 
   const clearAll = useCallback(() => {
-    persist([])
+    skipSaveRef.current = true
+    try {
+      window.localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      /* blocked, the state still clears */
+    }
+    setItems([])
     toast.success('Watchlist cleared.')
-  }, [persist])
+  }, [])
 
   const filtered = items.filter((i) => {
     const okPlatform = settings.platform === 'All' || i.platform === settings.platform

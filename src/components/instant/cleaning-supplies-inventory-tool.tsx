@@ -3,7 +3,7 @@
 // Cleaning Supplies Inventory — a CRUD tracker for shared household cleaning
 // supplies. Items live in localStorage, so everything stays on this device.
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Plus, Minus, Copy, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -22,16 +22,34 @@ interface Item {
   threshold: number
 }
 
-const STORAGE_KEY = 'cleaning-supplies-inventory-items'
+const STORAGE_KEY = 'kontivo-cleaning-supplies-inventory-v1'
 
-function loadItems(): Item[] {
+/** Read the key back, the house way: validate every field, drop what
+ *  doesn't. An item with no name text is dropped; broken counts repair
+ *  to zero. Anything structurally off returns null and the list starts
+ *  empty. */
+function loadStored(): Item[] | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw) as Item[]
-    return Array.isArray(parsed) ? parsed.filter((i) => i && typeof i.name === 'string') : []
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return null
+    const list: unknown[] = parsed
+    const items: Item[] = []
+    for (const e of list) {
+      if (typeof e !== 'object' || e === null || Array.isArray(e)) continue
+      const r = e as Record<string, unknown>
+      if (typeof r.name !== 'string' || r.name.trim() === '') continue
+      items.push({
+        id: typeof r.id === 'string' && r.id !== '' ? r.id.slice(0, 64) : crypto.randomUUID(),
+        name: r.name.slice(0, 80),
+        quantity: typeof r.quantity === 'number' && Number.isFinite(r.quantity) ? Math.max(0, r.quantity) : 0,
+        threshold: typeof r.threshold === 'number' && Number.isFinite(r.threshold) ? Math.max(0, r.threshold) : 0,
+      })
+    }
+    return items
   } catch {
-    return []
+    return null
   }
 }
 
@@ -41,19 +59,35 @@ export function CleaningSuppliesInventoryTool() {
   const [quantity, setQuantity] = useState('1')
   const [threshold, setThreshold] = useState('1')
   const [settings, set] = useToolSettings('cleaning-supplies-inventory', DEFAULTS)
+  const [loaded, setLoaded] = useState(false)
+  // Armed by clearAll: the save effect skips one round so the wiped key
+  // stays dead instead of being rewritten with an empty list.
+  const skipSaveRef = useRef(false)
 
+  // Load once after mount, via the house deferred probe: the empty first
+  // render keeps SSR and hydration identical, and the save below never
+  // runs before the stored list has had its chance to land.
   useEffect(() => {
-    const t = window.setTimeout(() => setItems(loadItems()), 0)
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setItems(stored)
+      setLoaded(true)
+    }, 0)
     return () => window.clearTimeout(t)
   }, [])
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
-    } catch {
-      toast.error('Could not save to this device.')
+    if (!loaded) return
+    if (skipSaveRef.current) {
+      skipSaveRef.current = false
+      return
     }
-  }, [items])
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
+    } catch {
+      /* storage full or blocked — the tab still works, it just won't persist */
+    }
+  }, [items, loaded])
 
   const addItem = useCallback(() => {
     const trimmed = name.trim()
@@ -109,6 +143,12 @@ export function CleaningSuppliesInventoryTool() {
   }, [shoppingList])
 
   const clearAll = useCallback(() => {
+    skipSaveRef.current = true
+    try {
+      window.localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      /* blocked — the in-memory list still clears */
+    }
     setItems([])
     toast.success('All items cleared.')
   }, [])

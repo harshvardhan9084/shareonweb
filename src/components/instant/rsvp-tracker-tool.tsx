@@ -3,7 +3,7 @@
 // RSVP Tracker — track invitations, responses, and headcount.
 // All data lives in this tab via localStorage; nothing is sent anywhere.
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -14,6 +14,42 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 import { TwoStepClear } from '@/components/instant/two-step-clear'
 
 const DEFAULTS = {}
+
+const STORAGE_KEY = 'kontivo-rsvp-tracker-v1'
+const MAX_GUESTS = 500
+
+/** Read the guest list back, the house way: validate every field, drop
+ *  guests whose id, name or response is not real, clamp the free text. */
+function loadStored(): Guest[] | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    const list = Array.isArray(parsed)
+      ? parsed
+      : (typeof parsed === 'object' && parsed !== null && Array.isArray((parsed as Record<string, unknown>).guests)
+        ? (parsed as Record<string, unknown>).guests
+        : null)
+    if (!Array.isArray(list)) return null
+    const guests: Guest[] = []
+    for (const item of list.slice(0, MAX_GUESTS)) {
+      if (typeof item !== 'object' || item === null || Array.isArray(item)) continue
+      const g = item as Record<string, unknown>
+      if (typeof g.id !== 'number' || !Number.isFinite(g.id) || g.id <= 0) continue
+      if (typeof g.name !== 'string' || g.name.length === 0) continue
+      if (g.status !== 'attending' && g.status !== 'declined' && g.status !== 'pending') continue
+      guests.push({
+        id: g.id,
+        name: g.name.slice(0, 120),
+        status: g.status,
+        note: typeof g.note === 'string' ? g.note.slice(0, 200) : '',
+      })
+    }
+    return guests
+  } catch {
+    return null
+  }
+}
 
 interface Guest {
   id: number
@@ -28,6 +64,35 @@ export function RsvpTrackerTool() {
   const [status, setStatus] = useState<'attending' | 'declined' | 'pending'>('pending')
   const [note, setNote] = useState('')
   const [settings] = useToolSettings('rsvp-tracker', DEFAULTS)
+  const [loaded, setLoaded] = useState(false)
+  const skipSaveRef = useRef(false)
+
+  // Load once after mount, via the house deferred probe: the first render
+  // shows an empty list on both server and client, and saved guests land a
+  // tick later, so hydration matches exactly.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const stored = loadStored()
+      if (stored) setGuests(stored)
+      setLoaded(true)
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  // Persist the whole guest list once the deferred load has landed; before
+  // that, a save would echo the empty first render back down into storage.
+  useEffect(() => {
+    if (!loaded) return
+    if (skipSaveRef.current) {
+      skipSaveRef.current = false
+      return
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ guests }))
+    } catch {
+      /* storage full or blocked; the tab still works, it just won't persist */
+    }
+  }, [guests, loaded])
 
   const addGuest = useCallback(() => {
     const trimmed = name.trim()
@@ -53,7 +118,13 @@ export function RsvpTrackerTool() {
   }, [])
 
   const clearAll = useCallback(() => {
+    skipSaveRef.current = true
     setGuests([])
+    try {
+      window.localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      /* storage blocked; the in-memory clear still happens */
+    }
     toast.success('Guest list cleared.')
   }, [])
 
