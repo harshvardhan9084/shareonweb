@@ -80,6 +80,20 @@ export function A11yColorPairsTool() {
     copyWithFeedback(fg)
   }, [])
 
+  // The sample strip demonstrates the catalog's best foreground on the real
+  // background — results are sorted by ratio, so the top row IS the winner.
+  // The fallback (used only before any result exists, e.g. the strip rendered
+  // from a stale render) picks black or white by which one contrasts harder,
+  // so the strip never ships invisible text on its own background again — the
+  // muted token it used before sat unreadable on every dark brand color.
+  const best = results[0]
+  const fallbackFg = bgHex
+    ? contrastRatio('#000000', bgHex) >= contrastRatio('#ffffff', bgHex)
+      ? '#000000'
+      : '#ffffff'
+    : '#ffffff'
+  const sampleFg = best?.fg ?? fallbackFg
+
   return (
     <div className="space-y-4">
       <PrivacyStrip detail="Your colors are processed locally in this tab — nothing is uploaded." />
@@ -106,12 +120,29 @@ export function A11yColorPairsTool() {
       </div>
       {bgHex && (
         <div className="space-y-3">
-          <div className="rounded-lg border p-4" style={{ backgroundColor: bgHex }}>
-            <p className="text-sm text-muted-foreground">Sample text on your background</p>
+          <div
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-4"
+            style={{ backgroundColor: bgHex }}
+          >
+            <p className="text-sm font-medium" style={{ color: sampleFg }}>
+              Sample text on your background
+            </p>
+            {best && (
+              <p
+                className="font-mono text-xs"
+                style={{ color: sampleFg }}
+                aria-label={`Best pick ${best.fg}, contrast ratio ${best.ratio.toFixed(2)} to 1, ${best.aaa ? 'AAA' : 'AA'} pass`}
+              >
+                best pick {best.fg} · {best.ratio.toFixed(2)}:1 {best.aaa ? 'AAA' : 'AA'}
+              </p>
+            )}
           </div>
           <div className="grid gap-2">
             {results.map((r) => (
-              <Card key={r.fg} className="flex items-center justify-between p-3">
+              <Card
+                key={r.fg}
+                className="flex flex-row items-center justify-between gap-3 p-3"
+              >
                 <div className="flex items-center gap-3">
                   <div
                     className="h-10 w-10 rounded-md border"

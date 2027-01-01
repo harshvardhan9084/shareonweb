@@ -80,7 +80,10 @@ export function ToolsView() {
                     <span className="sr-only"> tools</span>
                   </span>
                 </h2>
-                <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground sm:whitespace-normal">
+                {/* The shelf intro sits inline on desktop; on a phone the row
+                    would squeeze it to a two-letter fragment, so it yields —
+                    the theme page itself carries the full intro. */}
+                <p className="hidden min-w-0 flex-1 truncate text-sm text-muted-foreground sm:block sm:whitespace-normal">
                   {cat.purpose}
                 </p>
                 <a
