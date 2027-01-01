@@ -226,6 +226,7 @@ export function PaceTool() {
 
       {valid && splits.length > 1 && (
         <div className="overflow-hidden rounded-xl border">
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <caption className="sr-only">Splits at an even pace</caption>
             <thead>
@@ -247,6 +248,7 @@ export function PaceTool() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 
@@ -314,6 +316,7 @@ export function PaceTool() {
       )}
 
       <div className="overflow-hidden rounded-xl border">
+        <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <caption className="sr-only">Riegel race-time predictions</caption>
           <thead>
@@ -337,6 +340,7 @@ export function PaceTool() {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
 
       <p className="rounded-lg border bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground">

@@ -177,6 +177,7 @@ export function HeartRateZonesTool() {
 
       {valid && (
         <div data-testid="hr-zones">
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <caption className="sr-only">The five training zones with their bpm ranges</caption>
             <thead>
@@ -204,6 +205,7 @@ export function HeartRateZonesTool() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 

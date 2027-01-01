@@ -137,6 +137,7 @@ export function FabricShrinkageCalcTool() {
 
           <div className="rounded-lg border p-4">
             <p className="mb-2 text-sm font-medium">Corrected lengths chart</p>
+            <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b">
@@ -153,6 +154,7 @@ export function FabricShrinkageCalcTool() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       )}

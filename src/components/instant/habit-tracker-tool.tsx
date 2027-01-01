@@ -1069,6 +1069,7 @@ export function HabitTrackerTool() {
                   </div>
                 )}
                 <p className="mt-3 text-xs italic leading-relaxed text-muted-foreground">{STREAK_RULE}</p>
+                <div className="overflow-x-auto">
                 <table className="mt-2 w-full border-collapse text-xs">
                   <thead>
                     <tr>
@@ -1097,6 +1098,7 @@ export function HabitTrackerTool() {
                     })}
                   </tbody>
                 </table>
+                </div>
                 <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
                   The tallies are arithmetic over the dots you tapped &mdash; a dot means you say it happened. What counts as done is your call, and a blank day is a day off, not a failure.
                 </p>

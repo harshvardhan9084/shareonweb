@@ -150,6 +150,7 @@ export function OneRepMaxTool() {
 
       {valid && (
         <div className="overflow-hidden rounded-xl border">
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <caption className="sr-only">Training loads as percentages of the consensus one-rep max</caption>
             <thead>
@@ -173,6 +174,7 @@ export function OneRepMaxTool() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 

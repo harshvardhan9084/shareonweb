@@ -1,15 +1,18 @@
 #!/usr/bin/env bun
-// Static 375px overflow scan — the approximation for the owed visual sweep.
-// It cannot render, so it flags the patterns that force horizontal overflow
-// on a 375px viewport (the debt the changelog names for the January batch):
-//   1. arbitrary fixed widths wider than the viewport: w-[Npx] / min-w-[Npx]
-//      with N > 375 (max-w never forces overflow, it only caps);
-//   2. inline fixed widths wider than the viewport;
-//   3. a <table> in a file with no overflow-x wrapper anywhere (tables are
-//      the batch's most common overflow source; every one needs a scroll
-//      container or a card layout on phones).
-// Real confirmation still needs the rendered sweep (a headless browser pass
-// against the built site) — this scan is the cheap gate that runs anywhere.
+// Static 375px overflow scan.
+// Flags only the patterns that can actually force horizontal overflow on a
+// 375px viewport, and skips the three innocent look-alikes that the first
+// version of this scan miscounted:
+//   1. widths that only cap (max-w-[Npx], max-width: Npx) — they shrink, they
+//      never force anything;
+//   2. widths and tables inside export strings — generated HTML documents live
+//      in template literals and quote-led lines and never render on the page;
+//   3. widths and tables already inside a scroll container (overflow-auto,
+//      overflow-x-auto, overflow-x-scroll, overflow-y-auto — the last one
+//      computes its other axis to auto, so it scrolls sideways too).
+// What remains and gets flagged: a rendered <table> with no scroll container
+// in reach, and a hard w-[]/min-w-[] or inline width wider than the viewport
+// with no scroll container in reach. Those are the patterns worth fixing.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -36,19 +39,124 @@ const add = (file: string, msg: string) => {
   offenders.get(key)!.push(msg)
 }
 
+const SCROLL = /overflow(?:-x|-y)?-(?:auto|scroll)/
+const RX_TW_WIDTH = /(?<![\w-])(?:min-)?w-\[(\d{3,})px\]/g
+const RX_CSS_WIDTH = /(?<![\w-])width:\s*[>'"]?(\d{3,})px/g
+const RX_TABLE = /<table\b/g
+const STRING_START = /^\s*['"`]/
+const BACKTICKS = /`/g
+
+// Blank out comments (// to end of line, /* ... */ across lines) while keeping
+// every character position and newline, so comments like "a real <table>
+// preview" stop matching and line numbers stay stable.
+function stripComments(src: string): string {
+  const out: string[] = []
+  let inBlock = false
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i]
+    const next = src[i + 1]
+    if (inBlock) {
+      if (c === '*' && next === '/') {
+        inBlock = false
+        out.push('  ')
+        i++
+      } else out.push(c === '\n' ? '\n' : ' ')
+      continue
+    }
+    if (c === '/' && next === '/') {
+      while (i < src.length && src[i] !== '\n') {
+        out.push(' ')
+        i++
+      }
+      out.push('\n')
+      continue
+    }
+    if (c === '/' && next === '*') {
+      inBlock = true
+      out.push('  ')
+      i++
+      continue
+    }
+    if (c === "'" || c === '"' || c === '`') {
+      // copy the string literal untouched
+      const quote = c
+      out.push(c)
+      i++
+      while (i < src.length) {
+        out.push(src[i])
+        if (src[i] === '\\') {
+          i++
+          if (i < src.length) out.push(src[i])
+        } else if (src[i] === quote || src[i] === '\n') {
+          break
+        }
+        i++
+      }
+      continue
+    }
+    out.push(c)
+  }
+  return out.join('')
+}
+
+// True when a scroll container opens within 15 lines above the match and no
+// `</div>` between them closes that container before the match.
+function scrolledAbove(lines: string[], idx: number): boolean {
+  for (let j = idx - 1; j >= 0 && idx - j <= 15; j--) {
+    if (SCROLL.test(lines[j])) {
+      let closed = false
+      for (let k = j + 1; k < idx; k++) if (lines[k].includes('</div>')) closed = true
+      if (!closed) return true
+    }
+  }
+  return false
+}
+
+// True when the code at (line, col) sits inside string content: a template
+// literal open before this point (counting backticks on this line too), a
+// quote-led array-element line, or a quote right before the match.
+function inString(lines: string[], templateParityBefore: number, idx: number, col: number): boolean {
+  const line = lines[idx]
+  if (STRING_START.test(line)) return true
+  const backticksBefore = (line.slice(0, col).match(BACKTICKS) || []).length
+  if ((templateParityBefore + backticksBefore) % 2 === 1) return true
+  const before = line.slice(0, col).trimEnd()
+  return before.endsWith("'") || before.endsWith('"') || before.endsWith('`')
+}
+
 for (const file of files) {
-  const src = readFileSync(file, 'utf8')
-  // 1. arbitrary fixed widths beyond the viewport
-  for (const m of src.matchAll(/\b(?:w|min-w)-\[(\d+)px\]/g)) {
-    if (Number(m[1]) > 375) add(file, `arbitrary width ${m[0]} exceeds a 375px viewport`)
-  }
-  // 2. inline fixed widths beyond the viewport
-  for (const m of src.matchAll(/width:\s*[>'"]?(\d{3,})px/g)) {
-    if (Number(m[1]) > 375) add(file, `inline width ${m[1]}px exceeds a 375px viewport`)
-  }
-  // 3. a table with no horizontal scroll container in the same file
-  if (src.includes('<table') && !/overflow(-x)?-(auto|scroll|x-auto)/.test(src)) {
-    add(file, '<table> with no overflow-x scroll container in the file')
+  const src = stripComments(readFileSync(file, 'utf8'))
+  const lines = src.split('\n')
+  let parity = 0
+  const parityBefore: number[] = lines.map((line) => {
+    const p = parity
+    parity += (line.match(BACKTICKS) || []).length
+    return p
+  })
+
+  for (let i = 0; i < lines.length; i++) {
+    for (const m of lines[i].matchAll(RX_TW_WIDTH)) {
+      const n = Number(m[1])
+      if (n <= 375) continue
+      const col = m.index ?? 0
+      if (inString(lines, parityBefore[i], i, col)) continue
+      if (scrolledAbove(lines, i)) continue
+      add(file, `${m[0]} (${n}px) forces overflow with no scroll container in reach, line ${i + 1}`)
+    }
+    for (const m of lines[i].matchAll(RX_CSS_WIDTH)) {
+      const n = Number(m[1])
+      if (n <= 375) continue
+      const col = m.index ?? 0
+      if (inString(lines, parityBefore[i], i, col)) continue
+      if (scrolledAbove(lines, i)) continue
+      add(file, `inline width ${n}px forces overflow with no scroll container in reach, line ${i + 1}`)
+    }
+    for (const m of lines[i].matchAll(RX_TABLE)) {
+      const col = m.index ?? 0
+      if (inString(lines, parityBefore[i], i, col)) continue
+      if (scrolledAbove(lines, i)) continue
+      add(file, `rendered <table> with no scroll container in reach, line ${i + 1}`)
+    }
   }
 }
 
@@ -59,8 +167,8 @@ if (hits === 0) {
   console.log('overflow scan: clean (no forced-width or unscrolled-table patterns)')
 } else {
   console.log(`overflow scan: ${hits} finding(s) in ${offenders.size} file(s):`)
-  for (const [file, msgs] of [...offenders.entries()].slice(0, 40)) {
+  for (const [file, msgs] of [...offenders.entries()].slice(0, 60)) {
     for (const msg of msgs) console.log(`  ${file}: ${msg}`)
   }
-  if (offenders.size > 40) console.log(`  … and ${offenders.size - 40} more files`)
+  if (offenders.size > 60) console.log(`  … and ${offenders.size - 60} more files`)
 }

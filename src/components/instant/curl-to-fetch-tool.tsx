@@ -369,6 +369,7 @@ export function CurlToFetchTool() {
           {parsed.query.length > 0 && (
             <div className="rounded-xl border bg-card p-4">
               <p className="text-xs font-medium text-muted-foreground">Query pairs, read from the URL (which keeps them as written)</p>
+              <div className="overflow-x-auto">
               <table className="mt-2 w-full text-sm">
                 <caption className="sr-only">Query parameters parsed from the URL</caption>
                 <thead>
@@ -386,6 +387,7 @@ export function CurlToFetchTool() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           )}
 

@@ -560,6 +560,7 @@ export function QuotationTool() {
                 </table>
               </div>
               <div className="mt-4 flex justify-end">
+                <div className="overflow-x-auto">
                 <table className="w-64 text-xs">
                   <tbody className="[&_td]:py-1">
                     <tr><td>Subtotal</td><td className="text-right font-mono">{money(math.subtotal, symbol)}</td></tr>
@@ -570,6 +571,7 @@ export function QuotationTool() {
                     <tr className="border-t font-semibold"><td className="pt-1.5">Grand total</td><td className="pt-1.5 text-right font-mono">{money(math.total, symbol)}</td></tr>
                   </tbody>
                 </table>
+                </div>
               </div>
               {(math.discountClamped || math.taxClamped) && (
                 <p className="mt-2 text-xs text-muted-foreground">

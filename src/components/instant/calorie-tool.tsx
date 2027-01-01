@@ -647,6 +647,7 @@ export function CalorieTool() {
                   {fmt(results.carbs, 1)}/{fmt(results.protein, 1)}/{fmt(results.fat, 1)}.
                 </p>
               )}
+              <div className="overflow-x-auto">
               <table className="mt-3 w-full text-sm">
                 <caption className="sr-only">Carb, protein and fat amounts at the target calories</caption>
                 <thead>
@@ -673,6 +674,7 @@ export function CalorieTool() {
                   })}
                 </tbody>
               </table>
+              </div>
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground tabular-nums">
                 Grams = kcal × percent ÷ 100 ÷ 4 for carbs and protein, ÷ 9 for fat, all at the {fmt(results.targetFig)} kcal target.
               </p>

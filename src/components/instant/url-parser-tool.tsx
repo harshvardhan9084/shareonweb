@@ -162,6 +162,7 @@ export function UrlParserTool() {
             </div>
 
             <div data-testid="query-table" className="overflow-hidden rounded-xl border">
+              <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <caption className="sr-only">Query parameters, each decoded value beside the raw form it arrived in</caption>
                 <thead>
@@ -197,6 +198,7 @@ export function UrlParserTool() {
                   )}
                 </tbody>
               </table>
+              </div>
             </div>
 
             <div className="rounded-xl border bg-card p-4">

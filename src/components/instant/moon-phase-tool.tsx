@@ -214,6 +214,7 @@ export function MoonPhaseTool() {
 
           <div className="rounded-xl border bg-card p-4" data-testid="moon-next">
             <p className="text-xs font-medium text-muted-foreground">The next four major phases</p>
+            <div className="overflow-x-auto">
             <table className="mt-2 w-full text-sm">
               <caption className="sr-only">The next new moon, first quarter, full moon and last quarter</caption>
               <thead>
@@ -233,6 +234,7 @@ export function MoonPhaseTool() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       ) : (

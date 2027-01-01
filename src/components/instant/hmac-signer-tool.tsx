@@ -588,6 +588,7 @@ export function HmacSignerTool() {
                 {copied === 'main' ? <Check className="size-4 text-primary" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
               </Button>
             </div>
+            <div className="overflow-x-auto">
             <table className="mt-3 w-full text-sm">
               <caption className="sr-only">The same digest in all three encodings</caption>
               <thead>
@@ -627,6 +628,7 @@ export function HmacSignerTool() {
                 ))}
               </tbody>
             </table>
+            </div>
           </>
         ) : null}
       </div>

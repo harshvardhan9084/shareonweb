@@ -338,6 +338,7 @@ export function TimeZoneTool() {
 
             {convertRows.length > 0 && parseWhen() && (
               <div className="mt-4 overflow-hidden rounded-lg border">
+                <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
@@ -376,6 +377,7 @@ export function TimeZoneTool() {
                     ))}
                   </tbody>
                 </table>
+                </div>
               </div>
             )}
           </div>
@@ -427,6 +429,7 @@ export function TimeZoneTool() {
 
             {compareZones.length >= 2 ? (
               <div className="mt-3 overflow-hidden rounded-lg border">
+                <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <caption className="sr-only">Live local time for each city, all at the same instant</caption>
                   <thead>
@@ -480,6 +483,7 @@ export function TimeZoneTool() {
                     })}
                   </tbody>
                 </table>
+                </div>
               </div>
             ) : (
               <p className="mt-3 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">

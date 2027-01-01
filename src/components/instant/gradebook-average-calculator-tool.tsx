@@ -125,6 +125,7 @@ export function GradebookAverageCalculatorTool() {
       {categoryRows.length > 0 && (
         <div className="rounded-lg border bg-background p-3 space-y-2">
           <h3 className="text-sm font-medium">Breakdown</h3>
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b">
@@ -145,6 +146,7 @@ export function GradebookAverageCalculatorTool() {
               ))}
             </tbody>
           </table>
+          </div>
           <div className="text-sm font-medium">
             Weighted average: {weightedAverage !== null ? `${weightedAverage.toFixed(2)}%` : '—'}
           </div>

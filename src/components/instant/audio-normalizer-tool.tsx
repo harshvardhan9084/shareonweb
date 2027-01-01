@@ -425,6 +425,7 @@ export function AudioNormalizerTool() {
           className="rounded-xl border bg-card p-4 shadow-sm"
           data-testid="audio-normalizer-proof"
         >
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-muted-foreground">
@@ -458,6 +459,7 @@ export function AudioNormalizerTool() {
               </tr>
             </tbody>
           </table>
+          </div>
           <p className="mt-2 text-xs text-muted-foreground">
             RMS and peak are decibels relative to full scale (dBFS), measured from the decoded bytes of your
             actual file and export, not LUFS readings. loudnorm aims at the LUFS target; these numbers show

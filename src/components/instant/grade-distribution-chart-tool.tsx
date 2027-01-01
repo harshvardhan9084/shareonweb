@@ -187,6 +187,7 @@ export function GradeDistributionChartTool() {
             </svg>
           </div>
           <div className="rounded-lg border p-4">
+            <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b text-left">
@@ -203,6 +204,7 @@ export function GradeDistributionChartTool() {
                 <tr><td className="py-1.5">Max</td><td className="py-1.5 text-right">{analysis.s.max}</td></tr>
               </tbody>
             </table>
+            </div>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button onClick={downloadSvg} className="min-h-11 flex-1 sm:flex-none">

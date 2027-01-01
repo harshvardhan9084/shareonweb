@@ -91,6 +91,7 @@ export function EventSignupSheetGeneratorTool() {
               <h2 className="text-xl font-bold">{title || 'Untitled Event'}</h2>
               <p className="text-sm text-gray-500">Please sign in below</p>
             </div>
+            <div className="overflow-x-auto">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b-2 border-black">
@@ -115,6 +116,7 @@ export function EventSignupSheetGeneratorTool() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       </div>

@@ -146,6 +146,7 @@ export function TextEntropyTool() {
             </CardHeader>
             <CardContent>
               <ScrollArea className="h-64 rounded-md border">
+                <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="sticky top-0 bg-background">
                     <tr>
@@ -186,6 +187,7 @@ export function TextEntropyTool() {
                     )}
                   </tbody>
                 </table>
+                </div>
               </ScrollArea>
             </CardContent>
           </Card>

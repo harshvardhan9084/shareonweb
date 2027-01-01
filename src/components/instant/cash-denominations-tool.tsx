@@ -130,6 +130,7 @@ export function CashDenominationsTool() {
 
       {mode === 'count' ? (
         <div className="space-y-2" aria-live="polite">
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <caption className="sr-only">Piece counts per denomination with live subtotals</caption>
             <thead>
@@ -176,6 +177,7 @@ export function CashDenominationsTool() {
               ))}
             </tbody>
           </table>
+          </div>
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <Input
@@ -222,6 +224,7 @@ export function CashDenominationsTool() {
           <div className="rounded-xl border border-primary/40 bg-primary/5 p-4" data-testid="cash-breakdown">
             <p className="text-xs font-medium text-muted-foreground">The fewest pieces that make the amount</p>
             {splitValid && splitRows.length > 0 ? (
+              <div className="overflow-x-auto">
               <table className="mt-2 w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-muted-foreground">
@@ -240,6 +243,7 @@ export function CashDenominationsTool() {
                   ))}
                 </tbody>
               </table>
+              </div>
             ) : (
               <p className="mt-1 text-sm text-muted-foreground">
                 type an amount above to see the breakdown

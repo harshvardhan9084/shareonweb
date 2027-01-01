@@ -563,6 +563,7 @@ export function CardValidatorTool() {
                 <Landmark className="size-4 text-primary" aria-hidden="true" />
                 Who issues what: the local prefix table
               </h3>
+              <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-muted-foreground">
@@ -579,6 +580,7 @@ export function CardValidatorTool() {
                   ))}
                 </tbody>
               </table>
+              </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
                 These are the ranges the card brands publish for the first digits. Which bank issued the card
                 lives in a BIN database behind a server, out of reach for a page that never phones home.
