@@ -318,7 +318,6 @@ export function JsonTool() {
     '[\n  { "id": 1, "name": "Ada Lovelace", "role": "engineer", "active": true },\n  { "id": 2, "name": "Grace Hopper", "role": "admiral", "active": true },\n  { "id": 3, "name": "Alan Turing", "role": "mathematician", "active": false }\n]',
   )
   const [output, setOutput] = useState('')
-  const [error, setError] = useState<{ line: number; column: number; message: string } | null>(null)
   const [copied, setCopied] = useState(false)
   const [view, setView] = useState<View>('text')
   // null = "use the default expansion for the current input"; the first
@@ -329,11 +328,12 @@ export function JsonTool() {
   // writes to `expanded`, so clearing the query restores the previous view.
   const [filterQuery, setFilterQuery] = useState('')
   // One entry point for "the input changed", whether typed or pasted — both
-  // must clear the previous result, the error and the expansion set.
+  // must clear the previous result and the expansion set. Error feedback is
+  // derived (see the live panel under the input), so there is nothing stale
+  // to clear here.
   const applyInput = useCallback((value: string) => {
     setInput(value)
     setOutput('')
-    setError(null)
     setExpanded(null)
   }, [])
   // React's synthetic onChange dedupes input events whose value was already
@@ -420,31 +420,28 @@ export function JsonTool() {
   }
 
   function run(action: Action) {
-    setError(null)
     setOutput('')
-    const value = input.trim()
-    if (!value) return
-    try {
-      const parsed = JSON.parse(value) as unknown
-      switch (action) {
-        case 'format2':
-        case 'format4': {
-          // The persisted "sort keys when formatting" choice applies to every
-          // beautify run, shortcut included; the buttons stay explicit about
-          // their indent width.
-          const value2 = sortWithFormat ? sortKeys(parsed) : parsed
-          setOutput(JSON.stringify(value2, null, action === 'format2' ? 2 : 4))
-          break
-        }
-        case 'minify':
-          setOutput(JSON.stringify(parsed))
-          break
-        case 'sort':
-          setOutput(JSON.stringify(sortKeys(parsed), null, indent))
-          break
+    // The same parse the live panel and the tree already run: when the input
+    // does not parse, the panel under the input is showing the exact line,
+    // column and parser message right now, and a transform has nothing to do.
+    if (treeParse.state !== 'ok') return
+    const parsed = treeParse.value
+    switch (action) {
+      case 'format2':
+      case 'format4': {
+        // The persisted "sort keys when formatting" choice applies to every
+        // beautify run, shortcut included; the buttons stay explicit about
+        // their indent width.
+        const value2 = sortWithFormat ? sortKeys(parsed) : parsed
+        setOutput(JSON.stringify(value2, null, action === 'format2' ? 2 : 4))
+        break
       }
-    } catch (err) {
-      setError(errorPosition(input, err) ?? { line: 1, column: 1, message: String(err) })
+      case 'minify':
+        setOutput(JSON.stringify(parsed))
+        break
+      case 'sort':
+        setOutput(JSON.stringify(sortKeys(parsed), null, indent))
+        break
     }
   }
 
@@ -487,6 +484,22 @@ export function JsonTool() {
             className="mt-2 min-h-64 max-h-80 overflow-y-auto font-mono text-base md:text-xs"
             spellCheck={false}
           />
+          {/* The live error panel: while the input does not parse, this shows
+              the exact line, column and parser message the same moment the
+              stats line would show for valid JSON — the promise the landing
+              copy makes and the Tree view already kept. */}
+          {treeParse.state === 'invalid' && (
+            <div
+              role="alert"
+              data-testid="json-live-error"
+              className="mt-2 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
+            >
+              <p className="font-semibold">
+                Invalid JSON: line {treeParse.line}, column {treeParse.column}
+              </p>
+              <p className="mt-0.5 text-xs opacity-90">{treeParse.message}</p>
+            </div>
+          )}
         </div>
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -656,15 +669,7 @@ export function JsonTool() {
         <span className="self-center text-xs text-muted-foreground">⌘/Ctrl+Enter to run</span>
       </div>
 
-      {error && (
-        <div role="alert" className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">
-          <p className="font-semibold">
-            Invalid JSON: line {error.line}, column {error.column}
-          </p>
-          <p className="mt-0.5 text-xs opacity-90">{error.message}</p>
-        </div>
-      )}
-      {!error && output && (
+      {output && (
         <p role="status" className="mt-3 flex items-center gap-1.5 text-sm text-primary">
           <Check className="size-4" aria-hidden="true" /> Valid JSON, transformed below; nothing left this device.
         </p>

@@ -19,7 +19,7 @@ import {
 import { AppIcon } from '@/components/platform/app-icon'
 import { APPS, getLiveApps } from '@/lib/registry'
 import { quickStart } from '@/lib/quick-start'
-import { normalizeCode } from '@/lib/code'
+import { looksLikeSessionCode, normalizeCode } from '@/lib/code'
 import { matchTools } from '@/lib/search-seeds'
 import { seedOverlayReturnFocus } from '@/hooks/use-keyboard-nav'
 import { usePlatform } from '@/lib/store'
@@ -189,12 +189,17 @@ export function CommandPalette() {
         <CommandEmpty>
           {(() => {
             const q = query.trim()
-            if (q && normalizeCode(q).length >= 4) {
-              // The join action must live in cmdk's item model so arrows and
-              // Enter reach it (a raw button in CommandEmpty never does).
-              // forceMount keeps it out of the filtered-item registry, so the
-              // empty state cannot flicker; the wrapping group keeps cmdk's
-              // DOM reordering well-defined for it.
+            if (q && looksLikeSessionCode(q)) {
+              // The same digit-first rule every other ambiguous single field
+              // runs (?s=, the hero search): only a digit-first 4–8 code
+              // string is a join attempt. Wordy queries must never mount
+              // this item — it renders inside CommandEmpty, ahead of every
+              // tool match, so a loose gate let it capture the default
+              // selection and Enter on “word counter” died joining a code
+              // nobody typed instead of opening the tool the catalog ranks
+              // first. forceMount keeps it out of the filtered-item registry,
+              // so the empty state cannot flicker; the wrapping group keeps
+              // cmdk's DOM reordering well-defined for it.
               return (
                 <CommandGroup forceMount>
                   <CommandItem

@@ -12,6 +12,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2027-01-02',
+    title: 'The use-it-like-a-customer round: broken JSON stopped being silent, and a fake join item stopped stealing the palette',
+    items: [
+      'The walk got harder: instead of photographing pages, this pass drove the product — typed into the tools, broke them on purpose, pressed Enter in the palette, ran the copy buttons, cycled the theme, opened the mobile menu. The word counter counted live, the unit converter converted as digits landed, the password generator generated, the QR studio drew its canvas, copy feedback toasted, the theme cycled through its three states, the mobile menu carried the whole page map, and the search pages painted ranked results inside 400 ms. Two surfaces failed the drive, and both failed in the way a first-time visitor would hit within a minute.',
+      'The JSON formatter met broken input with total silence. The stats line appeared live the moment valid JSON landed, but the promised error panel \u2014 line, column, parser message \u2014 existed only after clicking Format, because it hung on state that nothing but run() ever set; the Tree view kept the promise the default Text view broke, so most visitors never saw it. The panel now derives from the same parse the tree already computes and shows the exact line, column and message the instant the input stops parsing, before any button; the click-gated duplicate under the action row is gone, and the transform actions reuse that parse instead of parsing the input a second time.',
+      'The command palette had a hijacker. Every wordy query \u2014 \u201cword counter\u201d, \u201cimage compress\u201d \u2014 mounted a \u201cJoin session\u201d item whose code was the query vowel-stripped, rendered ahead of every tool match inside the empty-state slot, where it captured the default selection: Enter stopped opening the tool the engine ranks first and instead tried to join a code nobody typed, died on the fetch, and left the palette open. The join item now uses the site\u2019s own digit-first rule \u2014 the same looksLikeSessionCode predicate the ?s= hand-off and the hero search run \u2014 so only a digit-first 4\u20138 code string mounts it, and every other query falls through to the engine\u2019s top match with Enter working.',
+    ],
+  },
+  {
+    date: '2027-01-02',
     title: 'The walk-the-site round: one page\u2019s result cards finally became rows, a sample strip reads again, and a new audit keeps every future card honest',
     items: [
       'This round started with eyes instead of scanners: the shipped site was walked at 1,440px and 375px, in dark mode, through the command palette and the search pages. Nearly everything held up \u2014 the hub, the directory, the themes, the blog, the results page (the \u2318K palette filters the catalog down to the one right tool, already selected), the dark theme \u2014 and the walk earned its keep on exactly one page.',
